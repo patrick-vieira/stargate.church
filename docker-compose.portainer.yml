@@ -1,0 +1,49 @@
+# Stack do Portainer. Os segredos e a TAG vêm das variáveis da stack, nunca deste ficheiro.
+x-app-env: &app-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?defina DJANGO_ALLOWED_HOSTS}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+  DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-false}
+  DJANGO_SESSION_COOKIE_SECURE: ${DJANGO_SESSION_COOKIE_SECURE:-false}
+  DJANGO_CSRF_COOKIE_SECURE: ${DJANGO_CSRF_COOKIE_SECURE:-false}
+  DATABASE_URL: postgres://${POSTGRES_USER:-stargate}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-stargate}
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stargate}
+      POSTGRES_USER: ${POSTGRES_USER:-stargate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stargate} -d ${POSTGRES_DB:-stargate}"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    image: 192.168.1.3/ak-system/stargate:${TAG:?defina TAG}
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: 192.168.1.3/ak-system/stargate:${TAG:?defina TAG}
+    restart: unless-stopped
+    environment: *app-env
+    ports:
+      - "${WEB_PORT:-8180}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
