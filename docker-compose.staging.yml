@@ -1,0 +1,35 @@
+# Staging local do Stargate (STAR-33): a versão com o lab WebGL/Rive (/lab/spike/).
+# Imagem de produção (Dockerfile.prod: collectstatic na build, whitenoise serve
+# os estáticos) atrás de um proxy Caddy, como nas stacks do STAR-16/STAR-20.
+# Sem segredos em ficheiros: tudo entra por variável de ambiente.
+#
+#   export DJANGO_SECRET_KEY=...        # obrigatória, nunca no repo
+#   export STAGING_PORT=18290           # porta livre medida com `ss -ltn`
+#   docker compose -p stargate-staging-lab -f docker-compose.staging.yml up -d --build
+#
+# Base SQLite dentro do contentor: o lab não precisa de Postgres.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.staging
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY no ambiente}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      DATABASE_URL: sqlite:////tmp/staging.sqlite3
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/lab/spike/', timeout=3)"]
+      interval: 5s
+      retries: 12
+
+  proxy:
+    image: caddy:2.10-alpine
+    command: caddy reverse-proxy --from :80 --to web:8000
+    ports:
+      - "127.0.0.1:${STAGING_PORT:?defina STAGING_PORT (porta livre)}:80"
+    depends_on:
+      web:
+        condition: service_healthy
