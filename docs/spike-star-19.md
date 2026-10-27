@@ -29,6 +29,19 @@ O script (Playwright, Chromium) mede e imprime JSON:
 
 Resultados: **por preencher** pelo Hokage depois de correr o script.
 
+## Peso inicial (STAR-34)
+Ponto de partida: ~4,3 MB descomprimidos. Medidas por compressão (ficheiros do repo): gzip -9 ≈ 1,42 MB nos 4 recursos do Lab; brotli q11 ≈ 1,13 MB (wasm 512 KB, .riv 365 KB, three 201 KB, rive-canvas 54 KB).
+- **Compressão:** `prod.py` usa `CompressedStaticFilesStorage`; o `collectstatic` grava `.gz` e `.br` (precisa do pacote `Brotli`) e o WhiteNoise serve a variante aceite pelo browser.
+- **Carregamento diferido:** `lab-spike.js` só carrega three.js e Rive quando o palco entra no ecrã (IntersectionObserver). `window.__labEstado` e `__labRive` aparecem então, não no `load`.
+- **`.riv`:** sem ferramenta de optimização local; fica à compressão (-48 %). Reexportar do editor Rive, se for preciso baixar mais.
+- **Medir o transferido** (o runserver de dev não comprime; servir com os settings de prod):
+```
+python manage.py collectstatic --noinput   # com DJANGO_SETTINGS_MODULE=config.settings.prod (+ valores fictícios, só na linha de comando)
+# servir com prod: gunicorn config.wsgi --bind 127.0.0.1:<porta livre>  (DJANGO_SECURE_SSL_REDIRECT=0 via staging.py)
+node scripts/spike/medir-lab-spike.js http://127.0.0.1:<porta> <pasta-de-prints>
+```
+O script passou a dar `peso_bytes_transferidos` (CDP) e falha se o 390 px passar de 1,5 MB.
+
 ## Modo reduzido (`prefers-reduced-motion`)
 Cena 3D desenhada uma vez numa pose fixa; Rive sem autoplay; diagrama completo sem transição; nenhum efeito depende do scroll para ser lido.
 

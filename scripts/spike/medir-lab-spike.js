@@ -20,19 +20,29 @@ const URL_ = base + "/lab/spike/";
 async function sessao(browser, { w, h, reduzido }) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduzido ? "reduce" : "no-preference" });
   const page = await ctx.newPage();
-  const bytes = { total: 0, porTipo: {}, porUrl: {} };
+  const bytes = { total: 0, porTipo: {}, porUrl: {}, transferido: 0, transferidoPorUrl: {} };
   const erros = [];
   page.on("pageerror", (e) => erros.push(String(e.message)));
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
   page.on("response", async (r) => {
     try {
-      const b = (await r.body()).length; // sem compressão (o runserver não comprime)
+      const b = (await r.body()).length; // descomprimido
       const u = new URL(r.url()).pathname;
       bytes.total += b;
       bytes.porUrl[u] = b;
       const t = r.request().resourceType();
       bytes.porTipo[t] = (bytes.porTipo[t] || 0) + b;
     } catch (e) { /* redirecionamentos sem corpo */ }
+  });
+  // STAR-34: bytes realmente transferidos (cabeçalhos + corpo comprimido), via CDP.
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Network.enable");
+  const urls = new Map();
+  cdp.on("Network.responseReceived", (e) => urls.set(e.requestId, new URL(e.response.url).pathname));
+  cdp.on("Network.loadingFinished", (e) => {
+    const u = urls.get(e.requestId) || "?";
+    bytes.transferido = (bytes.transferido || 0) + e.encodedDataLength;
+    bytes.transferidoPorUrl[u] = (bytes.transferidoPorUrl[u] || 0) + e.encodedDataLength;
   });
   await page.goto(URL_, { waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
@@ -78,6 +88,8 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
     const antes = await lerRive(page);
     const r = {
       viewport: `${cfg.w}x${cfg.h}`,
+      peso_bytes_transferidos: bytes.transferido, // meta STAR-34: <= 1,5 MB a 390 (servir com settings de prod, ver docs)
+      peso_por_url_transferido: { ...bytes.transferidoPorUrl },
       peso_bytes_sem_compressao: bytes.total,
       peso_por_tipo: bytes.porTipo,
       peso_por_url: bytes.porUrl,
@@ -93,6 +105,7 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
     const depois = await lerRive(page);
     r.rive = { antes, depois, mudou: !!(antes && depois && antes.valor !== depois.valor) };
     r.scroll_fim = await page.evaluate(() => ({ scrollY: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight }));
+    if (nome === "mobile390" && r.peso_bytes_transferidos > 1.5 * 1024 * 1024) falhas.push(`${nome}: ${r.peso_bytes_transferidos} B transferidos > 1,5 MB`);
     if (!r.rive.mudou) falhas.push(`${nome}: estado do Rive não mudou (${JSON.stringify(r.rive)})`);
     if (!r.sem_scroll_horizontal) falhas.push(`${nome}: scrollWidth ${r.scrollWidth} > innerWidth ${r.innerWidth}`);
     await page.screenshot({ path: path.join(prints, `${nome}-fim.png`) });

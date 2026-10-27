@@ -75,6 +75,10 @@ class SettingsDeployTests(SimpleTestCase):
     def test_static_root_definido(self):
         self.assertEqual(carregar("prod").STATIC_ROOT.name, "staticfiles")
 
+    def test_prod_comprime_estaticos_com_whitenoise(self):
+        backend = carregar("prod").STORAGES["staticfiles"]["BACKEND"]
+        self.assertEqual(backend, "whitenoise.storage.CompressedStaticFilesStorage")
+
     def test_prod_hsts_por_defeito(self):
         s = carregar("prod")
         self.assertEqual(s.SECURE_HSTS_SECONDS, 86400)

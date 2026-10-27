@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 
@@ -21,6 +22,13 @@ class LabSpikeTests(TestCase):
         self.assertContains(self.resposta, 'data-efeito="three:gira"')
         self.assertContains(self.resposta, 'data-efeito="rive:estado"')
         self.assertContains(self.resposta, 'data-efeito="diagrama:constroi"')
+
+    def test_scripts_pesados_so_carregam_quando_o_palco_entra_no_ecra(self):
+        js = (settings.BASE_DIR / "static/js/lab-spike.js").read_text()
+        self.assertIn("IntersectionObserver", js)
+        self.assertIn("aoEntrarNoEcra(palco, iniciarCenas)", js)
+        # o HTML não puxa three/Rive por <script src>; só import map e data-*
+        self.assertNotContains(self.resposta, '<script src="/static/lab/vendor')
 
     def test_diagrama_svg(self):
         self.assertContains(self.resposta, '<svg viewBox="0 0 400 120"')

@@ -88,12 +88,29 @@ async function rive() {
   }
 }
 
+// STAR-34: three.js e Rive (cerca de 3 MB descomprimidos) só descarregam quando o
+// palco entra no ecrã; antes disso a página é só HTML, CSS e o diagrama.
+async function iniciarCenas() {
+  const [tres, riv] = await Promise.all([cena(), rive()]);
+  calcular();
+  modo.textContent =
+    (reduzido ? "Movimento reduzido ativo. " : "Movimento completo. ") +
+    `Cena 3D: ${tres ? "ok" : "indisponível"}. Rive: ${riv ? "ok (ViewModel ligado)" : "indisponível " + erroRive}.`;
+  window.__labEstado = { tres, riv, erroRive, reduzido };
+}
+
+function aoEntrarNoEcra(alvo, fn) {
+  if (!("IntersectionObserver" in window)) return fn();
+  const obs = new IntersectionObserver((entradas) => {
+    if (!entradas.some((e) => e.isIntersecting)) return;
+    obs.disconnect();
+    fn();
+  });
+  obs.observe(alvo);
+}
+
 diagrama();
 window.addEventListener("scroll", calcular, { passive: true });
 window.addEventListener("resize", calcular);
-const [tres, riv] = await Promise.all([cena(), rive()]);
 calcular();
-modo.textContent =
-  (reduzido ? "Movimento reduzido ativo. " : "Movimento completo. ") +
-  `Cena 3D: ${tres ? "ok" : "indisponível"}. Rive: ${riv ? "ok (ViewModel ligado)" : "indisponível " + erroRive}.`;
-window.__labEstado = { tres, riv, erroRive, reduzido };
+aoEntrarNoEcra(palco, iniciarCenas);
