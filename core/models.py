@@ -71,6 +71,8 @@ PARAMETROS_POR_EFEITO = {
     "atmosfera:guerra-maquinas": {},
     # Atmosfera do post 3 (STAR-43): sala de vidro e teste interativo; conteúdo no template.
     "atmosfera:ser-humano": {},
+    # Atmosfera do post 6 (STAR-46): narrativa ramificada com estado no cliente; conteúdo no template.
+    "atmosfera:escolhas": {},
 }
 
 
@@ -110,6 +112,10 @@ class Ato(models.Model):
         ATMOSFERA_SER_HUMANO = (
             "atmosfera:ser-humano",
             "Atmosfera «O que é ser humano?»",
+        )
+        ATMOSFERA_ESCOLHAS = (
+            "atmosfera:escolhas",
+            "Atmosfera «Escolhas da máquina»",
         )
 
     class Reduzido(models.TextChoices):
