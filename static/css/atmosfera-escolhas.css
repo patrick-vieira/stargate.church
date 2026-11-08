@@ -35,8 +35,9 @@
 .em-raiz em{font-style:italic}
 
 /* componentes: a luz do ramo escolhido (--rc muda com a escolha 1) */
-.em-quente{position:relative;background:rgba(26,29,58,.94);border:1px solid rgba(var(--rc),.4);border-radius:14px;
-  box-shadow:5px 9px 22px rgba(0,0,0,.5),0 0 16px rgba(var(--rc),.18);transition:border-color .4s,box-shadow .4s}
+.em-quente{position:relative;--lx:0px;--ly:0px;--li:0;--sx:5px;--sy:9px;
+  background:rgba(26,29,58,.94);border:1px solid rgba(var(--rc),calc(.28 + .62*var(--li)));border-radius:14px;
+  box-shadow:var(--sx) var(--sy) 16px rgba(0,0,0,.5),0 0 18px rgba(var(--rc),calc(var(--li)*.34))}
 .em-veu{padding:24px 28px;max-width:640px}
 .em-veu h2{font-size:clamp(28px,3.5vw,44px);margin-bottom:14px}
 .em-veu p{margin:0 0 12px;font-size:clamp(17px,1.4vw,19px)}
@@ -107,9 +108,10 @@
 .em-raiz legend{padding:0;margin:0 0 8px;font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--lilas)}
 .em-campo{display:block;margin:0 0 16px}
 .em-campo label{display:block;font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--lilas);margin-bottom:6px}
-.em-campo select{width:100%;background:#0F1228;border:1.5px solid rgba(168,165,194,.65);border-radius:8px;color:var(--txt);font:16px/1.4 var(--sans);padding:9px 12px;min-height:44px}
+.em-campo input[type=text],.em-campo select{width:100%;background:#0F1228;border:1.5px solid rgba(168,165,194,.65);border-radius:8px;color:var(--txt);font:16px/1.4 var(--sans);padding:9px 12px;min-height:44px}
 .em-campo select option{background:#1A1D3A;color:#E9E6F5}
-.em-campo select:focus{outline:3px solid var(--ambar);outline-offset:2px;border-color:var(--ambar)}
+.em-campo input::placeholder{color:#9A97B6}
+.em-campo input:focus,.em-campo select:focus{outline:3px solid var(--ambar);outline-offset:2px;border-color:var(--ambar)}
 .em-chk{display:flex;align-items:center;gap:10px;margin:0 0 16px;font:16px/1.4 var(--sans);min-height:44px;cursor:pointer}
 .em-chk input{width:22px;height:22px;accent-color:var(--menta);margin:0}
 .em-btns{display:flex;flex-wrap:wrap;gap:12px}
