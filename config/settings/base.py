@@ -87,6 +87,14 @@ LOGOUT_REDIRECT_URL = "core:home"
 STARGATE_TECTO_CONVERSA = env.int("STARGATE_TECTO_CONVERSA", default=20)
 STARGATE_TECTO_COMENTARIO = env.int("STARGATE_TECTO_COMENTARIO", default=10)
 
+# Limite de POSTs em /conta/entrar/ e /conta/criar/ (leitores/limite.py),
+# na cache do Django.
+STARGATE_LIMITE_POR_IP = env.int("STARGATE_LIMITE_POR_IP", default=20)
+STARGATE_LIMITE_POR_CONTA = env.int("STARGATE_LIMITE_POR_CONTA", default=8)
+STARGATE_LIMITE_JANELA = env.int("STARGATE_LIMITE_JANELA", default=900)  # segundos
+# Só ligar atrás de um proxy de confiança que acrescente o X-Forwarded-For.
+STARGATE_LIMITE_CONFIAR_XFF = env.bool("STARGATE_LIMITE_CONFIAR_XFF", default=False)
+
 # EasyON (agentes alugados): ver noticias/easyon.py.
 # A chave vem de um ficheiro em modo 600.
 EASYON_API_URL = env("EASYON_API_URL", default="")
