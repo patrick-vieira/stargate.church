@@ -10,6 +10,7 @@ FIXTURES = [
     "ser_humano",
     "ia_afetiva",
     "escolhas",
+    "quase_presente",
     "leis_robos_livros",
     "placar_post",
     "serie_ia_na_ficcao",
@@ -42,6 +43,7 @@ class RotasTests(TestCase):
         r = self.client.get("/series/ia-na-ficcao/")
         self.assertContains(r, 'href="/series/ia-na-ficcao/a-maquina-fria/"')
         self.assertContains(r, 'href="/series/ia-na-ficcao/escolhas-da-maquina/"')
+        self.assertContains(r, 'href="/series/ia-na-ficcao/o-quase-presente/"')
         self.assertNotContains(r, 'href="/imersivo/')
         self.assertContains(r, 'href="/series/ia-na-ficcao/o-placar/"')
 
@@ -51,8 +53,8 @@ class RotasTests(TestCase):
 
     def test_hub_estacoes_sem_destino_dizem_em_breve(self):
         r = self.client.get("/series/ia-na-ficcao/")
-        # R.U.R., Asimov e Turing, O quase-presente (o placar já tem link).
-        self.assertContains(r, 'class="im-breve">em breve</span>', count=3)
+        # R.U.R., Asimov e Turing; o quase-presente e o placar já têm link.
+        self.assertContains(r, 'class="im-breve">em breve</span>', count=2)
 
     def test_hub_sobrolho_e_h1_da_serie(self):
         r = self.client.get("/series/ia-na-ficcao/")
@@ -75,6 +77,7 @@ class RotasTests(TestCase):
             ("a-ia-afetiva", "core/imersivo_ia_afetiva.html"),
             ("escolhas-da-maquina", "core/imersivo_escolhas.html"),
             ("o-placar", "core/imersivo_placar.html"),
+            ("o-quase-presente", "core/imersivo_quase_presente.html"),
         ]:
             with self.subTest(slug=slug):
                 r = self.client.get(f"/series/ia-na-ficcao/{slug}/")
@@ -110,7 +113,8 @@ class RotasTests(TestCase):
         self.assertEqual(self.client.get("/series/ia-na-ficcao/x/").status_code, 404)
 
     def test_404_episodio_sem_post_ou_nao_publicado(self):
-        r = self.client.get("/series/ia-na-ficcao/o-quase-presente/")
+        Episodio.objects.filter(slug="o-placar").update(publicado=False)
+        r = self.client.get("/series/ia-na-ficcao/o-placar/")
         self.assertEqual(r.status_code, 404)
 
     def test_404_episodio_com_post_rascunho(self):

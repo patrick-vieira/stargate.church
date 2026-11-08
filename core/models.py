@@ -173,6 +173,8 @@ PARAMETROS_POR_EFEITO = {
     "atmosfera:leis-robos-livros": {},
     # Atmosfera do post 8 (STAR-48): placar; as obras vêm de core/dados/placar.json.
     "atmosfera:placar": {},
+    # Atmosfera do post 7 (STAR-47): cidade de vigilância, celular que racha.
+    "atmosfera:quase-presente": {},
 }
 
 
@@ -224,6 +226,10 @@ class Ato(models.Model):
         ATMOSFERA_LEIS_ROBOS_LIVROS = (
             "atmosfera:leis-robos-livros",
             "Atmosfera «Leis, robôs e livros»",
+        )
+        ATMOSFERA_QUASE_PRESENTE = (
+            "atmosfera:quase-presente",
+            "Atmosfera «O quase-presente»",
         )
         ATMOSFERA_PLACAR = "atmosfera:placar", "Atmosfera «O placar»"
 
