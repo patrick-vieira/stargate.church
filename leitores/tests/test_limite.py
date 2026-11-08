@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -63,6 +65,20 @@ class LimiteTests(TestCase):
         r = self._entrar(senha=SENHA)
         self.assertRedirects(r, reverse("core:home"), fetch_redirect_response=False)
         self.assertIn("_auth_user_id", self.client.session)
+
+    def test_429_do_entrar_nao_autentica_e_nao_distingue_senha(self):
+        User.objects.create_user("a@b.com", "a@b.com", SENHA)
+        for _ in range(2):
+            self._entrar(senha="errada")
+        with mock.patch("django.contrib.auth.forms.authenticate") as auth:
+            certa = self._entrar(senha=SENHA)
+            errada = self._entrar(senha="errada")
+        auth.assert_not_called()
+        for r in (certa, errada):
+            self.assertEqual(r.status_code, 429)
+            self.assertNotContains(r, "erro-geral", status_code=429)
+            self.assertContains(r, "Muitas tentativas", status_code=429)
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_get_nao_gasta_limite(self):
         for _ in range(5):

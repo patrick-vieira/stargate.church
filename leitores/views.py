@@ -13,7 +13,12 @@ class Entrar(LoginView):
 
     def post(self, request, *args, **kwargs):
         if not limite.permitido(request, "entrar", request.POST.get("username", "")):
-            contexto = self.get_context_data(form=self.get_form())
+            # Form NÃO preenchido: ler os erros de um form ligado correria o
+            # full_clean -> authenticate, e o 429 deixaria de ser opaco.
+            form = self.form_class(
+                request, initial={"username": request.POST.get("username", "")}
+            )
+            contexto = self.get_context_data(form=form)
             contexto["limite_aviso"] = limite.AVISO
             return self.render_to_response(contexto, status=429)
         return super().post(request, *args, **kwargs)
