@@ -339,6 +339,21 @@ class AtmosferaMaquinaFriaTests(TestCase):
         self.assertNotContains(r, "Georgia")
         self.assertNotContains(r, "cdn.")
 
+    def test_pausa_fica_na_barra_de_baixo(self):
+        """STAR-53: «pausar movimento» vive em .am-topo, depois do link."""
+        html = self.client.get(
+            reverse("core:imersivo", args=["a-maquina-fria"])
+        ).content.decode()
+        ini = html.index('<div class="am-topo">')
+        fim = html.index("</div>", ini)
+        barra = html[ini:fim]
+        self.assertIn("Ficção · 1", barra)
+        self.assertIn('class="am-curto"', barra)
+        self.assertLess(barra.index("<a href"), barra.index('id="am-pausa"'))
+        self.assertEqual(html.count('id="am-pausa"'), 1)
+        css = (self._raiz() / "static/css/atmosfera-maquina-fria.css").read_text()
+        self.assertIn(".am-topo{position:fixed;bottom:0", css)
+
     def test_fonte_fraunces_e_licenca_em_static(self):
         raiz = self._raiz()
         css = (raiz / "static/css/atmosfera-maquina-fria.css").read_text()
