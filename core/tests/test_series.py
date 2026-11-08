@@ -10,6 +10,7 @@ FIXTURES = [
     "ser_humano",
     "ia_afetiva",
     "escolhas",
+    "quase_presente",
     "serie_ia_na_ficcao",
 ]
 
@@ -40,6 +41,7 @@ class RotasTests(TestCase):
         r = self.client.get("/series/ia-na-ficcao/")
         self.assertContains(r, 'href="/series/ia-na-ficcao/a-maquina-fria/"')
         self.assertContains(r, 'href="/series/ia-na-ficcao/escolhas-da-maquina/"')
+        self.assertContains(r, 'href="/series/ia-na-ficcao/o-quase-presente/"')
         self.assertNotContains(r, 'href="/imersivo/')
         self.assertNotContains(r, "/series/ia-na-ficcao/o-placar/")
 
@@ -50,6 +52,7 @@ class RotasTests(TestCase):
             ("o-que-e-ser-humano", "core/imersivo_ser_humano.html"),
             ("a-ia-afetiva", "core/imersivo_ia_afetiva.html"),
             ("escolhas-da-maquina", "core/imersivo_escolhas.html"),
+            ("o-quase-presente", "core/imersivo_quase_presente.html"),
         ]:
             with self.subTest(slug=slug):
                 r = self.client.get(f"/series/ia-na-ficcao/{slug}/")
