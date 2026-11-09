@@ -52,13 +52,40 @@ registar("linha-tempo:decadas", ({ el, parametros, reduzido, progresso }) => {
       requestAnimationFrame(aplicar);
     }
   };
-  // A luz segue a fracção de scroll do trilho mapeada para o índice da estação
-  // (0 → primeira, fim → última). A qualquer largura (1920 com várias estações
-  // visíveis, 390 com uma) percorre 0→1→2→3→4 sem saltar a luz 3.
+  // A luz vem das paragens reais do scroll-snap (mandatory, align center), não da
+  // fracção contínua: a 1920 o snap só pára em poucas posições (scrollLeft limitado
+  // a 0..max) e uma fracção deixava a luz 2 sem paragem onde acender.
+  // Em cada paragem: com tantas paragens como estações, vale a estação mais próxima
+  // do centro; com menos paragens (vários cartões por ecrã), vale o ordinal da paragem.
+  const paragens = () => {
+    const max = Math.max(0, trilho.scrollWidth - trilho.clientWidth);
+    const tr = trilho.getBoundingClientRect();
+    const meio = tr.left + tr.width / 2;
+    const alvos = estacoes.map((e) => {
+      const r = e.getBoundingClientRect();
+      const v = trilho.scrollLeft + (r.left + r.width / 2 - meio);
+      return Math.min(max, Math.max(0, Math.round(v)));
+    });
+    return { alvos, stops: [...new Set(alvos)].sort((a, b) => a - b) };
+  };
   const luzPorScroll = () => {
-    const max = trilho.scrollWidth - trilho.clientWidth;
-    const f = max > 0 ? Math.min(1, Math.max(0, trilho.scrollLeft / max)) : 0;
-    acender(estacoes[Math.round(f * (estacoes.length - 1))]);
+    if (!estacoes.length) return;
+    const { alvos, stops } = paragens();
+    const atual = trilho.scrollLeft;
+    let i = 0;
+    for (let j = 1; j < stops.length; j++) {
+      if (Math.abs(stops[j] - atual) < Math.abs(stops[i] - atual)) i = j;
+    }
+    if (stops.length < estacoes.length) {
+      acender(estacoes[Math.min(i, estacoes.length - 1)]);
+      return;
+    }
+    // tantas paragens como estações: a estação cuja paragem é a mais próxima
+    let k = 0;
+    for (let j = 1; j < alvos.length; j++) {
+      if (Math.abs(alvos[j] - atual) < Math.abs(alvos[k] - atual)) k = j;
+    }
+    acender(estacoes[k]);
   };
   trilho.addEventListener("scroll", luzPorScroll, { passive: true });
   trilho.addEventListener("scroll", pedir, { passive: true });
