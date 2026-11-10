@@ -33,6 +33,31 @@ class TransicaoTests(TestCase):
         html = r.content.decode()
         self.assertIn('js/transicao.js"></script>', html)  # síncrono, sem defer
 
+    def test_promessas_de_transicao_tem_rejeicao_tratada(self):
+        for arquivo, evento in (
+            ("transicao.js", "e"),
+            ("viagem-estrelas.js", "evento"),
+        ):
+            with self.subTest(arquivo=arquivo):
+                js = (RAIZ / "static/js" / arquivo).read_text()
+                for promessa in ("ready", "updateCallbackDone", "finished"):
+                    self.assertIn(f"vt.{promessa}.catch(rejeicao)", js)
+                for erro in ("AbortError", "InvalidStateError", "/skipped/i"):
+                    self.assertIn(erro, js)
+                self.assertEqual(
+                    js.count(f"tratarTransicao({evento}.viewTransition);"), 2
+                )
+                if arquivo == "viagem-estrelas.js":
+                    self.assertEqual(
+                        js.count(
+                            "tratarTransicao(evento.viewTransition);\n"
+                            "    if (!ativa() || !evento.viewTransition) return;"
+                        ),
+                        2,
+                    )
+                else:
+                    self.assertIn("vt.finished.then(solta, solta).catch(", js)
+
     def test_imersivos_sobrepoem_o_clima(self):
         t = {
             "core/imersivo_guerra_maquinas.html": ('data-clima="glitch"', "#07090D"),

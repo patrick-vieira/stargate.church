@@ -7,6 +7,18 @@
    Não intercepta cliques. */
 (function () {
   'use strict';
+  // Uma navegação interrompida pode rejeitar qualquer uma das três promessas.
+  function tratarTransicao(vt) {
+    if (!vt) return;
+    function rejeicao(erro) {
+      if (erro && (erro.name === 'AbortError' || erro.name === 'InvalidStateError' ||
+          /skipped/i.test(erro.message || String(erro)))) return;
+      console.error('Falha na transição de página:', erro);
+    }
+    vt.ready.catch(rejeicao);
+    vt.updateCallbackDone.catch(rejeicao);
+    vt.finished.catch(rejeicao);
+  }
   var H = document.documentElement, S = null;
   try { S = window.sessionStorage; } catch (_) { S = null; }
   function ler(k) { try { return S ? S.getItem(k) : null; } catch (_) { return null; } }
@@ -28,17 +40,21 @@
   function clima() { return H.getAttribute('data-clima') || 'padrao'; }
 
   window.addEventListener('pageswap', function (e) {
+    tratarTransicao(e.viewTransition);
     esc('vt-clima', clima());
     esc('vt-fundo', getComputedStyle(H).getPropertyValue('--vt-fundo').trim() || null);
     if (e.viewTransition) { try { e.viewTransition.types.add(clima()); } catch (_) { /* sem types */ } }
   });
 
   window.addEventListener('pagereveal', function (e) {
+    tratarTransicao(e.viewTransition);
     var vt = e.viewTransition, c = ler('vt-clima') || 'padrao', ant = ler('vt-fundo');
     if (!vt) { H.classList.add('vt-fallback'); return; }
     try { vt.types.add(c); } catch (_) { /* sem types */ }
     if (ant) H.style.setProperty('--vt-fundo-ant', ant);
     function solta() { H.style.removeProperty('--vt-fundo-ant'); }
-    vt.finished.then(solta, solta);
+    vt.finished.then(solta, solta).catch(function (erro) {
+      console.error('Falha ao limpar o fundo da transição:', erro);
+    });
   });
 }());
