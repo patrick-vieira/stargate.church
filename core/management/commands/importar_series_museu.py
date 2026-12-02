@@ -7,17 +7,31 @@ from django.db import transaction
 
 from core.management.commands.importar_grafo import associar_audio, serie_do_grafo
 from core.models import GrafoMuseu, Serie
-from core.servicos.museu import validar_para_importar
+from core.servicos.museu import PREFIXO_RASCUNHO, validar_para_importar
+
+
+def tem_fontes(dados):
+    """Uma sala só se publica com pelo menos uma fonte num dos blocos."""
+    return any(
+        isinstance(bloco.get("fontes"), list) and bloco["fontes"]
+        for bloco in dados["blocos"]
+    )
 
 
 class Command(BaseCommand):
-    help = "Importa repetidamente as seis séries do museu; publicar exige --publicar."
+    help = (
+        "Importa repetidamente as seis séries do museu. Séries novas com fontes "
+        "entram publicadas; as que já existem mantêm o estado do admin."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--publicar",
             action="store_true",
-            help="Publica as seis séries no banco selecionado depois da importação.",
+            help=(
+                "Publica também as séries que já existiam (só as que têm fontes), "
+                "por cima do estado escolhido no admin."
+            ),
         )
         parser.add_argument(
             "--manifesto-audio",
@@ -76,24 +90,39 @@ class Command(BaseCommand):
                     f"Manifesto inválido para {dados['serie']} ({ficheiro.name}): {exc}"
                 ) from None
 
+        publicadas, rascunhos = [], []
         with transaction.atomic():
             for _, dados in importacoes:
+                slug = dados["serie"]
+                # Série que já existe (ou o seu rascunho 'mock-' a renomear): o
+                # estado escolhido no admin manda, salvo com --publicar.
+                nova = not Serie.objects.filter(
+                    slug__in=[slug, PREFIXO_RASCUNHO + slug]
+                ).exists()
                 serie = serie_do_grafo(dados)
                 GrafoMuseu.objects.update_or_create(
                     serie=serie, defaults={"dados": dados}
                 )
-
-            if options["publicar"]:
-                Serie.objects.filter(slug__in=slugs).update(publicado=True)
+                if not tem_fontes(dados):
+                    rascunhos.append(slug)
+                elif (nova or options["publicar"]) and not serie.publicado:
+                    serie.publicado = True
+                    serie.save(update_fields=["publicado"])
+                    publicadas.append(slug)
 
         quantidade = GrafoMuseu.objects.filter(serie__slug__in=slugs).count()
-        if options["publicar"]:
-            self.stdout.write(
-                self.style.SUCCESS("Seis séries do museu importadas e publicadas.")
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Seis séries do museu importadas; publicadas agora: {len(publicadas)}."
             )
-        else:
+        )
+        if not options["publicar"]:
             self.stdout.write(
-                "Importadas; a publicação existente foi preservada e as novas "
-                "séries ficam como rascunho."
+                "As séries que já existiam mantêm a publicação escolhida no admin "
+                "(use --publicar para publicar todas as que têm fontes)."
+            )
+        if rascunhos:
+            self.stdout.write(
+                "Sem fontes, ficam como rascunho: " + ", ".join(rascunhos) + "."
             )
         self.stdout.write(f"Grafos disponíveis: {quantidade}.")
