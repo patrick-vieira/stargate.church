@@ -1,19 +1,22 @@
 # Séries editoriais do museu
 
 Os seis grafos ficam versionados em `core/dados/grafos/`. A importação é
-repetível e não publica séries por padrão:
+repetível; cada sala criada pela primeira vez entra **publicada**, desde que
+tenha pelo menos uma fonte (as seis salas reais são validadas com fontes
+obrigatórias):
 
 ```sh
 python manage.py importar_series_museu --settings=config.settings.dev
 ```
 
-Para preparar uma demonstração local com as portas visíveis, publique as seis
-séries apenas no banco local selecionado:
+Numa série que já existe (incluindo o rascunho `mock-<slug>` que é renomeado),
+o estado escolhido no admin é preservado: a reimportação não publica nem
+despublica. Para publicar também as que já existiam (só as que têm fontes):
 
 ```sh
 python manage.py importar_series_museu --settings=config.settings.dev --publicar
 ```
 
-O comando `importar_grafo` valida cada fixture e preserva o estado de publicação
-existente. O importador em lote não corre automaticamente na inicialização e
-não altera a publicação sem `--publicar`. Não há migration nova.
+Uma sala sem fontes fica sempre como rascunho. O comando `importar_grafo`
+(uma série de cada vez) não publica e preserva o estado existente. O importador
+em lote não corre automaticamente na inicialização. Não há migration nova.

@@ -113,22 +113,68 @@ class MuseuTests(TestCase):
             slugs.add(dados["serie"])
         self.assertEqual(len(slugs), 6)
 
-    def test_importador_das_seis_series_e_repetivel_sem_publicar(self):
+    def test_importador_publica_as_seis_salas_novas_e_e_repetivel(self):
         saida = StringIO()
         self.importar_seis_series(stdout=saida)
+        self.assertIn("publicadas agora: 6", saida.getvalue())
         self.importar_seis_series(stdout=saida)
 
         self.assertEqual(GrafoMuseu.objects.count(), 6)
-        self.assertFalse(Serie.objects.filter(publicado=True).exists())
-        self.assertIn("a publicação existente foi preservada", saida.getvalue())
-
-    def test_importador_preserva_series_publicadas_na_reimportacao(self):
-        saida = StringIO()
-        self.importar_seis_series(publicar=True, stdout=saida)
-        self.importar_seis_series(stdout=saida)
-
         self.assertEqual(Serie.objects.filter(publicado=True).count(), 6)
-        self.assertIn("a publicação existente foi preservada", saida.getvalue())
+        self.assertIn("publicadas agora: 0", saida.getvalue())
+
+    def test_reimportacao_respeita_despublicacao_feita_no_admin(self):
+        self.importar_seis_series(stdout=StringIO())
+        escondida = Serie.objects.order_by("slug").first()
+        escondida.publicado = False
+        escondida.save()
+
+        self.importar_seis_series(stdout=StringIO())
+        escondida.refresh_from_db()
+        self.assertFalse(escondida.publicado)
+        self.assertEqual(Serie.objects.filter(publicado=True).count(), 5)
+
+        self.importar_seis_series(publicar=True, stdout=StringIO())
+        escondida.refresh_from_db()
+        self.assertTrue(escondida.publicado)
+
+    def test_rascunho_mock_existente_mantem_o_estado_ao_ser_renomeado(self):
+        pasta = Path(__file__).resolve().parents[1] / "dados" / "grafos"
+        slug = json.loads(
+            sorted(pasta.glob("*.grafo.json"))[0].read_text(encoding="utf-8")
+        )["serie"]
+        antiga = Serie.objects.create(slug=f"mock-{slug}", titulo="[MOCK] Sala")
+
+        call_command("importar_series_museu", stdout=StringIO())
+
+        antiga.refresh_from_db()
+        self.assertEqual(antiga.slug, slug)
+        self.assertFalse(antiga.publicado)
+        self.assertEqual(Serie.objects.filter(publicado=True).count(), 5)
+
+    def test_sala_sem_fontes_fica_rascunho_mesmo_com_publicar(self):
+        from core.management.commands import importar_series_museu
+
+        validar_real = importar_series_museu.validar_para_importar
+        sem_fontes = []
+
+        def tira_fontes(dados):
+            dados = validar_real(dados)
+            if not sem_fontes:
+                sem_fontes.append(dados["serie"])
+                for bloco in dados["blocos"]:
+                    bloco["fontes"] = []
+            return dados
+
+        with patch.object(
+            importar_series_museu, "validar_para_importar", side_effect=tira_fontes
+        ):
+            saida = StringIO()
+            call_command("importar_series_museu", publicar=True, stdout=saida)
+
+        self.assertFalse(Serie.objects.get(slug=sem_fontes[0]).publicado)
+        self.assertEqual(Serie.objects.filter(publicado=True).count(), 5)
+        self.assertIn(f"ficam como rascunho: {sem_fontes[0]}.", saida.getvalue())
 
     def test_manifestos_invalidos_no_lote_nao_importam_serie_alguma(self):
         pasta = Path(__file__).resolve().parents[1] / "dados" / "grafos"
@@ -228,10 +274,17 @@ class MuseuTests(TestCase):
         self.assertEqual(Serie.objects.count(), 0)
 
     def test_vista_disponibiliza_seis_portas_e_ids_sem_colisao(self):
-        call_command("importar_series_museu", publicar=True, stdout=StringIO())
+        # Base vazia, sem --publicar: as seis salas aparecem na cena e no sóbrio.
+        call_command("importar_series_museu", stdout=StringIO())
         resposta = self.client.get(reverse("core:museu"))
         dados = resposta.context["dados"]
 
+        self.assertNotContains(resposta, "O museu está sendo preparado")
+        self.assertEqual(
+            {no["serie"] for no in resposta.context["nos"]},
+            set(Serie.objects.values_list("slug", flat=True)),
+        )
+        self.assertContains(resposta, '<article class="bloco" id="n')
         self.assertEqual(len(dados["series"]), 6)
         self.assertEqual(len(dados["grafo"]["series"]), 6)
         ids = [no["id"] for no in dados["grafo"]["nos"]]
