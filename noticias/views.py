@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from core import seo
 from leitores import tecto
@@ -89,6 +89,26 @@ def comentar(request, slug):
     )
     messages.success(request, "Recebemos o seu comentário. Ele aparece após a revisão.")
     return redirect(f"{publicado.get_absolute_url()}#comentarios")
+
+
+@require_http_methods(["GET", "POST"])
+@login_required
+def apagar_comentario(request, pk):
+    """GET confirma, POST apaga a linha. Só o autor: os outros recebem 404 (não
+    se revela se o comentário existe). O tecto diário não devolve o comentário
+    apagado, senão apagar e voltar a escrever contornava o limite."""
+    comentario = get_object_or_404(
+        Comentario.objects.select_related("artigo"), pk=pk, autor=request.user
+    )
+    if request.method == "POST":
+        comentario.delete()
+        messages.success(request, "Comentário apagado.")
+        resposta = redirect(f"{reverse('leitores:conta')}#comentarios")
+        resposta.status_code = 303
+        return resposta
+    return render(
+        request, "noticias/apagar_comentario.html", {"comentario": comentario}
+    )
 
 
 # Páginas fixas do rodapé: nome da URL → (título, description, template).

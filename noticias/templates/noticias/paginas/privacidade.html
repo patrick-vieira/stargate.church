@@ -21,7 +21,7 @@
 <ul>
 <li><strong>O que guardamos:</strong> o e-mail, a data da inscrição, a data em que você aceitou receber a newsletter, a página do site em que se inscreveu e um código de saída.</li>
 <li><strong>Ainda não enviamos e-mails.</strong> A inscrição fica guardada e avisaremos quando a primeira edição sair.</li>
-<li><strong>Como sair:</strong> a página de confirmação mostra um link pessoal de saída, só nessa hora; guarde-o. Ao sair, a inscrição fica inativa e não enviaremos e-mails para esse endereço.</li>
+<li><strong>Como sair:</strong> a página de confirmação mostra um link pessoal de saída; guarde-o. Se você se inscrever com a sessão iniciada (ou abrir o link com ela e o guardar), o link fica também na sua conta. Ao sair, a inscrição é apagada.</li>
 </ul>
 
 <h2>Proteção contra abuso</h2>
@@ -38,8 +38,14 @@
 <p>O museu guarda no seu navegador, sem enviar para nós, o modo de visualização e onde você parou. A história «Escolhas da máquina» só guarda o seu caminho se você permitir, e tem um botão para apagá-lo.</p>
 <p>Não usamos ferramentas de análise de audiência nem cookies de publicidade ou de redes sociais. Algumas imagens, áudios ou vídeos podem vir de serviços de hospedagem de mídia, aos quais o seu navegador se conecta para exibi-los.</p>
 
-<h2>Como pedir a remoção dos seus dados</h2>
-<p>Ainda não há um botão para apagar a conta, um comentário ou a inscrição na newsletter. Os dados ficam guardados até que você peça a remoção. Para pedir, escreva para o nosso canal de contato, informando o e-mail usado no Stargate.</p>
+<h2 id="remocao">Como pedir a remoção dos seus dados</h2>
+<p>Você mesmo pode apagar, de vez:</p>
+<ul>
+<li><strong>a conta:</strong> em <a href="{% url 'leitores:apagar' %}">Apagar a conta</a>, com a sua senha atual;</li>
+<li><strong>um comentário:</strong> em <a href="{% url 'leitores:conta' %}#comentarios">A sua conta</a>, no comentário que quer apagar;</li>
+<li><strong>a inscrição na newsletter:</strong> pelo seu link pessoal de saída, ou em <a href="{% url 'leitores:conta' %}#newsletter">A sua conta</a>, se o link estiver guardado nela.</li>
+</ul>
+<p>Para o resto (por exemplo, se perdeu o link de saída e ele não está na sua conta), escreva para o nosso canal de contato, informando o e-mail usado no Stargate.</p>
 {# O canal de contato é o Patrick quem define; até lá, o aviso fica à vista. #}<div class="sg-pagina-aviso" id="aviso-contato" role="note"><p><strong>Aviso:</strong> Ainda não temos um canal de contato público; esta página será atualizada quando houver.</p></div>
-<p>Quando uma conta é apagada, apagamos com ela os comentários, os votos e as contagens diárias ligados a essa conta. A inscrição na newsletter é separada da conta e precisa ser pedida à parte.</p>
+<p>Quando uma conta é apagada, apagamos com ela os comentários, os votos, as contagens diárias e as inscrições na newsletter guardadas nessa conta. Uma inscrição que não está guardada na conta é separada dela e sai pelo link de saída.</p>
 {% endblock %}

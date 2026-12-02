@@ -9,6 +9,11 @@ urlpatterns = [
     path("tema/<slug:slug>/", views.tema, name="tema"),
     path("artigo/<slug:slug>/", views.artigo, name="artigo"),
     path("artigo/<slug:slug>/comentar/", views.comentar, name="comentar"),
+    path(
+        "conta/comentarios/<int:pk>/apagar/",
+        views.apagar_comentario,
+        name="apagar_comentario",
+    ),
     path("sobre/", views.pagina, {"nome": "sobre"}, name="sobre"),
     path(
         "como-verificamos/",

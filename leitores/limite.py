@@ -189,6 +189,36 @@ def conta_criada(request) -> None:
     contar(regra("cadastro_ip"), ip_do_pedido(request))
 
 
+# --- Apagar a conta --------------------------------------------------------
+# Apagar pede a senha atual. Usa as regras da entrada (IP e e-mail da conta):
+# uma sessão esquecida aberta não serve para adivinhar a senha, e as senhas
+# erradas aqui somam às da entrada.
+
+
+def _conta_da_sessao(request) -> str:
+    return (request.user.get_username() or "").strip().lower()
+
+
+def antes_de_apagar(request) -> int:
+    ip = ip_do_pedido(request)
+    segundos = max(
+        espera(regra("entrada_ip"), ip),
+        espera(regra("entrada_conta"), _conta_da_sessao(request)),
+    )
+    if segundos:
+        return segundos
+    contar(regra("entrada_ip"), ip)
+    return 0
+
+
+def apagar_senha_errada(request) -> None:
+    contar(regra("entrada_conta"), _conta_da_sessao(request))
+
+
+def apagar_senha_certa(request) -> None:
+    limpar(regra("entrada_conta"), _conta_da_sessao(request))
+
+
 # --- Resposta --------------------------------------------------------------
 
 

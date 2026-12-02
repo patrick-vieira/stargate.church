@@ -1,8 +1,9 @@
 {% extends "noticias/base.html" %}
 {% block titulo %}Sair da newsletter — Stargate{% endblock %}
 {% block newsletter %}{% endblock %}
-{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta" data-luz="nevoa"><span class="sg-sobrolho">Newsletter</span>{% if inscricao.ativa %}<h1>Sair da newsletter</h1>
-<p class="sg-meta">Confirme para deixar de receber a newsletter do Stargate neste e-mail.</p>
-<form method="post" class="sg-form sg-form--conta">{% csrf_token %}<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">Sair da newsletter</button></form>{% else %}<h1>Pronto</h1>
-<p class="luz-ok" role="status">Você saiu da newsletter. Não vamos enviar e-mails para este endereço.</p>{% endif %}
+{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta" data-luz="nevoa"><span class="sg-sobrolho">Newsletter</span><h1>Sair da newsletter</h1>
+<p class="sg-meta">Confirme para sair da newsletter do Stargate. A inscrição é apagada: o e-mail, as datas e este link deixam de existir.</p>
+<form method="post" class="sg-form sg-form--conta">{% csrf_token %}<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">Sair da newsletter</button></form>
+{% if user.is_authenticated and not inscricao.leitor_id %}<p class="sg-meta">Prefere ficar por agora? Guarde este link na sua conta para o encontrar depois.</p>
+<form method="post" action="{% url 'newsletter:guardar_na_conta' inscricao.token %}" class="sg-form sg-form--conta">{% csrf_token %}<button class="sg-btn" type="submit" data-luz="botao">Guardar na minha conta</button></form>{% endif %}
 <p class="sg-meta"><a href="{% url 'core:home' %}">Voltar ao início</a></p></div></div></section>{% endblock %}

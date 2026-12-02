@@ -1,7 +1,9 @@
-from django.http import HttpResponseRedirect
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from . import limite
 from .forms import InscricaoForm
@@ -29,13 +31,15 @@ def inscrever(request):
     limite.contar(request)
     # Mesma resposta para e-mail novo, repetido ou robô: não se revela quem já
     # está inscrito. O link de saída só aparece a quem acabou de criar a inscrição
-    # (dá-lo para um e-mail que já existia deixaria qualquer um tirar outra pessoa).
+    # ou a quem já a tem guardada na conta (dá-lo para um e-mail que já existia
+    # deixaria qualquer um tirar outra pessoa).
     request.session.pop(SESSAO_TOKEN, None)
     if not form.e_robo():
+        leitor = request.user if request.user.is_authenticated else None
         inscricao, criada = Inscricao.inscrever(
-            form.cleaned_data["email"], form.cleaned_data["origem"]
+            form.cleaned_data["email"], form.cleaned_data["origem"], leitor=leitor
         )
-        if criada:
+        if criada or inscricao.e_do_leitor(request.user):
             request.session[SESSAO_TOKEN] = str(inscricao.token)
     return _303(reverse("newsletter:obrigado"))
 
@@ -51,5 +55,28 @@ def sair(request, token):
     inscricao = get_object_or_404(Inscricao, token=token)
     if request.method == "POST":
         inscricao.sair()
-        return _303(request.path)
+        if request.session.get(SESSAO_TOKEN) == str(token):
+            request.session.pop(SESSAO_TOKEN)
+        return _303(reverse("newsletter:saiu"))
     return render(request, "newsletter/sair.html", {"inscricao": inscricao})
+
+
+@require_http_methods(["GET"])
+def saiu(request):
+    return render(request, "newsletter/saiu.html")
+
+
+@require_POST
+@login_required
+def guardar_na_conta(request, token):
+    """Quem tem o link de saída e sessão iniciada guarda-o na conta, para o
+    reencontrar depois (ainda não enviamos e-mail com ele). Uma inscrição já
+    guardada noutra conta não muda de dono."""
+    inscricao = get_object_or_404(Inscricao, token=token)
+    if inscricao.leitor_id is None:
+        inscricao.leitor = request.user
+        inscricao.save(update_fields=["leitor"])
+    elif not inscricao.e_do_leitor(request.user):
+        raise Http404
+    messages.success(request, "O link de saída da newsletter ficou na sua conta.")
+    return _303(f"{reverse('leitores:conta')}#newsletter")

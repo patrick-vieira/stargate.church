@@ -1,0 +1,20 @@
+{% extends "noticias/base.html" %}
+{% block titulo %}Apagar a conta — Stargate{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta" data-luz="nevoa"><span class="sg-sobrolho">Conta do leitor</span><h1>Apagar a conta</h1>
+{% if equipa %}<p class="sg-erro" role="alert">Esta é uma conta da equipe: apague-a no admin, não por aqui.</p>
+{% else %}<p class="sg-meta">Isto apaga de vez a conta {{ user.email|default:user.username }} e tudo o que está ligado a ela:</p>
+<ul>
+<li>{{ resumo.comentarios }} comentário{{ resumo.comentarios|pluralize }};</li>
+<li>{{ resumo.votos }} voto{{ resumo.votos|pluralize }} no placar;</li>
+<li>as contagens diárias de comentários e votos ({{ resumo.usos }});</li>
+<li>{{ resumo.inscricoes }} inscrição{{ resumo.inscricoes|pluralize:"ões" }} na newsletter guardada{{ resumo.inscricoes|pluralize }} nesta conta;</li>
+<li>a sessão neste e noutros aparelhos.</li>
+</ul>
+<p class="sg-meta">Não há como desfazer. Para confirmar, escreva a sua senha atual.</p>
+<form method="post" class="sg-form sg-form--conta" novalidate>{% csrf_token %}
+<label for="{{ form.senha.id_for_label }}">{{ form.senha.label }}
+<span class="luz-campo" data-luz="campo">{{ form.senha }}</span>
+</label>{% if form.senha.errors %}<p class="sg-erro" role="alert" id="erro-senha">{{ form.senha.errors|join:" " }}</p>{% endif %}
+<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">Apagar a conta de vez</button></form>{% endif %}
+<p class="sg-meta"><a href="{% url 'leitores:conta' %}">Voltar à conta</a></p></div></div></section>{% endblock %}
