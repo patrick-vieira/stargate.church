@@ -67,12 +67,17 @@ O ambiente de staging utiliza as configurações de produção (`config.settings
 `makemigrations --check`, `loaddata`, `check --deploy`, `collectstatic` e o fumo HTTP
 (`django.test.Client`, DEBUG=False).
 
-Ordem das fixtures que funciona (os episódios apontam para os posts, por isso a série vai por último):
+Conteúdo de demonstração (notícias + série «A IA na ficção», episódios 0–8), idempotente
+(correr duas vezes não duplica; não apaga nada):
 
 ```bash
-python manage.py loaddata maquina_fria guerra_maquinas ser_humano escolhas \
-  leis_robos_livros quase_presente placar_post ia_afetiva imersivo_hub serie_ia_na_ficcao
+python manage.py carregar_demo
 ```
+
+O comando (STAR-84) carrega as fixtures na ordem que funciona: `stargate_demo` (notícias),
+depois os posts (`maquina_fria guerra_maquinas ser_humano escolhas leis_robos_livros
+quase_presente placar_post ia_afetiva imersivo_hub`) e a série por último
+(`serie_ia_na_ficcao`), porque os episódios apontam para os posts.
 
 `check --deploy` deixa só `security.W005` (HSTS subdomínios) e `security.W021` (HSTS preload):
 opt-in deliberado (STAR-30/31), aceites.

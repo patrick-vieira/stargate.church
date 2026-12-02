@@ -6,6 +6,7 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("robots.txt", views.robots, name="robots"),
     path("lab/spike/", views.lab_spike, name="lab_spike"),
     path("imersivo/<slug:slug>/", views.imersivo, name="imersivo"),
     path("series/<slug:serie>/", views.serie, name="serie"),
