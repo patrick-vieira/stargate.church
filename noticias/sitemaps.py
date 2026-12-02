@@ -22,3 +22,13 @@ class TemaSitemap(Sitemap):
 
     def location(self, tema):
         return reverse("noticias:tema", args=[tema.slug])
+
+
+class PaginaSitemap(Sitemap):
+    """As páginas fixas do rodapé: Sobre, Como verificamos e Privacidade."""
+
+    def items(self):
+        return ["noticias:sobre", "noticias:como_verificamos", "noticias:privacidade"]
+
+    def location(self, item):
+        return reverse(item)

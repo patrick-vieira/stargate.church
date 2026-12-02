@@ -1,8 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from core import seo
 from leitores import tecto
 from leitores.models import UsoDiario
 
@@ -78,3 +80,35 @@ def comentar(request, slug):
     )
     messages.success(request, "Recebemos o seu comentário. Ele aparece após a revisão.")
     return redirect(f"{publicado.get_absolute_url()}#comentarios")
+
+
+# Páginas fixas do rodapé: nome da URL → (título, description, template).
+PAGINAS = {
+    "sobre": (
+        "Sobre o Stargate",
+        "O Stargate é um portal de notícias de tecnologia, ciência e futuro, "
+        "com otimismo e fontes. Quem faz, o que você encontra e como participar.",
+        "noticias/paginas/sobre.html",
+    ),
+    "como_verificamos": (
+        "Como verificamos",
+        "O caminho de uma notícia no Stargate: rascunho, verificação e publicação, "
+        "as fontes confiáveis e o que querem dizer os selos Verificado e FICÇÃO.",
+        "noticias/paginas/como_verificamos.html",
+    ),
+    "privacidade": (
+        "Política de privacidade",
+        "Que dados o Stargate guarda, para quê e por quanto tempo: conta, "
+        "comentários, votos, newsletter e cookies.",
+        "noticias/paginas/privacidade.html",
+    ),
+}
+
+
+def pagina(request, nome):
+    titulo, descricao, template = PAGINAS[nome]
+    contexto = {
+        "titulo_pagina": titulo,
+        "seo": seo.meta(request, titulo, reverse(f"noticias:{nome}"), descricao),
+    }
+    return render(request, template, contexto)
