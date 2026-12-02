@@ -893,6 +893,8 @@ html[data-envelope=base][data-estilo="5"] .sg-sec__cab {
   color: #fff;
   padding: .8rem 1.1rem;
   margin-bottom: var(--sg-s5);
+  flex-wrap: wrap;
+  row-gap: .6rem;
 }
 html[data-envelope=base][data-estilo="5"] .sg-sec__cab h2 {
   font: 400 clamp(1.5rem, 2.4vw, 2.2rem)/1 var(--sg-serif);
@@ -906,6 +908,8 @@ html[data-envelope=base][data-estilo="5"] .sg-sec__cab a {
   padding: .45rem .75rem;
   font: 700 .8rem/1 var(--sg-sans);
   text-transform: uppercase;
+  /* STAR-81: rótulo e seta («NOTÍCIAS →») numa linha só; se não couber ao lado do título, desce inteiro */
+  white-space: nowrap;
 }
 html[data-envelope=base][data-estilo="5"] .sg-grade {
   gap: var(--sg-s5);
@@ -1106,12 +1110,20 @@ html[data-envelope=base][data-estilo="5"] .sg-pag a {
     font-size: 1.5rem;
     padding: .8rem 1.1rem;
   }
+  /* STAR-81: sem a nav, a faixa preta da marca ocupa até ao ☰, que vira um bloco
+     da altura do cabeçalho (sem vão branco entre os dois) */
   html[data-envelope=base][data-estilo="5"] .sg-cab .sg-wrap {
-    align-items: center;
+    align-items: stretch;
     padding-inline: 0;
   }
+  html[data-envelope=base][data-estilo="5"] .sg-cab .sg-marca {
+    flex: 1;
+  }
   html[data-envelope=base][data-estilo="5"] .sg-burger {
-    margin-right: .7rem;
+    margin: 0;
+    width: 64px;
+    height: auto;
+    border-width: 0 0 0 3px;
   }
   html[data-envelope=base][data-estilo="5"] .sg-acoes {
     display: none;
