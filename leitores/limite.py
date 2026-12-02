@@ -190,7 +190,7 @@ def conta_criada(request) -> None:
 # --- Resposta --------------------------------------------------------------
 
 
-def resposta_429(request, segundos: int):
-    resposta = render(request, TEMPLATE_429, status=429)
+def resposta_429(request, segundos: int, template: str = TEMPLATE_429):
+    resposta = render(request, template, status=429)
     resposta["Retry-After"] = str(segundos)
     return resposta

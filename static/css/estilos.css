@@ -482,7 +482,8 @@ html[data-envelope=base][data-estilo="3"] .sg-news p {
 html[data-envelope=base][data-estilo="3"] .sg-news .sg-sobrolho {
   color: #F2D590;
 }
-html[data-envelope=base][data-estilo="3"] .sg-news .sg-form {
+html[data-envelope=base][data-estilo="3"] .sg-news .sg-form,
+html[data-envelope=base][data-estilo="3"] .sg-news .sg-news-consent {
   justify-content: center;
 }
 
