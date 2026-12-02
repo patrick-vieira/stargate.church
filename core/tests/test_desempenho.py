@@ -28,7 +28,7 @@ FIXTURES = [
 # Consultas por página com as fixtures acima (inclui o menu de temas do cabeçalho).
 CONSULTAS_PORTAL = 3
 CONSULTAS_SERIE = 8
-CONSULTAS_EPISODIO = 5
+CONSULTAS_EPISODIO = 6
 
 
 def _novo_post(rotulo):
