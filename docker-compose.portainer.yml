@@ -1,0 +1,80 @@
+# Stack do Portainer (STAR-8). A imagem vem do Harbor (o Hokage faz-a a partir
+# do SHA da main); os segredos chegam só por variáveis da stack, nunca aqui.
+# Ver a secção «Subir no Portainer» do README.
+x-stargate-env: &stargate-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY nas variáveis da stack}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?defina DJANGO_ALLOWED_HOSTS nas variáveis da stack}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+  DATABASE_URL: postgres://${POSTGRES_USER:-stargate}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD nas variáveis da stack}@db:5432/${POSTGRES_DB:-stargate}
+  DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-True}
+  DJANGO_SESSION_COOKIE_SECURE: ${DJANGO_SESSION_COOKIE_SECURE:-True}
+  DJANGO_CSRF_COOKIE_SECURE: ${DJANGO_CSRF_COOKIE_SECURE:-True}
+  DJANGO_SECURE_HSTS_SECONDS: ${DJANGO_SECURE_HSTS_SECONDS:-86400}
+  DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS: ${DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS:-False}
+  DJANGO_SECURE_HSTS_PRELOAD: ${DJANGO_SECURE_HSTS_PRELOAD:-False}
+  STARGATE_TECTO_CONVERSA: ${STARGATE_TECTO_CONVERSA:-20}
+  STARGATE_TECTO_COMENTARIO: ${STARGATE_TECTO_COMENTARIO:-10}
+  STARGATE_TECTO_VOTO: ${STARGATE_TECTO_VOTO:-30}
+  EASYON_API_URL: ${EASYON_API_URL:-}
+  EASYON_API_KEY_FILE: ${EASYON_API_KEY_FILE:-}
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stargate}
+      POSTGRES_USER: ${POSTGRES_USER:-stargate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD nas variáveis da stack}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stargate} -d ${POSTGRES_DB:-stargate}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    image: harbor.patrick.bet/ak-system/stargate:${TAG:?defina TAG (o SHA da main) nas variáveis da stack}
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment: *stargate-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    image: harbor.patrick.bet/ak-system/stargate:${TAG:?defina TAG (o SHA da main) nas variáveis da stack}
+    # Sem command: corre o CMD da imagem (gunicorn em 0.0.0.0:8000).
+    environment: *stargate-env
+    ports:
+      - "${STARGATE_PORT:-8420}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    # /saude/ com o Python da imagem. O pedido leva o Host do primeiro valor de
+    # DJANGO_ALLOWED_HOSTS (o prod recusa 127.0.0.1) e X-Forwarded-Proto: https
+    # (senão o SECURE_SSL_REDIRECT responde 301). Qualquer erro dá código != 0.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request as u;
+          h = os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0].strip().lstrip('.');
+          h = 'localhost' if h in ('', '*') else h;
+          r = u.urlopen(u.Request('http://127.0.0.1:8000/saude/',
+          headers={'Host': h, 'X-Forwarded-Proto': 'https'}), timeout=3);
+          raise SystemExit(0 if r.status == 200 else 1)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
