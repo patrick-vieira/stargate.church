@@ -2,7 +2,7 @@
 {% if artigo.resumo %}<p class="sg-lede" style="max-width:40em">{{ artigo.resumo }}</p>{% endif %}
 <div class="sg-autor"><div class="sg-avatar">{{ artigo.autor.nome|first }}</div><div class="sg-meta"><b>{{ artigo.autor.nome }}</b>{% if artigo.autor.funcao %}, {{ artigo.autor.funcao }}{% endif %}<br>{{ artigo.publicado_em|date:"l, j \d\e F \d\e Y"|lower }}<span class="sg-dot">{{ artigo.tempo_leitura }} min de leitura</span></div></div>
 {% if artigo.audio_url %}<div class="sg-voz"><p class="sg-voz__legenda">Ouvir na voz de {{ artigo.autor.nome }} <span class="sg-selo sg-selo--neutro">voz gerada por IA</span></p><audio controls preload="none" src="{{ artigo.audio_url }}"></audio></div>{% endif %}
-{% if total %}<p class="sg-selo-linha"><a class="sg-selo sg-selo-link" href="#validacao-de-fatos"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificado · {{ total }} fonte{{ total|pluralize }}</a></p>{% endif %}</div>
+{% if total and not artigo.ficcao %}<p class="sg-selo-linha"><a class="sg-selo sg-selo-link" href="#validacao-de-fatos"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificado · {{ total }} fonte{{ total|pluralize }}</a></p>{% endif %}</div>
 <figure class="sg-art-img" style="margin-inline:0">{% include "noticias/_arte.html" with tema=tema prefixo="h" uid=artigo.pk classe="" imagem=artigo.imagem_url alt=artigo.titulo|sem_realce principal=True %}{% if not artigo.imagem_url %}<figcaption class="sg-legenda">Ilustração abstrata{% if tema %} do tema {{ tema.nome }}{% endif %}. Imagem fictícia para o protótipo.</figcaption>{% endif %}</figure>
 <div class="sg-layout">
 <aside class="sg-indice" aria-label="Índice da notícia">{% if indice %}<details open><summary>Nesta notícia</summary><h4>Nesta notícia</h4><ol>{% for ancora, texto in indice %}<li><a{% if forloop.first %} class="on"{% endif %} href="#{{ ancora }}">{{ texto }}</a></li>{% endfor %}</ol></details>{% endif %}
@@ -11,14 +11,14 @@
 {{ corpo }}
 </div>
 <div class="sg-aside">
-{% if fontes %}<div class="sg-caixa"><h4>Fontes verificadas</h4><ul>{% for fonte in fontes %}<li><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.nome }}</a>{% if fonte.descricao %}<span>{{ fonte.descricao }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+{% if fontes and not artigo.ficcao %}<div class="sg-caixa"><h4>Fontes verificadas</h4><ul>{% for fonte in fontes %}<li><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.nome }}</a>{% if fonte.descricao %}<span>{{ fonte.descricao }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
 {% if artigo.porque_boa_noticia %}<div class="sg-caixa sg-caixa--sol"><h4>Por que isto é uma boa notícia</h4>{{ artigo.porque_boa_noticia|safe }}</div>{% endif %}
 </div></div>
-{% if fontes %}<section class="sg-fatos" id="validacao-de-fatos" data-t="saude"><span class="sg-selo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificado</span><h3>Validação de fatos</h3>
+{% if artigo.ficcao %}<p class="sg-meta" id="validacao-de-fatos" style="margin:var(--sg-s7) 0 0">Ficção: não há afirmações a verificar.</p>{% elif fontes %}<section class="sg-fatos" id="validacao-de-fatos" data-t="saude"><span class="sg-selo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificado</span><h3>Validação de fatos</h3>
 <table><thead><tr><th>Afirmação</th><th>Fonte</th><th>Estado</th></tr></thead><tbody>
 {% for fonte in fontes %}<tr><td>{{ fonte.descricao|default:fonte.nome }}</td><td><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.nome }}</a></td><td><span class="sg-selo">verificado</span></td></tr>
 {% endfor %}</tbody></table>
-<p class="sg-meta" style="margin:1rem 0 0">Verificado antes da publicação, em {{ artigo.publicado_em|date:"j \d\e F \d\e Y"|lower }}. Todos os dados deste protótipo são fictícios.</p></section>{% endif %}
+<p class="sg-meta" style="margin:1rem 0 0">Verificado antes da publicação, em {{ artigo.publicado_em|date:"j \d\e F \d\e Y"|lower }}. Cada afirmação liga à fonte aberta e datada.</p></section>{% endif %}
 <section class="sg-sec" id="comentarios" style="padding-inline:0"><div class="sg-cartao-conta sg-cartao-conta--larga" data-luz="nevoa" id="cartao-comentario"><span class="sg-sobrolho">Conversa</span><h2>Comente esta reportagem</h2>
 {% if messages %}<div class="sg-avisos" id="avisos-comentario" role="status" tabindex="-1">{% for m in messages %}<p class="sg-aviso{% if m.level_tag == 'error' %} sg-erro{% endif %}"{% if m.level_tag == 'error' %} role="alert"{% endif %}>{{ m }}</p>{% endfor %}</div>
 <script>(function(){var a=document.getElementById("avisos-comentario");if(a){a.scrollIntoView({block:"center"});a.focus({preventScroll:true})}})()</script>{% endif %}

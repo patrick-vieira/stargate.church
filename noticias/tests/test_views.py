@@ -400,6 +400,22 @@ class SeloFiccaoTests(TestCase):
         self.assertEqual(resposta.context["manchete"].titulo, "Manchete ficção")
         self.assertContains(resposta, SELO_FICCAO, count=1)
 
+    def test_artigo_de_ficcao_nao_mostra_quadro_de_verificacao(self):
+        artigo = criar_artigo(titulo="História", fontes=2, ficcao=True)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, "Ficção: não há afirmações a verificar.")
+        self.assertNotContains(resposta, "Verificado · 2 fontes")
+        self.assertNotContains(resposta, "Fontes verificadas")
+        self.assertNotContains(resposta, '<span class="sg-selo">verificado</span>')
+        self.assertNotContains(resposta, "Verificado antes da publicação")
+
+    def test_quadro_de_fatos_cita_fontes_datadas(self):
+        artigo = criar_artigo(fontes=2)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, "Cada afirmação liga à fonte aberta e datada.")
+        self.assertNotContains(resposta, "Todos os dados deste protótipo são fictícios")
+        self.assertNotContains(resposta, "não há afirmações a verificar")
+
     def test_artigo_normal_nao_mostra_selo(self):
         artigo = criar_artigo(temas=[self.tema])
         criar_artigo(temas=[self.tema], destaque=True)
