@@ -1,7 +1,7 @@
 import json
 
 from django.db.models import Prefetch
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from leitores.tecto import exige_tecto
 
-from . import placar
+from . import placar, seo
 from .imersivo import libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
 
@@ -55,6 +55,17 @@ def saude(request):
     return JsonResponse({"status": "ok"})
 
 
+def robots(request):
+    """robots.txt com o sitemap em URL absoluta, montada a partir do pedido."""
+    linhas = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /lab/",
+        f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",
+    ]
+    return HttpResponse("\n".join(linhas) + "\n", content_type="text/plain")
+
+
 def lab_spike(request):
     """Página de prova do STAR-19: WebGL, Rive e diagrama ao scroll (laboratório)."""
     return render(request, "core/lab_spike.html")
@@ -84,7 +95,7 @@ def _midia(post, serie, episodio):
     return None
 
 
-def _renderizar_post(request, post, serie=None, episodio=None):
+def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     """Post imersivo: atos em dados, efeitos pelo motor JS."""
     atos = list(post.atos.all())
     urls = {}
@@ -121,6 +132,7 @@ def _renderizar_post(request, post, serie=None, episodio=None):
         "midia": _midia(post, serie, episodio),
         "libs": libs_opcionais(),
         "narrador_era": ERA_NARRADOR.get(post.slug, 6),
+        "seo": meta,
     }
     for a in atos:
         if a.efeito == Ato.Efeito.ATMOSFERA_PLACAR:
@@ -239,7 +251,7 @@ def serie(request, serie):
     if obj.hub is None or not obj.hub.publicado:
         raise Http404("Série sem página.")
     ep0 = Episodio.objects.filter(serie=obj, post=obj.hub, publicado=True).first()
-    return _renderizar_post(request, obj.hub, obj, ep0)
+    return _renderizar_post(request, obj.hub, obj, ep0, seo.da_serie(request, obj))
 
 
 def episodio(request, serie, episodio):
@@ -255,7 +267,8 @@ def episodio(request, serie, episodio):
         raise Http404("Episódio sem conteúdo.")
     if obj.post_id == obj.serie.hub_id:
         return redirect(obj.serie.get_absolute_url(), permanent=True)
-    return _renderizar_post(request, obj.post, obj.serie, obj)
+    meta = seo.do_episodio(request, obj)
+    return _renderizar_post(request, obj.post, obj.serie, obj, meta)
 
 
 def museu(request):
