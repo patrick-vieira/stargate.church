@@ -531,7 +531,7 @@ html[data-envelope=base][data-estilo="3"] .sg-rodape::before {
   height: 1px;
   background: linear-gradient(90deg, transparent, #E8C170, transparent);
 }
-html[data-envelope=base][data-estilo="3"] .sg-rodape h4 {
+html[data-envelope=base][data-estilo="3"] .sg-rodape h2 {
   color: #F2D590;
   letter-spacing: .3em;
 }
@@ -1070,7 +1070,7 @@ html[data-envelope=base][data-estilo="5"] .sg-rodape {
   border: 0;
   margin-top: var(--sg-s7);
 }
-html[data-envelope=base][data-estilo="5"] .sg-rodape h4 {
+html[data-envelope=base][data-estilo="5"] .sg-rodape h2 {
   color: #FFE53B;
   letter-spacing: .1em;
 }
