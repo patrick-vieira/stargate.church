@@ -83,6 +83,24 @@ puxa por harbor.patrick.bet; `192.168.1.3` serve só para o push do Hokage).
 
 Para actualizar: mudar a `TAG` para o novo SHA e *Update the stack* (o `migrate` volta a correr).
 
+### Limpeza diária (cron)
+
+`python manage.py limpar` apaga o que só cresce: sessões expiradas (`clearsessions`), entradas
+expiradas da tabela do cache (`stargate_cache`; um cache que não é de base de dados é saltado)
+e as contagens do `UsoDiario` com mais de 30 dias (`--dias-uso N`; os 30 dias estão escritos na
+página de Privacidade: mudar um é mudar o outro). Não apaga contas, comentários, votos nem
+inscrições da newsletter. `--dry-run` só conta. Uma linha por tipo; idempotente.
+
+Correr uma vez por dia. A stack ainda não tem serviço de cron: no host, um `crontab` que entra
+no contentor `web` (o nome real vê-se em `docker ps`; o Portainer usa `<stack>-web-1`):
+
+```cron
+# 04:15 todos os dias
+15 4 * * * docker exec stargate-web-1 python manage.py limpar >> /var/log/stargate-limpar.log 2>&1
+```
+
+Ver primeiro o que sairia: `docker exec stargate-web-1 python manage.py limpar --dry-run`.
+
 ## Pré-deploy local (STAR-67)
 
 `python scripts/predeploy_star67.py <pasta>` prova que a main sobe limpa num SQLite NOVO
