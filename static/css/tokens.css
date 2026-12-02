@@ -1,5 +1,4 @@
 /* Stargate — tokens (Editorial solar). Base do design system. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
 :root{
   /* superfícies */
   --sg-creme:#FBF5EA; --sg-creme-2:#F4EBDA; --sg-papel:#FFFDF8; --sg-linha:#E6DAC4;
