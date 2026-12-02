@@ -5,9 +5,9 @@ from django.core.exceptions import ValidationError
 from django.core.management import BaseCommand, CommandError
 from django.db import transaction
 
-from core.management.commands.importar_grafo import associar_audio
+from core.management.commands.importar_grafo import associar_audio, serie_do_grafo
 from core.models import GrafoMuseu, Serie
-from core.servicos.museu import validar_grafo
+from core.servicos.museu import validar_para_importar
 
 
 class Command(BaseCommand):
@@ -45,7 +45,9 @@ class Command(BaseCommand):
         importacoes = []
         for ficheiro in ficheiros:
             try:
-                dados = validar_grafo(json.loads(ficheiro.read_text(encoding="utf-8")))
+                dados = validar_para_importar(
+                    json.loads(ficheiro.read_text(encoding="utf-8"))
+                )
             except (OSError, ValueError, ValidationError) as exc:
                 raise CommandError(
                     f"Grafo inválido em {ficheiro.name}: {exc}"
@@ -76,10 +78,7 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             for _, dados in importacoes:
-                serie, _ = Serie.objects.get_or_create(
-                    slug=dados["serie"],
-                    defaults={"titulo": dados["blocos"][0]["titulo"]},
-                )
+                serie = serie_do_grafo(dados)
                 GrafoMuseu.objects.update_or_create(
                     serie=serie, defaults={"dados": dados}
                 )
@@ -90,7 +89,7 @@ class Command(BaseCommand):
         quantidade = GrafoMuseu.objects.filter(serie__slug__in=slugs).count()
         if options["publicar"]:
             self.stdout.write(
-                self.style.SUCCESS("Seis séries mock importadas e publicadas.")
+                self.style.SUCCESS("Seis séries do museu importadas e publicadas.")
             )
         else:
             self.stdout.write(

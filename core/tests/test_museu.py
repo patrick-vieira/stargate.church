@@ -179,7 +179,7 @@ class MuseuTests(TestCase):
     def test_lote_invalido_no_sexto_grafo_nao_inicia_escrita(self):
         from core.management.commands import importar_series_museu
 
-        validar_real = importar_series_museu.validar_grafo
+        validar_real = importar_series_museu.validar_para_importar
         chamadas = 0
 
         def invalida_sexto(dados):
@@ -191,9 +191,11 @@ class MuseuTests(TestCase):
 
         with (
             patch.object(
-                importar_series_museu, "validar_grafo", side_effect=invalida_sexto
+                importar_series_museu,
+                "validar_para_importar",
+                side_effect=invalida_sexto,
             ),
-            patch.object(Serie.objects, "get_or_create") as criar_serie,
+            patch.object(importar_series_museu, "serie_do_grafo") as criar_serie,
             patch.object(GrafoMuseu.objects, "update_or_create") as gravar_grafo,
         ):
             with self.assertRaises(CommandError):
@@ -528,10 +530,18 @@ class MuseuTests(TestCase):
         self.assertEqual(falha["Cache-Control"], "no-store")
         self.assertNotContains(falha, "segredo-ficticio", status_code=503)
 
-    def test_home_nao_liga_ao_museu_que_continua_acessivel(self):
+    def test_home_liga_ao_museu_de_forma_discreta_e_sem_mock(self):
         museu = reverse("core:museu")
         home = self.client.get(reverse("core:home"))
         self.assertEqual(home.status_code, 200)
-        self.assertNotContains(home, f'href="{museu}"')
+        self.assertContains(
+            home,
+            f'<p class="sg-meta sg-museu-link" style="margin-top:1.6rem;'
+            f'font-size:.875rem"><a href="{museu}">Museu do Stargate →</a></p>',
+            html=True,
+        )
+        self.assertNotContains(home, 'class="sg-btn" href="/museu/')
         self.assertNotContains(home, "MOCK")
-        self.assertEqual(self.client.get(museu).status_code, 200)
+        pagina = self.client.get(museu)
+        self.assertEqual(pagina.status_code, 200)
+        self.assertNotContains(pagina, "MOCK")

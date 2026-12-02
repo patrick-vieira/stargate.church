@@ -7,17 +7,39 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from core.models import GrafoMuseu, Serie
-from core.servicos.museu import validar_grafo
+from core.servicos.museu import (
+    PREFIXO_RASCUNHO,
+    SALAS_MUSEU,
+    contem_rascunho,
+    slug_base,
+    validar_para_importar,
+)
 
-SERIES_COM_AUDIO = {
-    "mock-energia-sem-fim",
-    "mock-a-escola-que-aprende",
-    "mock-mentes-artificiais",
-    "mock-o-corpo-aumentado",
-    "mock-o-fim-do-trabalho",
-    "mock-planeta-b",
-    "mock-robos-em-casa",
-}
+# Comparados por slug_base: aceita 'planeta-b' e o antigo 'mock-planeta-b'.
+SERIES_COM_AUDIO = SALAS_MUSEU | {"energia-sem-fim"}
+
+
+def serie_do_grafo(dados):
+    """Série onde o grafo é gravado (chamar dentro de uma transação).
+
+    Se o grafo real chega sem o prefixo 'mock-' e só existe a série antiga
+    'mock-<slug>', essa série é renomeada no lugar: mantém id, ordem,
+    publicação, episódios e grafo; só o slug (e as URLs /museu/<slug>/…) muda.
+    Um título herdado do rascunho («[MOCK] …») é trocado pelo do 1.º bloco.
+    """
+    slug = dados["serie"]
+    titulo = dados["blocos"][0]["titulo"][:200]
+    serie = Serie.objects.filter(slug=slug).first()
+    if serie is None and not slug.startswith(PREFIXO_RASCUNHO):
+        serie = Serie.objects.filter(slug=PREFIXO_RASCUNHO + slug).first()
+        if serie is not None:
+            serie.slug = slug
+    if serie is None:
+        return Serie.objects.create(slug=slug, titulo=titulo)
+    if contem_rascunho(serie.titulo) and not contem_rascunho(titulo):
+        serie.titulo = titulo
+    serie.save()
+    return serie
 
 
 class Command(BaseCommand):
@@ -32,7 +54,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         try:
-            dados = validar_grafo(
+            dados = validar_para_importar(
                 json.loads(Path(options["ficheiro"]).read_text(encoding="utf-8"))
             )
             if options.get("manifesto_audio"):
@@ -45,9 +67,7 @@ class Command(BaseCommand):
         except (OSError, ValueError, ValidationError) as exc:
             raise CommandError("Grafo inválido: " + str(exc)) from None
         with transaction.atomic():
-            serie, _ = Serie.objects.get_or_create(
-                slug=dados["serie"], defaults={"titulo": dados["blocos"][0]["titulo"]}
-            )
+            serie = serie_do_grafo(dados)
             GrafoMuseu.objects.update_or_create(serie=serie, defaults={"dados": dados})
         self.stdout.write(
             self.style.SUCCESS("Grafo importado; publicação da série preservada.")
@@ -58,7 +78,7 @@ def associar_audio(dados, manifesto):
     """Valida o manifesto completo antes de associar apenas UUIDs ao grafo."""
     esperado = {str(numero) for numero in range(1, 25)}
     if (
-        dados.get("serie") not in SERIES_COM_AUDIO
+        slug_base(str(dados.get("serie"))) not in SERIES_COM_AUDIO
         or not isinstance(manifesto, dict)
         or set(manifesto) != esperado
     ):
