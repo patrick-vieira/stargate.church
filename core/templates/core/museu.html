@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Museu interativo · Stargate</title>
-<meta name="description" content="Protótipo da página inicial lúdica do Stargate: um labirinto 2D de blocos com escolhas, como num livro-jogo, e a versão sóbria do mesmo conteúdo.">
+<meta name="description" content="Museu interativo do Stargate: um labirinto de blocos com escolhas, como num livro-jogo, e a versão sóbria do mesmo conteúdo.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="{% static 'museu/estilo.css' %}">
 {{ dados|json_script:"dados" }}
@@ -27,8 +27,8 @@
   </div>
 </header>
 <div id="cena" role="region" aria-label="Labirinto do Stargate (cena decorativa; o mesmo conteúdo está no modo sóbrio)"></div>
-<main id="principal" tabindex="-1"><div class="wrap"><h1>Museu do Stargate · MOCK</h1>{% for no in nos %}<article class="bloco" id="n{{ no.id }}"><h2>{{ no.titulo }}</h2>{% for texto in no.texto %}<p>{{ texto }}</p>{% endfor %}{% if no.narracao_audio_endpoint %}<button type="button" class="btn ouvir" data-audio-endpoint="{{ no.narracao_audio_endpoint }}">Ouvir a narração</button>{% endif %}{% if no.tipo == "video" %}<p>Vídeo em preparação. Continue pelo texto.</p>{% endif %}{% for camada in no.camadas %}<details><summary>{{ camada.rotulo }}</summary><p>{{ camada.texto }}</p></details>{% endfor %}{% if no.dialogo %}<h3>{{ no.dialogo.personagem.nome }}</h3><p>{{ no.dialogo.personagem.papel }}</p>{% for fala in no.dialogo.falas %}<p>{{ fala }}</p>{% endfor %}{% for resposta in no.dialogo.respostas %}<p><a href="#n{{ resposta.vai }}">{{ resposta.texto }}</a></p>{% endfor %}{% endif %}<nav aria-label="Escolhas do bloco {{ no.id }}">{% for escolha in no.escolhas %}<p><a href="#n{{ escolha.destino }}">{{ escolha.rotulo }}</a></p>{% endfor %}</nav>{% for fonte in no.fontes %}<p><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.titulo }}</a>{% if not fonte.verificada %} · por verificar{% endif %}</p>{% endfor %}</article>{% empty %}<p>O museu está sendo preparado. Volte em breve.</p>{% endfor %}</div></main>
-<footer><div class="wrap">Museu interativo do Stargate. Conteúdo de exemplo marcado <span class="etiqueta">[MOCK]</span>: rascunho, não publicado.</div></footer>
+<main id="principal" tabindex="-1"><div class="wrap"><h1>Museu do Stargate</h1>{% for no in nos %}<article class="bloco" id="n{{ no.id }}"><h2>{{ no.titulo }}</h2>{% for texto in no.texto %}<p>{{ texto }}</p>{% endfor %}{% if no.narracao_audio_endpoint %}<button type="button" class="btn ouvir" data-audio-endpoint="{{ no.narracao_audio_endpoint }}">Ouvir a narração</button>{% endif %}{% if no.tipo == "video" %}<p>Vídeo em preparação. Continue pelo texto.</p>{% endif %}{% for camada in no.camadas %}<details><summary>{{ camada.rotulo }}</summary><p>{{ camada.texto }}</p></details>{% endfor %}{% if no.dialogo %}<h3>{{ no.dialogo.personagem.nome }}</h3><p>{{ no.dialogo.personagem.papel }}</p>{% for fala in no.dialogo.falas %}<p>{{ fala }}</p>{% endfor %}{% for resposta in no.dialogo.respostas %}<p><a href="#n{{ resposta.vai }}">{{ resposta.texto }}</a></p>{% endfor %}{% endif %}<nav aria-label="Escolhas do bloco {{ no.id }}">{% for escolha in no.escolhas %}<p><a href="#n{{ escolha.destino }}">{{ escolha.rotulo }}</a></p>{% endfor %}</nav>{% for fonte in no.fontes %}<p><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.titulo }}</a>{% if not fonte.verificada %} · por verificar{% endif %}</p>{% endfor %}</article>{% empty %}<p>O museu está sendo preparado. Volte em breve.</p>{% endfor %}</div></main>
+<footer><div class="wrap">Museu interativo do Stargate. As fontes de cada bloco estão no próprio bloco.</div></footer>
 <div id="cortina" aria-hidden="true"></div>
 <div id="aviso" role="status" aria-live="polite"></div>
 <script type="module" src="{% static 'museu/app.js' %}"></script>

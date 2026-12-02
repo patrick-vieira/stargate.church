@@ -10,6 +10,107 @@ from django.core.exceptions import ValidationError
 
 TIPOS = ("seguir", "aprofundar", "subir", "otimista", "catastrofico")
 POLOS = {"neutro": 0, "otimista": 1, "catastrofico": -1}
+TIPOS_BLOCO = (
+    "texto",
+    "video",
+    "personagem",
+    "texto que se expande",
+    "camadas",
+    "dialogo",
+)
+# Slugs antigos dos rascunhos traziam este prefixo; o conteúdo real dispensa-o.
+PREFIXO_RASCUNHO = "mock-"
+SALAS_MUSEU = frozenset(
+    {
+        "a-escola-que-aprende",
+        "mentes-artificiais",
+        "o-corpo-aumentado",
+        "o-fim-do-trabalho",
+        "planeta-b",
+        "robos-em-casa",
+    }
+)
+MARCA_RASCUNHO = "MOCK"
+DATA_ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def slug_base(slug):
+    """'mock-planeta-b' e 'planeta-b' designam a mesma sala."""
+    return slug[len(PREFIXO_RASCUNHO) :] if slug.startswith(PREFIXO_RASCUNHO) else slug
+
+
+def contem_rascunho(valor):
+    """Procura a marca «MOCK» em qualquer texto, a qualquer profundidade."""
+    if isinstance(valor, str):
+        return MARCA_RASCUNHO in valor
+    if isinstance(valor, dict):
+        return any(contem_rascunho(v) for v in valor.values())
+    if isinstance(valor, list):
+        return any(contem_rascunho(v) for v in valor)
+    return False
+
+
+def _data_iso(valor):
+    from datetime import date
+
+    if not isinstance(valor, str) or not DATA_ISO.fullmatch(valor):
+        return False
+    try:
+        date.fromisoformat(valor)
+    except ValueError:
+        return False
+    return True
+
+
+def validar_conteudo_real(dados):
+    """Formato do conteúdo publicável de uma sala (STAR-73).
+
+    Além de ``validar_grafo``: ``tom`` obrigatório; ``fontes`` obrigatório em
+    cada bloco, cada fonte com ``titulo``, ``url`` http(s) com domínio e
+    ``data`` AAAA-MM-DD (``verificada``, se vier, é booleano ou AAAA-MM-DD);
+    pelo menos uma fonte na sala; nenhum texto (incluindo o slug) com «MOCK».
+    """
+
+    def falha(mensagem):
+        raise ValidationError(mensagem)
+
+    validar_grafo(dados)
+    if not isinstance(dados.get("tom"), str) or not dados["tom"].strip():
+        falha("O grafo precisa de 'tom'.")
+    if dados["serie"].startswith(PREFIXO_RASCUNHO) or contem_rascunho(
+        [dados["serie"], dados["tom"]]
+    ):
+        falha(f"A série {dados['serie']} ainda é rascunho (MOCK).")
+    total_fontes = 0
+    for n in dados["blocos"]:
+        if contem_rascunho(n):
+            falha(f"Bloco {n['id']}: contém «{MARCA_RASCUNHO}».")
+        if "fontes" not in n:
+            falha(f"Bloco {n['id']}: falta a lista 'fontes'.")
+        for fonte in n["fontes"]:
+            url = urlsplit(fonte["url"])
+            if not url.netloc or not fonte["titulo"].strip():
+                falha(f"Bloco {n['id']}: fonte sem título ou domínio.")
+            if not _data_iso(fonte.get("data")):
+                falha(f"Bloco {n['id']}: fonte sem data AAAA-MM-DD.")
+            verificada = fonte.get("verificada", False)
+            if not isinstance(verificada, bool) and not _data_iso(verificada):
+                falha(f"Bloco {n['id']}: 'verificada' deve ser booleano ou data.")
+            total_fontes += 1
+    if not total_fontes:
+        falha("A sala precisa de pelo menos uma fonte.")
+    return dados
+
+
+def validar_para_importar(dados):
+    """As seis salas sem o prefixo 'mock-' têm de ser conteúdo real.
+
+    Rascunhos ('mock-…') e séries de teste seguem só o formato base.
+    """
+    validar_grafo(dados)
+    if dados["serie"] in SALAS_MUSEU:
+        return validar_conteudo_real(dados)
+    return dados
 
 
 def validar_grafo(dados):
@@ -40,14 +141,7 @@ def validar_grafo(dados):
         ):
             falha("Número de bloco inválido ou repetido.")
         numeros.add(n["numero"])
-        if n.get("tipo") not in (
-            "texto",
-            "video",
-            "personagem",
-            "texto que se expande",
-            "camadas",
-            "dialogo",
-        ):
+        if n.get("tipo") not in TIPOS_BLOCO:
             falha("Tipo de bloco inválido.")
         if (
             not isinstance(n.get("polo"), str)
@@ -195,7 +289,7 @@ def apresentar(serie, dados):
             tipo=tipo,
             sala=f"nivel-{nivel}",
             ligacoes={t: None for t in TIPOS},
-            mock=True,
+            mock=contem_rascunho([n.get("titulo"), n.get("texto")]),
         )
         for e in n["escolhas"]:
             no["ligacoes"][e["tipo"]] = e["destino"]
@@ -234,7 +328,7 @@ def apresentar(serie, dados):
         {
             "id": f"nivel-{i}",
             "nome": f"Sala de aprofundamento {i}",
-            "contexto": "[MOCK] Explore os caminhos e compare perspectivas.",
+            "contexto": "Explore os caminhos e compare perspectivas.",
             "tema": {"cor": "#9a7458", "luz": "#f4d6a0", "textura": "paineis"},
         }
         for i in sorted({n["profundidade"] for n in dados["blocos"]})
@@ -242,12 +336,12 @@ def apresentar(serie, dados):
     visitas = [
         {
             "id": "editorial",
-            "nome": "[MOCK] Visita pelo museu",
+            "nome": "Visita pelo museu",
             "passos": [n["id"] for n in nos],
             "segundos_por_passo": 20,
         }
     ]
-    if serie.slug == "mock-energia-sem-fim":
+    if slug_base(serie.slug) == "energia-sem-fim":
         salas, visitas = integrar_extras(nos)
     return {
         "series": [
@@ -255,7 +349,7 @@ def apresentar(serie, dados):
                 "slug": serie.slug,
                 "titulo": serie.titulo,
                 "resumo": serie.resumo,
-                "mock": True,
+                "mock": any(no["mock"] for no in nos),
                 "episodios": [],
             }
         ],
@@ -289,7 +383,13 @@ def integrar_extras(nos):
         if original["id"] in por_id:
             continue
         no = copy.deepcopy(original)
-        no.update(mock=True, fontes=[], narracao="", numero=no["id"], num=no["id"])
+        no.update(
+            mock=contem_rascunho(original),
+            fontes=[],
+            narracao="",
+            numero=no["id"],
+            num=no["id"],
+        )
         no["rotulos"] = {
             t: f"Continuar para a peça {v}"
             for t, v in no["ligacoes"].items()
