@@ -1,0 +1,40 @@
+"""Sitemap das páginas públicas do portal e das séries (STAR-78)."""
+
+from django.contrib.sitemaps import Sitemap
+from django.db.models import F
+from django.urls import reverse
+
+from .models import Episodio, Serie
+
+
+class PortalSitemap(Sitemap):
+    """Páginas fixas: o portal das séries e a home das notícias."""
+
+    def items(self):
+        return ["core:home", "noticias:home"]
+
+    def location(self, item):
+        return reverse(item)
+
+
+class SerieSitemap(Sitemap):
+    """Séries publicadas com página (hub publicado); as outras dão 404."""
+
+    def items(self):
+        return Serie.objects.filter(publicado=True, hub__publicado=True)
+
+
+class EpisodioSitemap(Sitemap):
+    """Episódios que respondem 200: publicados, com conteúdo publicado e fora do hub.
+
+    O episódio que é o próprio hub redireciona para a série, por isso fica de fora.
+    """
+
+    def items(self):
+        return (
+            Episodio.objects.filter(
+                publicado=True, serie__publicado=True, post__publicado=True
+            )
+            .exclude(post=F("serie__hub"))
+            .select_related("serie")
+        )

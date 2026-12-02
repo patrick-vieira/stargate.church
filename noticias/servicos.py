@@ -10,7 +10,10 @@ from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 
+from core import seo
+
 from .models import Artigo, NumeroDestaque, Tema
+from .templatetags.realce import sem_realce
 
 TOTAL_FUTURO_HOJE = 4
 POR_PAGINA_ULTIMAS = 6
@@ -37,6 +40,19 @@ def artigos_publicados():
         .select_related("autor")
         .prefetch_related("temas")
         .order_by(F("publicado_em").desc(nulls_last=True), "-pk")
+    )
+
+
+def meta_do_artigo(request, artigo):
+    """Description, canonical e Open Graph do artigo (STAR-78)."""
+    return seo.meta(
+        request,
+        sem_realce(artigo.titulo),
+        artigo.get_absolute_url(),
+        artigo.resumo,
+        artigo.corpo,
+        tipo="article",
+        imagem=artigo.imagem_url,
     )
 
 
