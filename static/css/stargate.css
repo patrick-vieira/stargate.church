@@ -123,7 +123,7 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 .sg-partilha a{border:1.5px solid var(--sg-linha);border-radius:var(--sg-pill);padding:.5rem .95rem;font-weight:600;font-size:.9375rem;background:var(--sg-papel)}
 .sg-corpo{max-width:68ch;font-size:1.1875rem;line-height:1.72;color:var(--sg-tinta);margin-inline:auto;width:100%}
 .sg-corpo p{margin:0 0 1.35em}
-.sg-corpo > p:first-of-type::first-letter{font:600 4.6rem/.85 var(--sg-serif);float:left;margin:.35rem .6rem 0 0;color:var(--sg-coral-ink)}
+.sg-corpo:not(.sg-corpo--sem-capitular) > p:first-of-type::first-letter{font:600 4.6rem/.85 var(--sg-serif);float:left;margin:.35rem .6rem 0 0;color:var(--sg-coral-ink)}
 .sg-corpo h2{font:600 2rem/1.15 var(--sg-serif);letter-spacing:-.015em;margin:2.2em 0 .7em;scroll-margin-top:100px}
 .sg-corpo blockquote{margin:2em -1.5rem;padding:1.6rem 1.5rem 1.6rem 2rem;border-left:5px solid var(--sg-coral);background:var(--sg-papel);border-radius:0 var(--sg-r2) var(--sg-r2) 0;font:500 1.65rem/1.3 var(--sg-serif);letter-spacing:-.01em}
 .sg-corpo blockquote footer{font:500 .9375rem var(--sg-sans);color:var(--sg-tinta-3);margin-top:.8rem;letter-spacing:0}
