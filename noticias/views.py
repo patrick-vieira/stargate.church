@@ -47,6 +47,7 @@ def _render_artigo(request, publicado, form, status=200):
         "form_comentario": form,
         "comentarios_teto": teto,
         "comentarios_restantes": tecto.restante(request.user, UsoDiario.COMENTARIO),
+        "seo": servicos.meta_do_artigo(request, publicado),
     }
     return render(request, "noticias/artigo.html", contexto, status=status)
 
