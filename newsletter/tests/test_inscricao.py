@@ -35,7 +35,7 @@ class InscreverTests(Base):
         self.assertEqual(r["Location"], reverse("newsletter:obrigado"))
         inscricao = Inscricao.objects.get()
         self.assertEqual(inscricao.email, "ana@exemplo.test")
-        self.assertTrue(inscricao.ativa)
+        self.assertIsNone(inscricao.leitor)
         self.assertIsNotNone(inscricao.consentimento_em)
         self.assertEqual(inscricao.origem, "/")
         self.assertEqual(len(mail.outbox), 0)
@@ -81,11 +81,15 @@ class InscreverTests(Base):
         self.assertContains(pagina, OBRIGADO)
         self.assertNotContains(pagina, "/newsletter/sair/")
 
-    def test_repetido_que_tinha_saido_volta_a_ficar_ativo(self):
+    def test_quem_saiu_e_volta_tem_inscricao_nova_e_link_novo(self):
         self.inscrever(email="cai@exemplo.test")
-        Inscricao.objects.update(ativa=False)
+        antigo = Inscricao.objects.get().token
+        self.client.post(reverse("newsletter:sair", args=[antigo]))
+        self.assertFalse(Inscricao.objects.exists())
         self.inscrever(email="cai@exemplo.test")
-        self.assertTrue(Inscricao.objects.get().ativa)
+        novo = Inscricao.objects.get().token
+        self.assertNotEqual(novo, antigo)
+        self.assertEqual(self.client.session[SESSAO_TOKEN], str(novo))
 
     def test_honeypot_preenchido_nao_grava_mas_responde_igual(self):
         r = self.inscrever(site="http://spam.test")
@@ -126,20 +130,27 @@ class SairTests(Base):
         )
         self.url = reverse("newsletter:sair", args=[self.inscricao.token])
 
-    def test_get_mostra_confirmacao_sem_desativar(self):
+    def test_get_mostra_confirmacao_sem_apagar(self):
         r = self.client.get(self.url)
         self.assertContains(r, "Sair da newsletter")
         self.assertContains(r, 'method="post"')
-        self.inscricao.refresh_from_db()
-        self.assertTrue(self.inscricao.ativa)
+        self.assertTrue(Inscricao.objects.filter(pk=self.inscricao.pk).exists())
 
-    def test_post_desativa_e_e_idempotente(self):
-        for _ in range(2):
-            r = self.client.post(self.url)
-            self.assertEqual(r.status_code, 303)
-        self.inscricao.refresh_from_db()
-        self.assertFalse(self.inscricao.ativa)
-        self.assertContains(self.client.get(self.url), "Você saiu da newsletter.")
+    def test_post_apaga_a_linha_e_o_link_deixa_de_servir(self):
+        r = self.client.post(self.url)
+        self.assertEqual(r.status_code, 303)
+        self.assertEqual(r["Location"], reverse("newsletter:saiu"))
+        self.assertFalse(Inscricao.objects.filter(email="eva@exemplo.test").exists())
+        self.assertContains(self.client.get(r["Location"]), "Você saiu da newsletter.")
+        self.assertEqual(self.client.post(self.url).status_code, 404)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_sair_limpa_o_token_da_sessao(self):
+        sessao = self.client.session
+        sessao[SESSAO_TOKEN] = str(self.inscricao.token)
+        sessao.save()
+        self.client.post(self.url)
+        self.assertNotIn(SESSAO_TOKEN, self.client.session)
 
     def test_token_invalido_404(self):
         url = reverse("newsletter:sair", args=[uuid.uuid4()])
@@ -182,14 +193,13 @@ class AdminTests(Base):
         Inscricao.objects.create(
             email="=g@exemplo.test",
             consentimento_em="2026-12-01T11:00:00Z",
-            ativa=False,
         )
 
-    def test_admin_registado_com_pesquisa_e_filtro(self):
+    def test_admin_registado_com_pesquisa(self):
         modelo_admin = site._registry[Inscricao]
         self.assertIsInstance(modelo_admin, InscricaoAdmin)
         url = reverse("admin:newsletter_inscricao_changelist")
-        r = self.client.get(url, {"q": "f@exemplo", "ativa__exact": "1"})
+        r = self.client.get(url, {"q": "f@exemplo"})
         self.assertContains(r, "f@exemplo.test")
         self.assertNotContains(r, "=g@exemplo.test")
 

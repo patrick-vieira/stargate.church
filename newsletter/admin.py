@@ -35,8 +35,7 @@ def exportar_csv(modeladmin, request, queryset):
 
 @admin.register(Inscricao)
 class InscricaoAdmin(admin.ModelAdmin):
-    list_display = ("email", "ativa", "criada_em", "consentimento_em", "origem")
-    list_filter = ("ativa",)
+    list_display = ("email", "criada_em", "consentimento_em", "origem")
     search_fields = ("email",)
-    readonly_fields = ("criada_em", "token")
+    readonly_fields = ("criada_em", "token", "leitor")
     actions = [exportar_csv]

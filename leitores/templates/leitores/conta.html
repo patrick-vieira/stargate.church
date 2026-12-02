@@ -1,0 +1,18 @@
+{% extends "noticias/base.html" %}{% load realce %}
+{% block titulo %}A sua conta — Stargate{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta sg-cartao-conta--larga" data-luz="nevoa"><span class="sg-sobrolho">Conta do leitor</span><h1>A sua conta</h1>
+<p class="sg-meta">Conectado como {{ user.email|default:user.username }}.</p>
+{% if messages %}<div class="sg-avisos" role="status">{% for m in messages %}<p class="sg-aviso">{{ m }}</p>{% endfor %}</div>{% endif %}
+<h2 id="comentarios">Os seus comentários</h2>
+{% if comentarios %}<ul class="sg-lista-conta">{% for c in comentarios %}<li><p><strong>{{ c.artigo.titulo|sem_realce }}</strong> · <span class="sg-meta">{{ c.criado_em|date:"d/m/Y H:i" }} · {{ c.get_estado_display }}</span></p>
+<p>{{ c.texto|truncatechars:160 }}</p>
+<p><a href="{% url 'noticias:apagar_comentario' c.pk %}">Apagar este comentário</a></p></li>{% endfor %}</ul>
+{% else %}<p class="sg-meta">Você ainda não comentou nenhuma notícia.</p>{% endif %}
+<h2 id="newsletter">Newsletter</h2>
+{% if inscricoes %}<ul class="sg-lista-conta">{% for i in inscricoes %}<li><p>{{ i.email }}</p><p>O seu link pessoal de saída: <a class="sg-news-sair" href="{% url 'newsletter:sair' i.token %}">sair da newsletter</a>. Sair apaga a inscrição.</p></li>{% endfor %}</ul>
+{% else %}<p class="sg-meta">Nenhuma inscrição guardada nesta conta. As inscrições feitas com a sessão iniciada aparecem aqui, com o link de saída. Se você se inscreveu sem sessão, abra o seu link de saída com a sessão iniciada e escolha «Guardar na minha conta».</p>{% endif %}
+<h2 id="apagar">Apagar a conta</h2>
+<p class="sg-meta">Apaga a conta e, com ela, os seus comentários, votos e as inscrições na newsletter guardadas nesta conta.</p>
+<p><a class="sg-btn" data-luz="botao" href="{% url 'leitores:apagar' %}">Apagar a minha conta</a></p>
+<p class="sg-meta"><a href="{% url 'noticias:privacidade' %}">Política de privacidade</a></p></div></div></section>{% endblock %}

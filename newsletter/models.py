@@ -2,6 +2,7 @@
 
 import uuid
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -17,8 +18,18 @@ class Inscricao(models.Model):
     token = models.UUIDField(
         "token de saída", default=uuid.uuid4, unique=True, editable=False
     )
-    ativa = models.BooleanField("ativa", default=True)
     origem = models.CharField("origem", max_length=200, blank=True)
+    # Conta que guarda o link de saída: quem se inscreveu com sessão iniciada, ou
+    # quem abriu o link de saída com sessão e o guardou na conta. Não prova que o
+    # e-mail é dessa pessoa; só que ela teve o link. Apagar a conta apaga-a.
+    leitor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="inscricoes_newsletter",
+        verbose_name="conta",
+    )
 
     class Meta:
         verbose_name = "inscrição"
@@ -33,24 +44,24 @@ class Inscricao(models.Model):
         super().save(*args, **kwargs)
 
     @classmethod
-    def inscrever(cls, email: str, origem: str = ""):
-        """Grava (ou reativa) a inscrição. Devolve (inscricao, criada).
+    def inscrever(cls, email: str, origem: str = "", leitor=None):
+        """Grava a inscrição. Devolve (inscricao, criada).
 
-        Um e-mail já inscrito não se duplica; se tinha saído, volta a ficar
-        ativo com o novo consentimento.
+        Um e-mail já inscrito não se duplica nem muda de conta: ligá-lo à conta
+        de quem o repete daria a terceiros o link de saída de outra pessoa.
         """
-        agora = timezone.now()
-        inscricao, criada = cls.objects.get_or_create(
+        return cls.objects.get_or_create(
             email=normalizar_email(email),
-            defaults={"consentimento_em": agora, "origem": origem[:200]},
+            defaults={
+                "consentimento_em": timezone.now(),
+                "origem": origem[:200],
+                "leitor": leitor,
+            },
         )
-        if not criada and not inscricao.ativa:
-            inscricao.ativa = True
-            inscricao.consentimento_em = agora
-            inscricao.save(update_fields=["ativa", "consentimento_em"])
-        return inscricao, criada
+
+    def e_do_leitor(self, user) -> bool:
+        return bool(user.is_authenticated and self.leitor_id == user.pk)
 
     def sair(self) -> None:
-        if self.ativa:
-            self.ativa = False
-            self.save(update_fields=["ativa"])
+        """Sair é apagar: a linha (e-mail, datas, origem, token) deixa de existir."""
+        self.delete()

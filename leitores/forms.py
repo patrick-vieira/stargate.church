@@ -58,3 +58,25 @@ class CriarContaForm(BaseA11yFormMixin, forms.Form):
         return get_user_model().objects.create_user(
             username=email, email=email, password=self.cleaned_data["senha"]
         )
+
+
+class ApagarContaForm(BaseA11yFormMixin, forms.Form):
+    """Confirma com a senha atual (não com uma palavra): quem só tem a sessão
+    aberta, num computador partilhado, não consegue apagar a conta de outro."""
+
+    senha = forms.CharField(
+        label="Senha atual",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        error_messages={"required": "Escreva a sua senha atual."},
+    )
+
+    def __init__(self, utilizador, *args, **kwargs):
+        self.utilizador = utilizador
+        super().__init__(*args, **kwargs)
+
+    def clean_senha(self):
+        senha = self.cleaned_data["senha"]
+        if not self.utilizador.check_password(senha):
+            raise ValidationError("A senha não confere.")
+        return senha

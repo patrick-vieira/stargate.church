@@ -1,0 +1,9 @@
+{% extends "noticias/base.html" %}{% load realce %}
+{% block titulo %}Apagar comentário — Stargate{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta" data-luz="nevoa"><span class="sg-sobrolho">Conta do leitor</span><h1>Apagar comentário</h1>
+<p class="sg-meta">Em «{{ comentario.artigo.titulo|sem_realce }}», {{ comentario.criado_em|date:"d/m/Y H:i" }}:</p>
+<blockquote><p>{{ comentario.texto|linebreaksbr }}</p></blockquote>
+<p class="sg-meta">O comentário é apagado de vez (nome e texto), esteja pendente, publicado ou oculto. Não há como desfazer.</p>
+<form method="post" class="sg-form sg-form--conta">{% csrf_token %}<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">Apagar o comentário</button></form>
+<p class="sg-meta"><a href="{% url 'leitores:conta' %}#comentarios">Voltar à conta</a></p></div></div></section>{% endblock %}
