@@ -39,6 +39,25 @@ html[data-envelope=base] :is(.sg-topo, .sg-cab, .sg-estilos, .ticker, main, .sg-
   z-index: 1;
 }
 
+/* STAR-85: o «Entrar» da nav (sg-conta--menu) é só do menu ☰ aberto;
+   no desktop fica o da .sg-acoes. Vence o `.sg-nav a { display:flex }` do estilo 5. */
+html[data-envelope=base]:is([data-estilo="3"], [data-estilo="5"]) .sg-nav .sg-conta--menu {
+  display: none;
+}
+@media (max-width: 1024px) {
+  html[data-envelope=base]:is([data-estilo="3"], [data-estilo="5"]) .sg-menu-aberto .sg-nav .sg-conta--menu {
+    display: flex;
+  }
+  html[data-envelope=base]:is([data-estilo="3"], [data-estilo="5"]) .sg-menu-aberto .sg-nav a.sg-conta--menu {
+    display: inline-flex;
+    justify-content: center;
+  }
+  /* com o ☰ aberto, o cabeçalho (e a nav que desce dele) fica por cima do resto da página */
+  html[data-envelope=base] .sg-menu-aberto .sg-cab {
+    z-index: 20;
+  }
+}
+
 /* ===================================================================
    3 · OBSERVATÓRIO — «Noite estrelada» (Cormorant Garamond + Jost)
    =================================================================== */
