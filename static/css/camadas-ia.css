@@ -69,6 +69,15 @@
 .ci-on .ci[data-ci="hub"] .ci-frente{background-image:url('../img/hub/frente-1920.webp');background-image:image-set(url('../img/hub/frente-1920.avif') type('image/avif'),url('../img/hub/frente-1920.webp') type('image/webp'))}
 @media (max-width:899px){.ci-on .ci[data-ci="hub"] .ci-frente{background-image:url('../img/hub/frente-960.webp');background-image:image-set(url('../img/hub/frente-960.avif') type('image/avif'),url('../img/hub/frente-960.webp') type('image/webp'))}}
 
+/* com as camadas IA, os prédios desenhados antigos (canvas do post 4, .qp-cam do post 7) não se desenham
+   por cima da cena pintada. Post 4: a .aa-janela fica invisível mas continua a ser a fonte da luz quente
+   nos cartões; «a janela acende» passa ao fundo pintado, que aquece com o scroll (fixo sem movimento). */
+.ci-com-camadas .aa-cam,.ci-com-camadas .qp-cam{display:none}
+.ci-com-camadas .aa-janela{visibility:hidden}
+.ci-com-camadas .ci[data-ci="ia-afetiva"] .ci-fundo{opacity:calc(.35 + .35 * var(--ci-p,0))}
+@media (prefers-reduced-motion:reduce){.ci-com-camadas .ci[data-ci="ia-afetiva"] .ci-fundo{opacity:.6}}
+.aa-estatico .ci-com-camadas .ci[data-ci="ia-afetiva"] .ci-fundo{opacity:.6}
+
 /* hub: o fundo vai na .hb-fundo-fixo; a frente no palco da frente (só com a faixa ligada, atrás dos cartões);
    o meio são 5 objetos, um por era, dentro da .hb-camada-meio (que o atmosfera-hub.js já desloca). */
 .hb-palco-frente>.ci{z-index:0}

@@ -171,6 +171,47 @@ class CamadasCssTests(TestCase):
         self.assertIn("overflow:hidden", corpo)
 
 
+class SemPrediosAntigosPorCimaTests(TestCase):
+    """Posts 4 e 7: os prédios desenhados antigos não se desenham sobre a cena."""
+
+    fixtures = ["ia_afetiva", "quase_presente"]
+
+    def setUp(self):
+        self.regras = _regras(CSS.read_text())
+
+    def _corpo(self, seletor, media=None):
+        return " ".join(
+            c
+            for s, c, m in self.regras
+            if seletor in s.split(",") and (media in (m or "") if media else m is None)
+        )
+
+    def test_contentores_marcados(self):
+        for slug, classe in (
+            ("a-ia-afetiva", "aa-cidade"),
+            ("o-quase-presente", "qp-cidade"),
+        ):
+            with self.subTest(slug=slug):
+                r = self.client.get(reverse("core:imersivo", args=[slug]))
+                self.assertContains(r, f'class="{classe} ci-com-camadas"')
+
+    def test_predios_antigos_escondidos(self):
+        for sel in (".ci-com-camadas .aa-cam", ".ci-com-camadas .qp-cam"):
+            with self.subTest(sel=sel):
+                self.assertRegex(self._corpo(sel), r"display:\s*none")
+        # a janela antiga some, mas continua no layout (fonte da luz nos cartões)
+        self.assertRegex(
+            self._corpo(".ci-com-camadas .aa-janela"), r"visibility:\s*hidden"
+        )
+
+    def test_a_janela_acende_passa_ao_fundo(self):
+        sel = '.ci-com-camadas .ci[data-ci="ia-afetiva"] .ci-fundo'
+        self.assertIn("var(--ci-p", self._corpo(sel))
+        parado = self._corpo(sel, "prefers-reduced-motion:reduce")
+        self.assertRegex(parado, r"opacity:\s*\.6")
+        self.assertRegex(self._corpo(".aa-estatico " + sel), r"opacity:\s*\.6")
+
+
 class CamadasPesoTests(TestCase):
     def test_peso_das_camadas_por_pagina(self):
         for slug, (_, pasta) in POSTS.items():

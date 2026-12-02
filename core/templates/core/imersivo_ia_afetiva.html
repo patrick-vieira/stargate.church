@@ -5,7 +5,7 @@
 {% include "core/_narrador.html" %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:ia-afetiva" %}
 <div class="aa-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
-<div class="aa-cidade" id="aa-cidade" aria-hidden="true">
+<div class="aa-cidade ci-com-camadas" id="aa-cidade" aria-hidden="true">
   {% include "core/_camadas_ia.html" with ci="ia-afetiva" fundo=1 %}
   <canvas class="aa-cam" id="aa-cidade-cv"></canvas>
   <div class="aa-janela" id="aa-janela"><div class="aa-luz"></div><div class="aa-cort"></div><div class="aa-trav"></div><div class="aa-trav aa-h"></div></div>
