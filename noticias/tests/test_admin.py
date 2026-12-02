@@ -278,6 +278,59 @@ class AdminTests(TestCase):
         artigo1.refresh_from_db()
         self.assertEqual(artigo1.estado, Artigo.Estado.PUBLICADO)
 
+    def test_publicar_sem_selo_publica_e_avisa(self):
+        self.client.force_login(self.admin_user)
+        artigo = util.criar_artigo(
+            "Artigo Sem Data", estado=Artigo.Estado.VERIFICADO, fontes=0
+        )
+        artigo.fontes.add(util.criar_fonte("Fonte Sem Data", data=None))
+
+        response = self.client.post(
+            reverse("admin:noticias_artigo_changelist"),
+            {"action": "publicar_artigos", "_selected_action": [artigo.pk]},
+            follow=True,
+        )
+
+        self.assertContains(response, "1 artigo(s) publicado(s).")
+        self.assertContains(
+            response, "Artigo Sem Data: publicado sem o selo Verificado"
+        )
+        self.assertContains(response, "Fontes sem data: Fonte Sem Data.")
+        artigo.refresh_from_db()
+        self.assertEqual(artigo.estado, Artigo.Estado.PUBLICADO)
+
+    def test_ficha_do_publicado_sem_selo_avisa(self):
+        self.client.force_login(self.admin_user)
+        artigo = util.criar_artigo("Publicado Duvidoso", fontes=0)
+        artigo.fontes.add(util.criar_fonte("Fonte Duvidosa", confiavel=False))
+        com_selo = util.criar_artigo("Publicado Certo", fontes=1)
+        ficcao = util.criar_artigo("Conto", fontes=0, ficcao=True)
+
+        response = self.client.get(
+            reverse("admin:noticias_artigo_change", args=[artigo.pk])
+        )
+        self.assertContains(response, "publicado sem o selo Verificado")
+        self.assertContains(response, "Fontes não confiáveis: Fonte Duvidosa.")
+        for sem_aviso in (com_selo, ficcao):
+            response = self.client.get(
+                reverse("admin:noticias_artigo_change", args=[sem_aviso.pk])
+            )
+            self.assertNotContains(response, "publicado sem o selo Verificado")
+
+    def test_data_da_fonte_no_admin(self):
+        self.client.force_login(self.admin_user)
+        fonte = util.criar_fonte("Fonte Datada")
+        response = self.client.get(reverse("admin:noticias_fonte_changelist"))
+        self.assertContains(response, "column-data")
+        self.assertContains(response, 'name="form-0-data"')
+        response = self.client.get(
+            reverse("admin:noticias_fonte_change", args=[fonte.pk])
+        )
+        self.assertContains(response, 'name="data"')
+        util.criar_artigo("Artigo Selo", fontes=1)
+        response = self.client.get(reverse("admin:noticias_artigo_changelist"))
+        self.assertContains(response, "column-selo")
+
     def test_action_publicar_artigos_mixed(self):
         self.client.force_login(self.admin_user)
         artigo1 = util.criar_artigo(

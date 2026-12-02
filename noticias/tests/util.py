@@ -1,7 +1,7 @@
 """Fábricas de dados fictícios para os testes."""
 
 import itertools
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from django.utils.text import slugify
 
@@ -20,13 +20,18 @@ def criar_autor(nome="Helena Aragão", funcao="repórter de energia"):
     return Autor.objects.create(nome=nome, slug=f"autor-{n}", funcao=funcao)
 
 
-def criar_fonte(nome=None, descricao="", confiavel=True):
+DATA_FONTE = date(2026, 11, 3)
+
+
+def criar_fonte(nome=None, descricao="", confiavel=True, data=DATA_FONTE):
+    """Por omissão, fonte datada e confiável (conta para o selo Verificado)."""
     n = next(_contador)
     return Fonte.objects.create(
         nome=nome or f"Fonte {n}",
         url=f"https://exemplo.org/fonte-{n}",
         confiavel=confiavel,
         descricao=descricao,
+        data=data,
     )
 
 

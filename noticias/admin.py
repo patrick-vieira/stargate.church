@@ -31,8 +31,9 @@ class TemaAdmin(admin.ModelAdmin):
 
 @admin.register(Fonte)
 class FonteAdmin(admin.ModelAdmin):
-    list_display = ("nome", "url", "descricao", "confiavel")
-    list_filter = ("confiavel",)
+    list_display = ("nome", "url", "descricao", "data", "confiavel")
+    list_editable = ("data",)
+    list_filter = ("confiavel", ("data", admin.EmptyFieldListFilter))
     search_fields = ("nome", "url")
 
 
@@ -52,6 +53,7 @@ class ArtigoAdmin(admin.ModelAdmin):
         "estado",
         "destaque",
         "ficcao",
+        "selo",
         "criado_em",
         "publicado_em",
     )
@@ -60,6 +62,33 @@ class ArtigoAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("titulo",)}
     filter_horizontal = ("temas", "fontes")
     actions = ["verificar_artigos", "publicar_artigos"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("fontes")
+
+    @admin.display(boolean=True, description="selo Verificado")
+    def selo(self, artigo):
+        return artigo.selo_verificado
+
+    def _avisar_sem_selo(self, request, artigo):
+        """Publicar não exige o selo; mas o admin avisa se o publicado sai sem ele."""
+        if artigo.estado != Artigo.Estado.PUBLICADO or artigo.ficcao:
+            return
+        pendencias = artigo.pendencias_verificado()
+        if pendencias:
+            self.message_user(
+                request,
+                f"{artigo}: publicado sem o selo Verificado (todas as fontes "
+                f"precisam ser datadas e confiáveis). {' '.join(pendencias)}",
+                level=messages.WARNING,
+            )
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        if request.method == "GET":
+            artigo = self.get_object(request, object_id)
+            if artigo is not None:
+                self._avisar_sem_selo(request, artigo)
+        return super().change_view(request, object_id, form_url, extra_context)
 
     def _aplicar(self, request, queryset, metodo, rotulo):
         feitos = 0
@@ -74,6 +103,7 @@ class ArtigoAdmin(admin.ModelAdmin):
                 )
             else:
                 feitos += 1
+                self._avisar_sem_selo(request, artigo)
         if feitos:
             self.message_user(request, f"{feitos} artigo(s) {rotulo}.")
 

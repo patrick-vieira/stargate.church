@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -256,17 +258,47 @@ class ArtigoTests(TestCase):
         self.assertContains(resposta, "Validação de fatos")
         self.assertContains(resposta, "verificado</span>", count=3)
 
-    def test_so_fontes_confiaveis_contam_e_aparecem(self):
+    def test_fonte_nao_confiavel_tira_o_selo_e_nao_aparece(self):
         misto = criar_artigo(fontes=2)
         intrusa = criar_fonte(
             nome="Fonte duvidosa", descricao="Sem lastro.", confiavel=False
         )
         misto.fontes.add(intrusa)
         resposta = self.get(misto)
-        self.assertContains(resposta, "Verificado · 2 fontes")
+        self.assertNotContains(resposta, "Verificado")
+        self.assertNotContains(resposta, "Validação de fatos")
         self.assertNotContains(resposta, "Fonte duvidosa")
         self.assertNotContains(resposta, intrusa.url)
-        self.assertContains(resposta, "verificado</span>", count=2)
+        # As confiáveis continuam listadas, mas sem o título «verificadas».
+        self.assertContains(resposta, "<h2>Fontes</h2>", html=True)
+        for fonte in misto.fontes.filter(confiavel=True):
+            self.assertContains(resposta, f'href="{fonte.url}"', count=1)
+
+    def test_fonte_sem_data_tira_o_selo(self):
+        artigo = criar_artigo(fontes=2)
+        sem_data = criar_fonte(nome="Fonte sem data", data=None)
+        artigo.fontes.add(sem_data)
+        resposta = self.get(artigo)
+        self.assertNotContains(resposta, "Verificado")
+        self.assertNotContains(resposta, "Validação de fatos")
+        self.assertNotContains(resposta, 'href="#validacao-de-fatos"')
+        self.assertContains(resposta, "Fonte sem data")
+        self.assertFalse(resposta.context["verificado"])
+
+    def test_todas_datadas_e_confiaveis_mostram_a_data(self):
+        artigo = criar_artigo(fontes=0)
+        artigo.fontes.add(criar_fonte(data=date(2026, 11, 3)))
+        artigo.fontes.add(criar_fonte(data=date(2026, 5, 21)))
+        resposta = self.get(artigo)
+        self.assertTrue(resposta.context["verificado"])
+        self.assertContains(resposta, "Verificado · 2 fontes")
+        # Na lista «Fontes verificadas» e na tabela de validação.
+        self.assertContains(
+            resposta, '<time datetime="2026-11-03">3 nov. 2026</time>', count=2
+        )
+        self.assertContains(
+            resposta, '<time datetime="2026-05-21">21 mai. 2026</time>', count=2
+        )
 
     def test_sem_fonte_confiavel_sem_selo_nem_quadro(self):
         so_duvidosa = criar_artigo(fontes=0)
@@ -341,7 +373,9 @@ class FixtureDemoTests(TestCase):
         destaque = Artigo.objects.get(destaque=True, estado="publicado")
         resposta = self.client.get(destaque.get_absolute_url())
         self.assertEqual(resposta.status_code, 200)
-        self.assertContains(resposta, "Verificado · 3 fontes")
+        # As fontes da demo são fictícias e não têm data: sem selo, mas listadas.
+        self.assertNotContains(resposta, "Verificado · 3 fontes")
+        self.assertContains(resposta, "<h2>Fontes</h2>", html=True)
         self.assertContains(resposta, '<h2 id="a1">O que mudou</h2>', html=True)
         self.assertContains(resposta, "<blockquote>")
         self.assertEqual(len(resposta.context["indice"]), 4)
