@@ -1,0 +1,45 @@
+{% extends "noticias/pagina.html" %}{% block abertura %}<p class="sg-meta"><em>Atualizado em 2 de dezembro de 2026.</em></p><p class="sg-lede">Ler e ouvir o Stargate não pede conta nem cadastro. Guardamos só o necessário para as funções que você escolhe usar.</p>{% endblock %}{% block corpo %}
+<h2>Conta de leitor</h2>
+<ul>
+<li><strong>O que guardamos:</strong> o seu e-mail, a senha protegida por hash (nunca guardamos a senha em si), a data de criação da conta e a do último acesso.</li>
+<li><strong>Para quê e até quando:</strong> para você entrar, comentar e votar, enquanto a conta existir.</li>
+</ul>
+
+<h2>Comentários</h2>
+<ul>
+<li><strong>O que guardamos:</strong> o nome que você escreve no formulário, o texto, a notícia comentada, a data e a hora, e a ligação com a sua conta. Não guardamos o endereço IP do comentário.</li>
+<li><strong>Moderação:</strong> todo comentário nasce pendente e só pode ficar público depois de revisado pela equipe, que também pode ocultá-lo. O nome e o texto são pensados para ser públicos; o e-mail da conta nunca aparece.</li>
+<li><strong>Limite diário:</strong> até 10 comentários por conta por dia; para isso, contamos os envios de cada dia.</li>
+</ul>
+
+<h2>Votos no placar</h2>
+<ul>
+<li><strong>O que guardamos:</strong> a obra, as duas notas (de 0 a 5), a data da última alteração e a ligação com a sua conta. O limite é de 30 votos por conta por dia.</li>
+</ul>
+
+<h2>Newsletter</h2>
+<ul>
+<li><strong>O que guardamos:</strong> o e-mail, a data da inscrição, a data em que você aceitou receber a newsletter, a página do site em que se inscreveu e um código de saída.</li>
+<li><strong>Ainda não enviamos e-mails.</strong> A inscrição fica guardada e avisaremos quando a primeira edição sair.</li>
+<li><strong>Como sair:</strong> a página de confirmação mostra um link pessoal de saída, só nessa hora; guarde-o. Ao sair, a inscrição fica inativa e não enviaremos e-mails para esse endereço.</li>
+</ul>
+
+<h2>Proteção contra abuso</h2>
+<p>Contra robôs e tentativas de adivinhar senhas, contamos quantas vezes um endereço IP tenta entrar, criar conta ou se inscrever na newsletter, e quantas vezes um e-mail erra a senha. O IP e o e-mail não ficam legíveis nessa contagem (guardamos só um resumo, ou hash), e ela expira após uma janela curta, de 10 minutos a 1 hora.</p>
+
+<h2>Cookies e armazenamento no navegador</h2>
+<p>Usamos apenas cookies próprios, necessários para o site funcionar:</p>
+<ul>
+<li><strong>sessionid:</strong> mantém você conectado e guarda o link de saída da newsletter; dura até duas semanas.</li>
+<li><strong>csrftoken:</strong> protege os formulários contra envios forjados por outros sites; dura um ano.</li>
+<li><strong>stargate_estilo:</strong> lembra a aparência do site que você escolheu. Só é criado se você escolher um estilo; dura um ano.</li>
+<li><strong>stargate_convite:</strong> lembra que você fechou o convite para escolher um estilo; dura um ano.</li>
+</ul>
+<p>O museu guarda no seu navegador, sem enviar para nós, o modo de visualização e onde você parou. A história «Escolhas da máquina» só guarda o seu caminho se você permitir, e tem um botão para apagá-lo.</p>
+<p>Não usamos ferramentas de análise de audiência nem cookies de publicidade ou de redes sociais. Algumas imagens, áudios ou vídeos podem vir de serviços de hospedagem de mídia, aos quais o seu navegador se conecta para exibi-los.</p>
+
+<h2>Como pedir a remoção dos seus dados</h2>
+<p>Ainda não há um botão para apagar a conta, um comentário ou a inscrição na newsletter. Os dados ficam guardados até que você peça a remoção. Para pedir, escreva para o nosso canal de contato, informando o e-mail usado no Stargate.</p>
+{# O canal de contato é o Patrick quem define; até lá, o aviso fica à vista. #}<div class="sg-pagina-aviso" id="aviso-contato" role="note"><p><strong>Aviso:</strong> Ainda não temos um canal de contato público; esta página será atualizada quando houver.</p></div>
+<p>Quando uma conta é apagada, apagamos com ela os comentários, os votos e as contagens diárias ligados a essa conta. A inscrição na newsletter é separada da conta e precisa ser pedida à parte.</p>
+{% endblock %}

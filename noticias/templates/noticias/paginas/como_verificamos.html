@@ -1,0 +1,44 @@
+{% extends "noticias/pagina.html" %}{% block abertura %}<p class="sg-lede">Uma boa notícia só vale se for verdadeira. Esta página explica, passo a passo, o que acontece com uma notícia antes de ela chegar até você, e o que cada selo da página quer dizer.</p>{% endblock %}{% block corpo %}
+<h2>O caminho de uma notícia</h2>
+<p>Toda notícia passa por três etapas, sempre nesta ordem:</p>
+<ol>
+<li><strong>Rascunho.</strong> O texto é escrito e as fontes são ligadas a ele.</li>
+<li><strong>Verificado.</strong> A equipe editorial revisa o texto e as fontes e marca a notícia como verificada. Só um rascunho pode ser verificado.</li>
+<li><strong>Publicado.</strong> Só uma notícia já verificada pode ser publicada, e o sistema recusa a publicação se ela não tiver pelo menos uma fonte.</li>
+</ol>
+<p>Não há atalho: uma notícia não pula da escrita para o ar sem passar pela verificação. Só as notícias publicadas aparecem no site.</p>
+
+<h2>As fontes</h2>
+<p>Cada fonte registrada tem um nome, um link para o original e, quando possível, a afirmação concreta que ela sustenta. Antes de aparecer numa notícia, a fonte precisa ser marcada como <strong>confiável</strong> pela equipe. Fontes que não receberam essa marca não são exibidas ao leitor.</p>
+<p>Os links levam diretamente ao original: você pode abrir a fonte e conferir por conta própria.</p>
+
+<h2>O selo «Verificado»</h2>
+<p>No topo da notícia, o selo <strong>Verificado · N fontes</strong> mostra quantas fontes confiáveis sustentam o texto. Clicando nele, você vai direto à caixa de validação de fatos. O selo só aparece quando há pelo menos uma fonte confiável ligada à notícia.</p>
+
+<h2>A caixa «Validação de fatos»</h2>
+<p>No fim da notícia, a caixa «Validação de fatos» traz uma tabela com três colunas:</p>
+<ul>
+<li><strong>Afirmação</strong>: o que a fonte sustenta;</li>
+<li><strong>Fonte</strong>: o nome da fonte, com link para o original;</li>
+<li><strong>Estado</strong>: a marca «verificado».</li>
+</ul>
+<p>Logo abaixo, a caixa informa a data em que a notícia foi publicada, já verificada. Antes dela, a lista «Fontes verificadas» reúne as mesmas fontes, com o link e uma linha sobre cada uma.</p>
+
+<h2>O selo FICÇÃO</h2>
+<p>Nem tudo no Stargate é notícia. A série «A IA na ficção» e outras histórias são contos e narrativas. Quando um texto é ficção:</p>
+<ul>
+<li>o cartão na página inicial e a própria página mostram o selo <strong>FICÇÃO</strong>;</li>
+<li>logo abaixo do selo, a página diz: «Esta história é ficção, não uma notícia»;</li>
+<li>não aparecem o selo «Verificado» nem a tabela de validação, porque não há fatos a verificar. No lugar da tabela, a página diz isso com todas as letras.</li>
+</ul>
+<p>Assim, um conto nunca se passa por reportagem.</p>
+
+<h2>No museu</h2>
+<p>No Museu do Stargate, cada bloco mostra as suas próprias fontes. Quando uma fonte ainda não foi conferida, ela aparece com a marca «por verificar», em vez de ser escondida ou tratada como certa.</p>
+
+<h2>Vozes e assinaturas geradas por IA</h2>
+<p>As notícias são assinadas por personas de IA, e o áudio, quando existe, é uma voz gerada por IA, sinalizada ao lado do player. A confiança não está em quem assina: está nas fontes abertas, que qualquer pessoa pode conferir.</p>
+
+<h2>O que a verificação não é</h2>
+<p>Verificar quer dizer que cada afirmação destacada tem uma fonte confiável por trás. Não quer dizer que o futuro descrito vai acontecer: muitas notícias falam de pesquisas, testes e planos, que ainda podem mudar. Por isso vale sempre abrir a fonte e ler o original.</p>
+{% endblock %}

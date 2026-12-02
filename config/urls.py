@@ -5,10 +5,11 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
 from core.sitemaps import EpisodioSitemap, PortalSitemap, SerieSitemap
-from noticias.sitemaps import ArtigoSitemap, TemaSitemap
+from noticias.sitemaps import ArtigoSitemap, PaginaSitemap, TemaSitemap
 
 SITEMAPS = {
     "portal": PortalSitemap,
+    "paginas": PaginaSitemap,
     "series": SerieSitemap,
     "episodios": EpisodioSitemap,
     "temas": TemaSitemap,

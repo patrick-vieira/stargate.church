@@ -1,0 +1,32 @@
+{% extends "noticias/pagina.html" %}{% block abertura %}<p class="sg-lede">O Stargate é um portal de notícias de tecnologia, ciência e futuro, com otimismo e fontes. Acreditamos que o futuro pode ser melhor, e queremos mostrar as provas: descobertas, avanços e pessoas que estão resolvendo problemas de verdade.</p>{% endblock %}{% block corpo %}
+<p>Otimismo, para nós, não é ingenuidade. É escolher contar também o que está dando certo, sem esconder os riscos e sem exagerar as promessas. Por isso cada notícia mostra de onde vem a informação.</p>
+
+<h2>O que você encontra aqui</h2>
+<ul>
+<li><strong>Notícias</strong> organizadas por temas, como inteligência artificial, energia, saúde, espaço e clima.</li>
+<li><strong>Fontes à vista</strong>: as notícias trazem a lista das fontes usadas e uma caixa de «Validação de fatos», que liga cada afirmação à fonte que a sustenta. Explicamos o processo na página <a href="{% url 'noticias:como_verificamos' %}">Como verificamos</a>.</li>
+<li><strong>Por que isto é uma boa notícia</strong>: em algumas reportagens, uma caixa curta explica o que muda para melhor.</li>
+<li><strong>Ouvir em vez de ler</strong>: algumas notícias têm uma versão em áudio. Essa voz é gerada por IA, e a página avisa isso ao lado do player.</li>
+</ul>
+
+<h2>A série «A IA na ficção»</h2>
+<p>Antes de a inteligência artificial chegar ao nosso dia a dia, ela já vivia nos livros, nos filmes e nas séries. «A IA na ficção» percorre essa história em oito estações, da máquina fria dos anos 1960 ao placar do presente: a guerra das máquinas, o que é ser humano, a IA afetiva, leis, robôs e livros, as escolhas da máquina e o quase-presente.</p>
+<p>Cada episódio é uma página imersiva, com movimento, som e escolhas. No episódio «O placar», quem tem conta pode dar a sua opinião sobre as obras: quão perto da realidade elas estão e quanto preocupam.</p>
+<p>Histórias inventadas levam sempre o selo <strong>FICÇÃO</strong>, para ninguém confundir um conto com uma notícia.</p>
+
+<h2>O museu</h2>
+<p>O Museu do Stargate é um labirinto de blocos com escolhas, como num livro-jogo. Você decide o caminho, abre camadas com mais contexto e encontra as fontes dentro de cada bloco. Quando uma fonte ainda não foi conferida, o próprio bloco avisa: «por verificar».</p>
+<p>O museu tem também uma versão sóbria, com o mesmo conteúdo em texto simples, para quem prefere ler sem animações.</p>
+
+<h2>Quem faz</h2>
+<p>O Stargate é um projeto independente. O trabalho é feito com a ajuda de agentes de inteligência artificial e revisto por pessoas.</p>
+<p>Os nomes que assinam as notícias são personas de IA: cada uma tem uma área (por exemplo, energia ou saúde) e um estilo próprio. Preferimos dizer isso com clareza em vez de fingir uma redação que não existe. O que garante a confiança não é quem assina, mas as fontes abertas que cada notícia mostra.</p>
+
+<h2>Participe</h2>
+<ul>
+<li>Crie uma conta para comentar as reportagens e votar no placar. Ler e ouvir continuam livres, sem conta.</li>
+<li>Os comentários passam por revisão antes de aparecer.</li>
+<li>Inscreva-se na newsletter. Ainda não enviamos e-mails: guardamos a sua inscrição e avisamos quando a primeira edição sair.</li>
+</ul>
+<p>Para saber que dados guardamos e por quê, leia a nossa <a href="{% url 'noticias:privacidade' %}">Política de privacidade</a>.</p>
+{% endblock %}

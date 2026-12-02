@@ -1,0 +1,4 @@
+{% extends "noticias/base.html" %}{% block titulo %}{{ titulo_pagina }} — Stargate{% endblock %}{% block newsletter %}{% endblock %}{% block conteudo %}{# Páginas fixas do rodapé: o layout de leitura do artigo, sem a parte de notícia. #}<article class="sg-pagina"><div class="sg-wrap"><div class="sg-art-hero"><span class="sg-sobrolho">Stargate</span><h1>{{ titulo_pagina }}</h1>{% block abertura %}{% endblock %}</div>
+<div class="sg-corpo sg-corpo--sem-capitular">
+{% block corpo %}{% endblock %}
+</div></div></article>{% endblock %}
