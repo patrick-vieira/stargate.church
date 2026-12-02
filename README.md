@@ -60,6 +60,29 @@ Você pode utilizar o `docker-compose.yml` para rodar a aplicação junto com o 
 
 O ambiente de staging utiliza as configurações de produção (`config.settings.staging`, que estende `prod.py`), mas difere do ambiente local ou de produção estrita por ser configurado para rodar em HTTP na LAN atrás de um proxy. Dessa forma, as variáveis que forçam HTTPS e cookies seguros (`DJANGO_SECURE_SSL_REDIRECT`, `DJANGO_SESSION_COOKIE_SECURE`, `DJANGO_CSRF_COOKIE_SECURE`) são definidas como `False`.
 
+## Subir no Portainer (STAR-8)
+
+A stack é o `docker-compose.portainer.yml`: `db` (postgres 17, volume `pgdata`), `migrate`
+(corre `python manage.py migrate --noinput` uma vez, depois de o `db` estar saudável) e `web`
+(gunicorn, só arranca depois de o `migrate` acabar com sucesso). Não há `build:` nem código
+montado: a imagem vem do Harbor, `harbor.patrick.bet/ak-system/stargate:${TAG}` (o Portainer
+puxa por harbor.patrick.bet; `192.168.1.3` serve só para o push do Hokage).
+
+1. No Portainer: *Stacks → Add stack*, colar o `docker-compose.portainer.yml`.
+2. Em *Environment variables*, definir (sem elas a stack não sobe):
+   - `TAG` — o SHA do commit da main de onde o Hokage fez a imagem;
+   - `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` (só letras, números, `-` e `_`: entra no `DATABASE_URL`);
+   - `DJANGO_ALLOWED_HOSTS` (ex.: `stargate.church`; o primeiro valor é o Host do healthcheck).
+3. Opcionais: `STARGATE_PORT` (porta do host, `8420` por defeito, fora das do EasyON),
+   `DJANGO_CSRF_TRUSTED_ORIGINS`, `POSTGRES_DB`/`POSTGRES_USER` (`stargate`), e as de
+   HTTPS/HSTS da tabela abaixo (os defeitos são os do prod).
+4. *Deploy the stack*. O `web` fica *healthy* quando `/saude/` responde 200: o healthcheck
+   usa o Python da imagem, pede `http://127.0.0.1:8000/saude/` com o `Host` do
+   `DJANGO_ALLOWED_HOSTS` e `X-Forwarded-Proto: https` (o prod recusa o Host `127.0.0.1` e
+   redirecciona HTTP para HTTPS; o `ALLOWED_HOSTS` não foi alargado).
+
+Para actualizar: mudar a `TAG` para o novo SHA e *Update the stack* (o `migrate` volta a correr).
+
 ## Pré-deploy local (STAR-67)
 
 `python scripts/predeploy_star67.py <pasta>` prova que a main sobe limpa num SQLite NOVO

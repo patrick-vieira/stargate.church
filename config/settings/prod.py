@@ -7,6 +7,15 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 DEBUG = False
 
+# Estáticos: o collectstatic (Dockerfile.prod) gera .gz e, com o Brotli
+# instalado, .br ao lado de cada ficheiro; o WhiteNoise serve a variante
+# comprimida conforme o Accept-Encoding. Sem manifest (os templates não
+# dependem de nomes com hash). Ficheiros de utilizador ficam no default.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+
 # Seguro por defeito; o staging desliga estes três por variável (ver staging.py).
 SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
 SESSION_COOKIE_SECURE = env.bool("DJANGO_SESSION_COOKIE_SECURE", default=True)

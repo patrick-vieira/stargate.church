@@ -88,12 +88,33 @@ async function rive() {
   }
 }
 
+// STAR-34: three e Rive (js + wasm + .riv; ~4,2 MB sem compressão) só se pedem quando o palco
+// se aproxima do ecrã; até lá a página leva só o HTML, o CSS e este módulo.
+// window.__labEstado só existe depois de os dois terem tentado carregar.
+async function carregarPesados() {
+  const [tres, riv] = await Promise.all([cena(), rive()]);
+  calcular();
+  modo.textContent =
+    (reduzido ? "Movimento reduzido ativo. " : "Movimento completo. ") +
+    `Cena 3D: ${tres ? "ok" : "indisponível"}. Rive: ${riv ? "ok (ViewModel ligado)" : "indisponível " + erroRive}.`;
+  window.__labEstado = { tres, riv, erroRive, reduzido };
+}
+
 diagrama();
 window.addEventListener("scroll", calcular, { passive: true });
 window.addEventListener("resize", calcular);
-const [tres, riv] = await Promise.all([cena(), rive()]);
 calcular();
-modo.textContent =
-  (reduzido ? "Movimento reduzido ativo. " : "Movimento completo. ") +
-  `Cena 3D: ${tres ? "ok" : "indisponível"}. Rive: ${riv ? "ok (ViewModel ligado)" : "indisponível " + erroRive}.`;
-window.__labEstado = { tres, riv, erroRive, reduzido };
+if ("IntersectionObserver" in window) {
+  modo.textContent = "A cena 3D e o Rive carregam quando a secção entrar no ecrã.";
+  const vigia = new IntersectionObserver(
+    (entradas) => {
+      if (!entradas.some((e) => e.isIntersecting)) return;
+      vigia.disconnect();
+      carregarPesados();
+    },
+    { rootMargin: "200px 0px" },
+  );
+  vigia.observe(palco);
+} else {
+  carregarPesados();
+}

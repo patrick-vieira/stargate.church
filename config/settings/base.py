@@ -63,6 +63,16 @@ DATABASES = {
     "default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
 }
 
+# Cache partilhado por todos os workers (e réplicas): fica na própria base de
+# dados, sem serviço novo. A tabela é criada pelo migrate (leitores/migrations/
+# 0003_tabela_cache.py chama o createcachetable). Os testes usam LocMem (test.py).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": env("STARGATE_CACHE_TABELA", default="stargate_cache"),
+    }
+}
+
 _PWD = "django.contrib.auth.password_validation"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"{_PWD}.UserAttributeSimilarityValidator"},
@@ -94,6 +104,35 @@ LOGOUT_REDIRECT_URL = "core:home"
 STARGATE_TECTO_CONVERSA = env.int("STARGATE_TECTO_CONVERSA", default=20)
 STARGATE_TECTO_COMENTARIO = env.int("STARGATE_TECTO_COMENTARIO", default=10)
 STARGATE_TECTO_VOTO = env.int("STARGATE_TECTO_VOTO", default=30)
+
+# Limite de tentativas no cadastro e na entrada do leitor (ver leitores/limite.py).
+# Contadores no cache do Django (CACHES acima, na base de dados): partilhados
+# entre os workers do gunicorn, o limite vale para o site todo.
+LEITORES_LIMITE_ENTRADA_IP = env.int("LEITORES_LIMITE_ENTRADA_IP", default=5)
+LEITORES_LIMITE_ENTRADA_IP_JANELA = env.int(
+    "LEITORES_LIMITE_ENTRADA_IP_JANELA", default=10 * 60
+)
+LEITORES_LIMITE_ENTRADA_CONTA = env.int("LEITORES_LIMITE_ENTRADA_CONTA", default=5)
+LEITORES_LIMITE_ENTRADA_CONTA_JANELA = env.int(
+    "LEITORES_LIMITE_ENTRADA_CONTA_JANELA", default=15 * 60
+)
+LEITORES_LIMITE_CADASTRO_IP = env.int("LEITORES_LIMITE_CADASTRO_IP", default=3)
+LEITORES_LIMITE_CADASTRO_IP_JANELA = env.int(
+    "LEITORES_LIMITE_CADASTRO_IP_JANELA", default=60 * 60
+)
+# Regra larga: todos os POST do cadastro por IP, válidos ou não (enumeração).
+LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP = env.int(
+    "LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP", default=20
+)
+LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA = env.int(
+    "LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA", default=60 * 60
+)
+# Quantos proxies nossos estão à frente do Django. 0 (defeito): o X-Forwarded-For
+# é ignorado e conta só o REMOTE_ADDR. Com N > 0 usa-se o N-ésimo endereço do
+# X-Forwarded-For a contar da direita. Só subir se o proxy reescrever o cabeçalho.
+LEITORES_LIMITE_PROXIES_CONFIAVEIS = env.int(
+    "LEITORES_LIMITE_PROXIES_CONFIAVEIS", default=0
+)
 
 # EasyON (agentes alugados): ver noticias/easyon.py.
 # A chave vem de um ficheiro em modo 600.

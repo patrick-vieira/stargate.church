@@ -13,7 +13,10 @@
 <canvas class="am-poeira" id="am-poeira" aria-hidden="true"></canvas>
 <svg class="am-cabo" aria-hidden="true" focusable="false"><line id="am-cabo" x1="0" y1="-20" x2="0" y2="0"/></svg>
 <div class="am-bulbo" id="am-bulbo" aria-hidden="true"></div>
-<button class="am-btn-pausa" id="am-pausa" type="button" aria-pressed="false">pausar movimento</button>
+<div class="am-topo">
+  <a href="{% url 'core:home' %}"><span class="am-longo">A IA na ficção · 1</span><span class="am-curto">Ficção · 1</span></a>
+  <button class="am-btn-pausa" id="am-pausa" type="button" aria-pressed="false">pausar movimento</button>
+</div>
 
 <div class="am-conteudo" data-ato data-efeito="atmosfera:maquina-fria" data-parametros="{{ ato.parametros_json }}" data-reduzido="{{ ato.reduzido }}">
   <section class="am-hero" aria-labelledby="am-t-post" style="view-transition-name:capa-post-1">

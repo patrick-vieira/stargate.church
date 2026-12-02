@@ -21,13 +21,30 @@ python manage.py runserver 127.0.0.1:<porta livre>   # nunca 8170
 node scripts/spike/medir-lab-spike.js http://127.0.0.1:<porta> <pasta-de-prints>
 ```
 O script (Playwright, Chromium) mede e imprime JSON:
-- **Peso** total e por tipo/URL, sem compressão (o runserver não comprime; o gzip real depende do proxy de produção).
+- **Peso** transferido (comprimido, via CDP) total, inicial e por tipo/URL; limite de 1,5 MB a 390 (ver «Peso (STAR-34)»).
 - **FPS** a rolar a página de ponta a ponta em 4 s (rAF: fps médio, p95 e pior frame). Com `--use-gl=swiftshader` o GL é por software: é um piso, não o número do portátil; repetir com GPU.
 - **390 px**: `scrollWidth <= innerWidth` (sem scroll horizontal) e prints.
 - **Movimento reduzido**: sessão com `reducedMotion: reduce`, texto do modo e prints.
 - Erros de página/consola.
 
 Resultados: **por preencher** pelo Hokage depois de correr o script.
+
+## Peso (STAR-34): compressão e carregamento diferido
+- **Compressão no build:** `config/settings/prod.py` usa `whitenoise.storage.CompressedStaticFilesStorage`; com `Brotli==1.1.0` no `requirements.txt` o `collectstatic` (já corre no `Dockerfile.prod`) grava `.br` e `.gz` ao lado de cada estático, e o WhiteNoise serve a variante pedida pelo `Accept-Encoding`. Sem manifest (nomes sem hash, como antes).
+- **Carregamento diferido:** `lab-spike.js` só pede three, o runtime do Rive, o `.wasm` e o `.riv` quando o palco entra no ecrã (`IntersectionObserver`, margem de 200 px); sem `IntersectionObserver` carrega logo. `window.__labEstado` só aparece depois disso; `window.__labRive` igual a antes. Movimento reduzido: o mesmo comportamento estático, também diferido.
+- **Medição:** `medir-lab-spike.js` conta os bytes **transferidos** (CDP `Network.loadingFinished.encodedDataLength`, sem cache) da sessão inteira, leva o palco ao ecrã e espera `__labEstado`; falha acima de **1,5 MB (1 500 000 bytes) a 390**. Regista também o peso inicial (antes do scroll) e a `content-encoding` por URL. Para medir a compressão localmente, servir com o WhiteNoise: `collectstatic` + `runserver --nostatic` com settings de prod e valores fictícios na linha de comando.
+
+Tamanhos dos 4 ficheiros pesados após `collectstatic` (bytes):
+
+| ficheiro | original | gzip | br |
+|---|---:|---:|---:|
+| `lab/rive/stargate-leitura.riv` | 877 353 | 458 373 | 365 405 |
+| `lab/vendor/rive-2.35.0.wasm` | 1 751 341 | 645 982 | 511 637 |
+| `lab/vendor/rive-canvas-2.35.0.js` | 296 023 | 63 365 | 53 928 |
+| `lab/vendor/three-0.160.0.module.js` | 1 272 972 | 256 378 | 200 866 |
+| **total** | **4 197 689** | **1 424 098** | **1 131 836** |
+
+Página inteira servida pelo WhiteNoise local (corpos, `curl`): 4 288 276 sem compressão, 1 453 718 em gzip, 1 158 791 em br. O Chromium anuncia `br` em HTTPS; em `http://` pode receber só gzip (perto do limite), por isso a medição local em http não representa produção. A medição em Chromium contra produção (HTTPS) fica com o Hokage. O `.riv` não foi otimizado (fora do STAR-34).
 
 ## Modo reduzido (`prefers-reduced-motion`)
 Cena 3D desenhada uma vez numa pose fixa; Rive sem autoplay; diagrama completo sem transição; nenhum efeito depende do scroll para ser lido.

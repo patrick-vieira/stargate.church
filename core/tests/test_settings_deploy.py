@@ -2,6 +2,7 @@ import importlib
 import os
 from unittest import mock
 
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
@@ -74,6 +75,28 @@ class SettingsDeployTests(SimpleTestCase):
 
     def test_static_root_definido(self):
         self.assertEqual(carregar("prod").STATIC_ROOT.name, "staticfiles")
+
+    def test_prod_estaticos_comprimidos(self):
+        storages = carregar("prod").STORAGES
+        self.assertEqual(
+            storages["staticfiles"]["BACKEND"],
+            "whitenoise.storage.CompressedStaticFilesStorage",
+        )
+        self.assertEqual(
+            storages["default"]["BACKEND"],
+            "django.core.files.storage.FileSystemStorage",
+        )
+
+    def test_staging_herda_estaticos_comprimidos(self):
+        self.assertEqual(
+            carregar("staging").STORAGES["staticfiles"]["BACKEND"],
+            "whitenoise.storage.CompressedStaticFilesStorage",
+        )
+
+    def test_brotli_fixo_no_requirements(self):
+        # Sem o pacote, o WhiteNoise só gera .gz no collectstatic (sem .br).
+        linhas = (settings.BASE_DIR / "requirements.txt").read_text().splitlines()
+        self.assertIn("Brotli==1.1.0", [linha.strip() for linha in linhas])
 
     def test_prod_hsts_por_defeito(self):
         s = carregar("prod")
