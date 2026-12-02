@@ -24,7 +24,6 @@ Os contadores ficam no cache ``default``, que é o ``DatabaseCache`` (tabela
 workers do gunicorn veem o mesmo contador. Nos testes é o LocMem (``test.py``).
 """
 
-import hashlib
 import math
 import time
 from dataclasses import dataclass
@@ -32,6 +31,8 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.core.cache import cache
 from django.shortcuts import render
+
+from core.servicos.privacidade import chave_ip
 
 TEMPLATE_429 = "leitores/limite.html"
 
@@ -76,8 +77,9 @@ def _agora() -> float:
 
 
 def _chave(r: Regra, ident: str) -> str:
-    # Hash: o e-mail não fica legível no cache e a chave serve a qualquer backend.
-    resumo = hashlib.sha256(ident.encode("utf-8")).hexdigest()[:40]
+    # HMAC com a chave do servidor: o IP/e-mail não fica legível no cache nem se
+    # recupera por força bruta; a chave serve a qualquer backend.
+    resumo = chave_ip(ident, r.nome)[:40]
     return f"leitores:limite:{r.nome}:{resumo}"
 
 
