@@ -37,10 +37,13 @@ def tema(request, slug):
 
 def _render_artigo(request, publicado, form, status=200):
     corpo, indice = servicos.processar_corpo(publicado.corpo)
-    fontes = list(publicado.fontes.filter(confiavel=True))
+    # As fontes vêm pré-carregadas (_publicado): a regra do selo e a lista
+    # partilham a mesma consulta.
+    fontes = [fonte for fonte in publicado.fontes.all() if fonte.confiavel]
     teto = tecto.limite(UsoDiario.COMENTARIO)
     contexto = {
         "artigo": publicado,
+        "verificado": publicado.selo_verificado,
         "tema_atual": publicado.tema_principal,
         "corpo": corpo,
         "indice": indice,
@@ -55,15 +58,21 @@ def _render_artigo(request, publicado, form, status=200):
     return render(request, "noticias/artigo.html", contexto, status=status)
 
 
+def _publicado(slug):
+    return get_object_or_404(
+        servicos.artigos_publicados().prefetch_related("fontes"), slug=slug
+    )
+
+
 def artigo(request, slug):
-    publicado = get_object_or_404(servicos.artigos_publicados(), slug=slug)
+    publicado = _publicado(slug)
     return _render_artigo(request, publicado, ComentarioForm())
 
 
 @require_POST
 @login_required
 def comentar(request, slug):
-    publicado = get_object_or_404(servicos.artigos_publicados(), slug=slug)
+    publicado = _publicado(slug)
     form = ComentarioForm(request.POST)
     if not form.is_valid():
         # Re-renderiza o artigo com o form e os erros: sem redirect, sem perder o texto.

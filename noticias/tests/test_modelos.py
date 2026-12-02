@@ -1,3 +1,6 @@
+import datetime
+import importlib
+
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -102,3 +105,80 @@ class StrTests(ArtigoTestBase):
             artigo=artigo, autor=user, nome="Maria", texto="bom"
         )
         self.assertEqual(str(c), f"Maria em {artigo.pk} (pendente)")
+
+
+class SeloVerificadoTests(ArtigoTestBase):
+    """Regra única: ≥ 1 fonte e todas datadas e confiáveis; ficção nunca."""
+
+    def nova_fonte(self, n, confiavel=True, data=datetime.date(2026, 11, 3)):
+        return Fonte.objects.create(
+            nome=f"F{n}",
+            url=f"https://exemplo.org/f{n}",
+            confiavel=confiavel,
+            data=data,
+        )
+
+    def test_sem_fontes_sem_selo(self):
+        artigo = self.novo_artigo()
+        self.assertFalse(artigo.selo_verificado)
+        self.assertEqual(artigo.pendencias_verificado(), ["Não tem fontes."])
+
+    def test_todas_datadas_e_confiaveis(self):
+        artigo = self.novo_artigo()
+        artigo.fontes.add(self.nova_fonte(1), self.nova_fonte(2))
+        self.assertTrue(artigo.selo_verificado)
+        self.assertEqual(artigo.pendencias_verificado(), [])
+
+    def test_uma_sem_data_tira_o_selo(self):
+        artigo = self.novo_artigo()
+        artigo.fontes.add(self.nova_fonte(1), self.nova_fonte(2, data=None))
+        self.assertFalse(artigo.selo_verificado)
+        self.assertEqual(artigo.pendencias_verificado(), ["Fontes sem data: F2."])
+
+    def test_uma_nao_confiavel_tira_o_selo(self):
+        artigo = self.novo_artigo()
+        artigo.fontes.add(self.nova_fonte(1), self.nova_fonte(2, confiavel=False))
+        self.assertFalse(artigo.selo_verificado)
+        self.assertEqual(artigo.pendencias_verificado(), ["Fontes não confiáveis: F2."])
+
+    def test_ficcao_nunca(self):
+        artigo = self.novo_artigo(ficcao=True)
+        artigo.fontes.add(self.nova_fonte(1))
+        self.assertFalse(artigo.selo_verificado)
+
+    def test_publicar_nao_exige_o_selo(self):
+        artigo = self.novo_artigo()
+        artigo.fontes.add(self.nova_fonte(1, data=None))
+        artigo.verificar()
+        artigo.publicar()
+        self.assertEqual(artigo.estado, Artigo.Estado.PUBLICADO)
+        self.assertFalse(artigo.selo_verificado)
+
+
+class DataNoNomeTests(TestCase):
+    """Migração 0008: a data só sai do nome quando o sufixo é exato."""
+
+    def setUp(self):
+        modulo = importlib.import_module("noticias.migrations.0008_fonte_data_do_nome")
+        self.data_no_nome = modulo.data_no_nome
+
+    def test_sufixo_do_site(self):
+        self.assertEqual(
+            self.data_no_nome("CERN, «LHCb finds evidence» (3 nov. 2026)"),
+            ("CERN, «LHCb finds evidence»", datetime.date(2026, 11, 3)),
+        )
+        self.assertEqual(
+            self.data_no_nome("NASA Science, blogue (1 dez. 2026)")[1],
+            datetime.date(2026, 12, 1),
+        )
+
+    def test_sem_sufixo_ou_invalido_fica_sem_data(self):
+        for nome in (
+            "Observatório de Saúde Global, 2026",
+            "Relatório Terra Viva 2026",
+            "Fonte (31 fev. 2026)",
+            "Fonte (3 xyz. 2026)",
+            "Fonte (3 nov. 2026) e mais",
+        ):
+            with self.subTest(nome=nome):
+                self.assertEqual(self.data_no_nome(nome), (nome, None))

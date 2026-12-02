@@ -28,6 +28,13 @@ class Fonte(models.Model):
         blank=True,
         help_text="Afirmação que a fonte sustenta; aparece na validação de fatos.",
     )
+    data = models.DateField(
+        "data",
+        null=True,
+        blank=True,
+        help_text="Data da publicação da fonte. Sem data, o artigo não leva o selo "
+        "Verificado.",
+    )
 
     class Meta:
         ordering = ["nome"]
@@ -139,6 +146,34 @@ class Artigo(models.Model):
     def tema_principal(self):
         """Primeiro tema cadastrado entre os do artigo (None se não houver)."""
         return min(self.temas.all(), key=lambda tema: tema.pk, default=None)
+
+    def pendencias_verificado(self):
+        """O que falta para o selo «Verificado» (lista vazia = cumpre a regra).
+
+        Regra única do selo: ao menos uma fonte e todas datadas e confiáveis.
+        Ficção nunca leva o selo.
+        """
+        if self.ficcao:
+            return ["É ficção: não leva o selo Verificado."]
+        fontes = list(self.fontes.all())
+        if not fontes:
+            return ["Não tem fontes."]
+        pendencias = []
+        sem_data = [f.nome for f in fontes if f.data is None]
+        if sem_data:
+            pendencias.append("Fontes sem data: " + "; ".join(sem_data) + ".")
+        duvidosas = [f.nome for f in fontes if not f.confiavel]
+        if duvidosas:
+            pendencias.append("Fontes não confiáveis: " + "; ".join(duvidosas) + ".")
+        return pendencias
+
+    @property
+    def selo_verificado(self):
+        """Mostra o selo «Verificado»? Ver ``pendencias_verificado``.
+
+        Não confundir com o estado ``verificado`` (passo do fluxo editorial).
+        """
+        return not self.pendencias_verificado()
 
     def verificar(self):
         """rascunho → verificado."""
