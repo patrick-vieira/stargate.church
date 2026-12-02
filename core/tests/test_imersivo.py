@@ -739,6 +739,25 @@ class AtmosferaMaquinaFriaTests(TestCase):
         reduzido = css[css.index("@media (prefers-reduced-motion:reduce)") :]
         self.assertIn(".am-poeira,.am-corredor{display:none!important}", reduzido)
 
+    def test_pausa_fica_na_barra_de_baixo(self):
+        r = self.client.get(reverse("core:imersivo", args=["a-maquina-fria"]))
+        html = r.content.decode()
+        topo = html[html.index('<div class="am-topo">') :]
+        topo = topo[: topo.index("</div>")]
+        self.assertIn(f'href="{reverse("core:home")}"', topo)
+        self.assertIn('<span class="am-longo">A IA na ficção · 1</span>', topo)
+        self.assertIn('<span class="am-curto">Ficção · 1</span>', topo)
+        self.assertIn('id="am-pausa"', topo)
+        self.assertEqual(html.count('id="am-pausa"'), 1)
+        css = (self._raiz() / "static/css/atmosfera-maquina-fria.css").read_text()
+        self.assertIn(".am-topo{position:fixed;bottom:0;left:0;right:0;", css)
+        pausa = re.search(r"\.am-btn-pausa\{([^}]*)\}", css).group(1)
+        self.assertIn("margin-left:auto", pausa)
+        self.assertNotIn("position:fixed", pausa)
+        estreito = css[css.index("@media (max-width:899px)") :]
+        self.assertIn(".am-topo .am-longo{display:none}", estreito)
+        self.assertIn(".am-topo .am-curto{display:inline}", estreito)
+
     def test_js_lazy_three_e_reduzido(self):
         js = (
             self._raiz() / "static/js/imersivo/efeitos/atmosfera-maquina-fria.js"
