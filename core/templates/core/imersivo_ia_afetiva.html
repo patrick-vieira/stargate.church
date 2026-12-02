@@ -1,5 +1,5 @@
 {% extends "noticias/base.html" %}
-{% load static %}
+{% load static core_estaticos %}
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
 {% block conteudo %}
 {% include "core/_narrador.html" %}
@@ -121,5 +121,6 @@
 <link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
 <script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
+{% mapa_modulos "js/imersivo" %}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>
 {% endblock %}

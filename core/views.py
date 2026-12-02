@@ -51,6 +51,12 @@ def home(request):
     return render(request, "core/portal.html", {"series": series})
 
 
+def series(request):
+    """/series/ não tem página própria: o índice das séries é a secção
+    «Todas as séries» do portal (301, para quem apaga o caminho de um episódio)."""
+    return redirect(reverse("core:home") + "#series", permanent=True)
+
+
 def saude(request):
     return JsonResponse({"status": "ok"})
 

@@ -76,22 +76,30 @@ class SettingsDeployTests(SimpleTestCase):
     def test_static_root_definido(self):
         self.assertEqual(carregar("prod").STATIC_ROOT.name, "staticfiles")
 
-    def test_prod_estaticos_comprimidos(self):
-        storages = carregar("prod").STORAGES
+    def test_prod_estaticos_comprimidos_com_manifest(self):
+        # Lançamento: nomes com hash → o WhiteNoise dá cache de um ano (immutable).
+        s = carregar("prod")
         self.assertEqual(
-            storages["staticfiles"]["BACKEND"],
-            "whitenoise.storage.CompressedStaticFilesStorage",
+            s.STORAGES["staticfiles"]["BACKEND"],
+            "whitenoise.storage.CompressedManifestStaticFilesStorage",
         )
         self.assertEqual(
-            storages["default"]["BACKEND"],
+            s.STORAGES["default"]["BACKEND"],
             "django.core.files.storage.FileSystemStorage",
         )
+        # Caminho fora do manifest (capa escrita no admin) não dá 500.
+        self.assertFalse(s.WHITENOISE_MANIFEST_STRICT)
 
-    def test_staging_herda_estaticos_comprimidos(self):
+    def test_staging_herda_estaticos_com_manifest(self):
         self.assertEqual(
             carregar("staging").STORAGES["staticfiles"]["BACKEND"],
-            "whitenoise.storage.CompressedStaticFilesStorage",
+            "whitenoise.storage.CompressedManifestStaticFilesStorage",
         )
+
+    def test_testes_nao_usam_o_manifest(self):
+        # Os testes correm sem collectstatic: o storage de test.py é o simples.
+        backend = settings.STORAGES["staticfiles"]["BACKEND"]
+        self.assertNotIn("Manifest", backend)
 
     def test_brotli_fixo_no_requirements(self):
         # Sem o pacote, o WhiteNoise só gera .gz no collectstatic (sem .br).
