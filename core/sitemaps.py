@@ -8,10 +8,10 @@ from .models import Episodio, Serie
 
 
 class PortalSitemap(Sitemap):
-    """Páginas fixas: o portal das séries e a home das notícias."""
+    """Páginas fixas: o portal das séries, a home das notícias e o museu."""
 
     def items(self):
-        return ["core:home", "noticias:home"]
+        return ["core:home", "noticias:home", "core:museu"]
 
     def location(self, item):
         return reverse(item)

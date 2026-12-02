@@ -9,12 +9,21 @@ DEBUG = False
 
 # Estáticos: o collectstatic (Dockerfile.prod) gera .gz e, com o Brotli
 # instalado, .br ao lado de cada ficheiro; o WhiteNoise serve a variante
-# comprimida conforme o Accept-Encoding. Sem manifest (os templates não
-# dependem de nomes com hash). Ficheiros de utilizador ficam no default.
+# comprimida conforme o Accept-Encoding. Com manifest: o {% static %} dá nomes
+# com hash e o WhiteNoise serve-os com cache de um ano (immutable); os url()
+# dos CSS são reescritos no collectstatic. Os módulos JS importados por
+# caminho relativo passam pelo importmap de {% mapa_modulos %} (core_estaticos).
+# Ficheiros de utilizador ficam no default.
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
 }
+# Um caminho que não esteja no manifest (ex.: a capa de série escrita no admin)
+# dá a URL sem hash (404 no pior caso) em vez de um 500 na página. O
+# collectstatic continua estrito com os url() dos CSS.
+WHITENOISE_MANIFEST_STRICT = False
 
 # Seguro por defeito; o staging desliga estes três por variável (ver staging.py).
 SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)

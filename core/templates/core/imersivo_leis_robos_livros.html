@@ -1,5 +1,5 @@
 {% extends "noticias/base.html" %}
-{% load static %}
+{% load static core_estaticos %}
 {% block clima %}padrao{% endblock %}
 {% block fundo_vt %}<style>html{background:#F1E8D4;--vt-fundo:#F1E8D4}body{background:#F1E8D4}</style>{% endblock %}
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
@@ -134,5 +134,6 @@
 <script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. Nada é guardado nem enviado. #}
+{% mapa_modulos "js/imersivo" %}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>
 {% endblock %}

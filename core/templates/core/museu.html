@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static core_estaticos %}<!doctype html>
 <html lang="pt-BR" data-modo="sobrio">
 <head>
 <meta charset="utf-8">
@@ -32,6 +32,7 @@
 <footer><div class="wrap">Museu interativo do Stargate. As fontes de cada bloco estão no próprio bloco.</div></footer>
 <div id="cortina" aria-hidden="true"></div>
 <div id="aviso" role="status" aria-live="polite"></div>
+{% mapa_modulos "museu" %}
 <script type="module" src="{% static 'museu/app.js' %}"></script>
 </body>
 </html>

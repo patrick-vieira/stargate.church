@@ -8137,4 +8137,4 @@ var decodeFont = function (bytes) { return __awaiter(void 0, void 0, void 0, fun
 /******/ })()
 ;
 });
-//# sourceMappingURL=rive.js.map
+// Stargate: sem a linha sourceMappingURL (o rive.js.map não é vendorizado e o manifest do collectstatic exigia-o).
