@@ -7,7 +7,7 @@
 {% include "core/_narrador.html" %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:maquina-fria" %}
 <div class="am-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
-<div class="am-frio" aria-hidden="true"></div>
+<div class="am-frio" aria-hidden="true">{% include "core/_camadas_ia.html" with ci="maquina-fria" fundo=1 meio=1 frente=1 %}</div>
 <div class="am-poca" id="am-poca" aria-hidden="true"></div>
 <div class="am-grao" id="am-grao" aria-hidden="true"></div>
 <canvas class="am-poeira" id="am-poeira" aria-hidden="true"></canvas>
@@ -144,6 +144,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-maquina-fria.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local (vendorizado); o three só baixa quando o corredor entra em vista. #}
 <script type="importmap">

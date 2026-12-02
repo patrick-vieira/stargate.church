@@ -7,7 +7,7 @@
 {% include "core/_narrador.html" %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:hub" %}
 <div class="hb-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
-<div class="hb-fundo-fixo" aria-hidden="true"></div>
+<div class="hb-fundo-fixo" aria-hidden="true">{% include "core/_camadas_ia.html" with ci="hub" fundo=1 %}</div>
 <div class="hb-atmos" id="hb-atmos" aria-hidden="true"><!-- névoa, luz por década e grão: camada de FUNDO (na faixa, dentro do palco de fundo, atrás do texto) -->
 <div class="hb-poca" id="hb-poca"></div><canvas class="hb-nevoa" id="hb-nevoa"></canvas><div class="hb-grao" id="hb-grao"></div></div>
 
@@ -62,14 +62,15 @@
         <div class="hb-e" data-era="4" data-fantasma="2026"></div>
       </div>
       <div class="hb-camada hb-camada-meio" id="hb-c-meio">
-        <div class="hb-e" data-era="0"></div>
-        <div class="hb-e" data-era="1"></div>
-        <div class="hb-e" data-era="2"></div>
-        <div class="hb-e" data-era="3"></div>
-        <div class="hb-e" data-era="4"></div>
+        <div class="hb-e" data-era="0"><div class="ci-hub-e"></div></div>
+        <div class="hb-e" data-era="1"><div class="ci-hub-e"></div></div>
+        <div class="hb-e" data-era="2"><div class="ci-hub-e"></div></div>
+        <div class="hb-e" data-era="3"><div class="ci-hub-e"></div></div>
+        <div class="hb-e" data-era="4"><div class="ci-hub-e"></div></div>
       </div>
     </div>
     <div class="hb-palco-frente">
+      {% include "core/_camadas_ia.html" with ci="hub" frente=1 %}
       <div class="hb-trilho" id="hb-trilho">
         <div class="hb-regua" aria-hidden="true"></div>
 
@@ -176,6 +177,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-hub.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: névoa em WebGL próprio (com alternativa 2D), faixa e luz em JS próprio. #}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>

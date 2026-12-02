@@ -21,8 +21,10 @@
     </g>
   </defs>
 </svg>
-<div class="qp-cidade" aria-hidden="true">
+<div class="qp-cidade ci-com-camadas" aria-hidden="true">
+  {% include "core/_camadas_ia.html" with ci="quase-presente" fundo=1 %}
   <div class="qp-cam qp-l3" id="qp-l3"></div><div class="qp-cam qp-l2" id="qp-l2"></div><div class="qp-cam qp-l1" id="qp-l1"></div>
+  {% include "core/_camadas_ia.html" with ci="quase-presente" meio=1 frente=1 %}
   <div class="qp-varre" id="qp-varre"></div>
 </div>
 
@@ -137,6 +139,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-quase-presente.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS, SVG e JS próprio. Nada é guardado nem enviado. #}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>

@@ -14,8 +14,8 @@
 
 /* ---- paisagem: arte original (só fundo) e névoa em duas camadas ---- */
 .em-paisagem{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;--py:0px;background:linear-gradient(180deg,#0D1022,#10132B 60%,#0D1022)}
-.em-arte{position:absolute;inset:0;background:url('../img/escolhas/fundo-1920.webp') center 40%/cover no-repeat;opacity:.42}
-@media (max-width:899px){.em-arte{background-image:url('../img/escolhas/fundo-780.webp');background-position:center}}
+.em-arte{position:absolute;inset:0;background:url('../img/escolhas/fundo-1920.webp') center 40%/cover no-repeat;background-image:image-set(url('../img/escolhas/fundo-1920.avif') type('image/avif'),url('../img/escolhas/fundo-1920.webp') type('image/webp'));opacity:.42}
+@media (max-width:899px){.em-arte{background-image:url('../img/escolhas/fundo-960.webp');background-image:image-set(url('../img/escolhas/fundo-960.avif') type('image/avif'),url('../img/escolhas/fundo-960.webp') type('image/webp'));background-position:center}}
 .em-nv{position:absolute;inset:-10% -10%;will-change:transform}
 .em-n1{background:radial-gradient(900px 420px at 20% 30%,rgba(111,227,193,.14),transparent 70%),radial-gradient(700px 380px at 85% 70%,rgba(154,164,255,.13),transparent 70%)}
 .em-n2{background:radial-gradient(800px 360px at 70% 20%,rgba(154,164,255,.12),transparent 70%),radial-gradient(900px 400px at 10% 85%,rgba(111,227,193,.11),transparent 70%),radial-gradient(1000px 300px at 50% 100%,rgba(242,179,94,.08),transparent 70%)}

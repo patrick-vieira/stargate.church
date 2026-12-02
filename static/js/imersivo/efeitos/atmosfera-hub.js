@@ -48,7 +48,7 @@ function setEra(v){
  const pix=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<16;i++){const h=2+Math.floor(rnd()*9);for(let j=0;j<h;j++)pix.push(`<rect x="${14+i*28}" y="${192-j*16}" width="22" height="12"/>`)}
  SV[3]='<g fill="currentColor">'+pix.join('')+'</g>';
- $$('#hb-c-meio>.hb-e').forEach((c,i)=>{c.innerHTML=`<svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SV[i]}</svg>`});
+ $$('#hb-c-meio>.hb-e').forEach((c,i)=>{c.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SV[i]}</svg>`)/* STAR-39: mantém o .ci-hub-e */});
 })();
 
 /* ---------- névoa: shader de ruído em meia resolução (alternativa 2D) ---------- */

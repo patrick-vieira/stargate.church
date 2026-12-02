@@ -7,7 +7,7 @@
 {% include "core/_narrador.html" %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:leis-robos-livros" %}
 <div class="lr-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
-<div class="lr-mesa" aria-hidden="true"><div class="lr-lamp" id="lr-lamp"></div></div>
+<div class="lr-mesa" aria-hidden="true">{% include "core/_camadas_ia.html" with ci="leis-robos-livros" fundo=1 meio=1 frente=1 %}<div class="lr-lamp" id="lr-lamp"></div></div>
 
 <div class="lr-topo">
   <a href="{% url 'core:home' %}"><span class="lr-longo">A IA na ficção · 5</span><span class="lr-curto">Post 5</span></a>
@@ -130,6 +130,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-leis-robos-livros.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. Nada é guardado nem enviado. #}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>
