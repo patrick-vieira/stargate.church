@@ -433,3 +433,50 @@ class SeloFiccaoTests(TestCase):
                 resposta = self.client.get(url)
                 self.assertNotContains(resposta, "sg-selo--ficcao")
                 self.assertNotContains(resposta, "FICÇÃO")
+
+    def test_indice_e_comentarios_de_ficcao_dizem_historia(self):
+        corpo = "<p>Abertura.</p><h2>Parte um</h2><p>Texto.</p>"
+        artigo = criar_artigo(corpo=corpo, ficcao=True)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, "<summary>Nesta história</summary>")
+        self.assertContains(resposta, 'aria-label="Índice da história"')
+        self.assertContains(resposta, "Comente esta história")
+        self.assertNotContains(resposta, "Nesta notícia")
+        self.assertNotContains(resposta, "Comente esta reportagem")
+
+    def test_indice_e_comentarios_de_artigo_normal_dizem_noticia(self):
+        corpo = "<p>Abertura.</p><h2>Parte um</h2><p>Texto.</p>"
+        artigo = criar_artigo(corpo=corpo)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, "<summary>Nesta notícia</summary>")
+        self.assertContains(resposta, 'aria-label="Índice da notícia"')
+        self.assertContains(resposta, "Comente esta reportagem")
+        self.assertNotContains(resposta, "Nesta história")
+
+
+class CapitularTests(TestCase):
+    SEM = 'class="sg-corpo sg-corpo--sem-capitular"'
+
+    def test_corpo_que_abre_em_negrito_fica_sem_capitular(self):
+        for corpo in (
+            "<p><strong>FICÇÃO.</strong> Este texto é inventado.</p>",
+            '<p class="x"> <b>Nota.</b> Texto.</p>',
+            "<h2>Antes</h2><p><STRONG>Aviso.</STRONG> Texto.</p>",
+        ):
+            with self.subTest(corpo=corpo):
+                artigo = criar_artigo(corpo=corpo, ficcao=True)
+                resposta = self.client.get(artigo.get_absolute_url())
+                self.assertContains(resposta, self.SEM)
+
+    def test_corpo_que_abre_em_texto_mantem_capitular(self):
+        for corpo, ficcao in (
+            ("<p>Texto <strong>forte</strong> depois.</p>", False),
+            ("<p>Era uma vez.</p>", True),
+            ("<p><em>Itálico</em> não parte nada.</p>", False),
+            ("", False),
+        ):
+            with self.subTest(corpo=corpo):
+                artigo = criar_artigo(corpo=corpo, ficcao=ficcao)
+                resposta = self.client.get(artigo.get_absolute_url())
+                self.assertContains(resposta, 'class="sg-corpo"')
+                self.assertNotContains(resposta, "sg-corpo--sem-capitular")

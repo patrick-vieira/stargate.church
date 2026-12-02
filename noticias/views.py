@@ -42,6 +42,7 @@ def _render_artigo(request, publicado, form, status=200):
         "tema_atual": publicado.tema_principal,
         "corpo": corpo,
         "indice": indice,
+        "capitular": servicos.capitular_cabe(publicado.corpo),
         "fontes": fontes,
         "relacionados": servicos.relacionados(publicado),
         "form_comentario": form,

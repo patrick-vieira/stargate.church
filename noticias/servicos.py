@@ -22,6 +22,18 @@ TOTAL_NUMEROS = 4
 
 _H2 = re.compile(r"<h2(?P<attrs>[^>]*)>(?P<texto>.*?)</h2>", re.IGNORECASE | re.DOTALL)
 _ID = re.compile(r"""\sid\s*=\s*["'](?P<id>[^"']+)["']""", re.IGNORECASE)
+_P_ABRE = re.compile(r"<p\b[^>]*>", re.IGNORECASE)
+_NEGRITO_ABRE = re.compile(r"\s*<(?:strong|b)\b", re.IGNORECASE)
+
+
+def capitular_cabe(corpo):
+    """Diz se o 1.º parágrafo pode levar letra capitular.
+
+    Não pode quando abre em <strong>/<b> (ex.: «<strong>FICÇÃO.</strong> …»):
+    a capitular arrancaria a 1.ª letra da palavra em negrito e partia-a.
+    """
+    abre = _P_ABRE.search(corpo or "")
+    return not (abre and _NEGRITO_ABRE.match(corpo, abre.end()))
 
 
 def hoje():
