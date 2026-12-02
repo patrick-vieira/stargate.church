@@ -527,3 +527,11 @@ class MuseuTests(TestCase):
         self.assertEqual(falha.status_code, 503)
         self.assertEqual(falha["Cache-Control"], "no-store")
         self.assertNotContains(falha, "segredo-ficticio", status_code=503)
+
+    def test_home_nao_liga_ao_museu_que_continua_acessivel(self):
+        museu = reverse("core:museu")
+        home = self.client.get(reverse("core:home"))
+        self.assertEqual(home.status_code, 200)
+        self.assertNotContains(home, f'href="{museu}"')
+        self.assertNotContains(home, "MOCK")
+        self.assertEqual(self.client.get(museu).status_code, 200)
