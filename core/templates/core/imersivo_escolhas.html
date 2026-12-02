@@ -11,6 +11,7 @@
   <div class="em-arte"></div>
   <div class="em-nv em-n1" id="em-n1"></div>
   <div class="em-nv em-n2" id="em-n2"></div>
+  {% include "core/_camadas_ia.html" with ci="escolhas" meio=1 frente=1 %}
 </div>
 
 <div class="em-topo">
@@ -161,6 +162,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-escolhas.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. O estado fica só no navegador. #}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>

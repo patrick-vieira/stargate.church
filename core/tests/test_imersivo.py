@@ -22,6 +22,14 @@ EFEITOS_MAQUINA_FRIA = {
     "atmosfera:hub",
 }
 
+# STAR-39: as camadas IA de cada post (fundo/meio/frente, 960 e 1920, AVIF e WebP)
+CAMADAS_STAR39 = sorted(
+    f"{c}-{w}.{x}"
+    for c in ("fundo", "meio", "frente")
+    for w in (960, 1920)
+    for x in ("avif", "webp")
+)
+
 
 def ato(efeito, parametros=None, **extra):
     return Ato(
@@ -831,12 +839,13 @@ class AtmosferaGuerraMaquinasTests(TestCase):
         self.assertNotIn("import(", js)
 
     def test_imagens_webp_leves(self):
+        # STAR-39: camadas IA originais (fundo/meio/frente), AVIF + WebP;
+        # o peso por página é provado em test_star39_camadas
         pasta = self._raiz() / "static/img/guerra-maquinas"
-        arquivos = sorted(pasta.glob("*.webp"))
-        self.assertTrue(arquivos)
-        for f in arquivos:
+        self.assertEqual(sorted(f.name for f in pasta.iterdir()), CAMADAS_STAR39)
+        for f in pasta.iterdir():
             with self.subTest(f=f.name):
-                self.assertLessEqual(f.stat().st_size, 70 * 1024)
+                self.assertLessEqual(f.stat().st_size, 220 * 1024)
 
 
 class AtmosferaSerHumanoTests(TestCase):
@@ -910,14 +919,12 @@ class AtmosferaSerHumanoTests(TestCase):
         self.assertNotIn("import(", js)
 
     def test_imagens_webp_leves_e_so_fundos(self):
+        # STAR-39: camadas IA originais (sem personagens), AVIF + WebP
         pasta = self._raiz() / "static/img/ser-humano"
-        arquivos = sorted(pasta.glob("*.webp"))
-        self.assertEqual(
-            [f.name for f in arquivos], ["fundo-1920.webp", "fundo-780.webp"]
-        )
-        for f in arquivos:
+        self.assertEqual(sorted(f.name for f in pasta.iterdir()), CAMADAS_STAR39)
+        for f in pasta.iterdir():
             with self.subTest(f=f.name):
-                self.assertLessEqual(f.stat().st_size, 70 * 1024)
+                self.assertLessEqual(f.stat().st_size, 220 * 1024)
 
 
 class AtmosferaEscolhasTests(TestCase):
@@ -985,14 +992,12 @@ class AtmosferaEscolhasTests(TestCase):
         self.assertNotIn("import(", js)
 
     def test_imagens_webp_leves_e_so_fundos(self):
+        # STAR-39: camadas IA originais (sem personagens), AVIF + WebP
         pasta = self._raiz() / "static/img/escolhas"
-        arquivos = sorted(pasta.glob("*.webp"))
-        self.assertEqual(
-            [f.name for f in arquivos], ["fundo-1920.webp", "fundo-780.webp"]
-        )
-        for f in arquivos:
+        self.assertEqual(sorted(f.name for f in pasta.iterdir()), CAMADAS_STAR39)
+        for f in pasta.iterdir():
             with self.subTest(f=f.name):
-                self.assertLessEqual(f.stat().st_size, 70 * 1024)
+                self.assertLessEqual(f.stat().st_size, 220 * 1024)
 
 
 class AtmosferaPlacarTests(TestCase):
@@ -1275,8 +1280,10 @@ class AtmosferaLeisRobosLivrosTests(TestCase):
         self.assertNotIn("import(", js)
 
     def test_sem_imagens_de_obras(self):
+        # STAR-39: só as camadas IA originais (mesa, livros sem capa, lâmpada);
+        # nada de capas nem imagens de obras
         pasta = self._raiz() / "static/img/leis-robos-livros"
-        self.assertFalse(pasta.exists() and list(pasta.glob("*")))
+        self.assertEqual(sorted(f.name for f in pasta.iterdir()), CAMADAS_STAR39)
 
 
 class AtmosferaQuasePresenteTests(TestCase):

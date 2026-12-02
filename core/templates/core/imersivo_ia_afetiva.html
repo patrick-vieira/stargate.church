@@ -6,8 +6,10 @@
 {% for ato in atos %}{% if ato.efeito == "atmosfera:ia-afetiva" %}
 <div class="aa-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
 <div class="aa-cidade" id="aa-cidade" aria-hidden="true">
+  {% include "core/_camadas_ia.html" with ci="ia-afetiva" fundo=1 %}
   <canvas class="aa-cam" id="aa-cidade-cv"></canvas>
   <div class="aa-janela" id="aa-janela"><div class="aa-luz"></div><div class="aa-cort"></div><div class="aa-trav"></div><div class="aa-trav aa-h"></div></div>
+  {% include "core/_camadas_ia.html" with ci="ia-afetiva" meio=1 frente=1 %}
 </div>
 <button class="aa-btn-pausa" id="aa-pausa" type="button" aria-pressed="false">pausar movimento</button>
 
@@ -116,6 +118,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-ia-afetiva.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>
 {% endblock %}

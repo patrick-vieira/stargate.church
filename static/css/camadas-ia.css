@@ -1,0 +1,82 @@
+/* STAR-39: camadas IA (fundo/meio/frente) dos imersivos da série «A IA na ficção». Gerado por star39_css.py.
+   Decorativas (aria-hidden), dentro dos contentores fixos de cada atmosfera, atrás do conteúdo.
+   fundo carrega com a página; meio/frente só depois do 1.º quadro (html.ci-on, posto por js/camadas-ia.js).
+   O JS escreve --ci-p (0..1, progresso da página). Movimento reduzido, «pausar movimento» (.xx-pausado) e
+   modo estático (.xx-estatico) anulam os transforms. A 390 px a frente some; abaixo de 900 px vem o 960. */
+.ci{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ci-c{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover;background-position:center 40%}
+.ci-fundo{opacity:var(--ci-of,.5)}
+.ci-meio{opacity:var(--ci-om,.85);background-position:center bottom;transform:translate3d(0,calc(var(--ci-p,0) * 4vh),0);will-change:transform}
+.ci-frente{opacity:var(--ci-ofr,.9);background-position:center bottom;transform:translate3d(0,calc(var(--ci-p,0) * 10vh),0);will-change:transform}
+@media (prefers-reduced-motion:reduce){.ci-meio,.ci-frente{transform:none!important;will-change:auto}}
+[class*="-pausado"] .ci-meio,[class*="-pausado"] .ci-frente,[class*="-estatico"] .ci-meio,[class*="-estatico"] .ci-frente{transform:none!important}
+@media (max-width:899px){.ci-meio,.ci-frente{background-size:100% auto}}
+@media (max-width:599px){.ci-frente{display:none}}
+
+.ci[data-ci="maquina-fria"]{--ci-of:0.55;--ci-om:0.85;--ci-ofr:0.9}
+.ci[data-ci="maquina-fria"] .ci-fundo{background-image:url('../img/maquina-fria/fundo-1920.webp');background-image:image-set(url('../img/maquina-fria/fundo-1920.avif') type('image/avif'),url('../img/maquina-fria/fundo-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci[data-ci="maquina-fria"] .ci-fundo{background-image:url('../img/maquina-fria/fundo-960.webp');background-image:image-set(url('../img/maquina-fria/fundo-960.avif') type('image/avif'),url('../img/maquina-fria/fundo-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="maquina-fria"] .ci-meio{background-image:url('../img/maquina-fria/meio-1920.webp');background-image:image-set(url('../img/maquina-fria/meio-1920.avif') type('image/avif'),url('../img/maquina-fria/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="maquina-fria"] .ci-meio{background-image:url('../img/maquina-fria/meio-960.webp');background-image:image-set(url('../img/maquina-fria/meio-960.avif') type('image/avif'),url('../img/maquina-fria/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="maquina-fria"] .ci-frente{background-image:url('../img/maquina-fria/frente-1920.webp');background-image:image-set(url('../img/maquina-fria/frente-1920.avif') type('image/avif'),url('../img/maquina-fria/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="maquina-fria"] .ci-frente{background-image:url('../img/maquina-fria/frente-960.webp');background-image:image-set(url('../img/maquina-fria/frente-960.avif') type('image/avif'),url('../img/maquina-fria/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="ia-afetiva"]{--ci-of:0.5;--ci-om:0.6;--ci-ofr:0.75}
+.ci[data-ci="ia-afetiva"] .ci-fundo{background-image:url('../img/ia-afetiva/fundo-1920.webp');background-image:image-set(url('../img/ia-afetiva/fundo-1920.avif') type('image/avif'),url('../img/ia-afetiva/fundo-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci[data-ci="ia-afetiva"] .ci-fundo{background-image:url('../img/ia-afetiva/fundo-960.webp');background-image:image-set(url('../img/ia-afetiva/fundo-960.avif') type('image/avif'),url('../img/ia-afetiva/fundo-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="ia-afetiva"] .ci-meio{background-image:url('../img/ia-afetiva/meio-1920.webp');background-image:image-set(url('../img/ia-afetiva/meio-1920.avif') type('image/avif'),url('../img/ia-afetiva/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="ia-afetiva"] .ci-meio{background-image:url('../img/ia-afetiva/meio-960.webp');background-image:image-set(url('../img/ia-afetiva/meio-960.avif') type('image/avif'),url('../img/ia-afetiva/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="ia-afetiva"] .ci-frente{background-image:url('../img/ia-afetiva/frente-1920.webp');background-image:image-set(url('../img/ia-afetiva/frente-1920.avif') type('image/avif'),url('../img/ia-afetiva/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="ia-afetiva"] .ci-frente{background-image:url('../img/ia-afetiva/frente-960.webp');background-image:image-set(url('../img/ia-afetiva/frente-960.avif') type('image/avif'),url('../img/ia-afetiva/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="leis-robos-livros"]{--ci-of:0.45;--ci-om:0.85;--ci-ofr:0.9}
+.ci[data-ci="leis-robos-livros"] .ci-fundo{background-image:url('../img/leis-robos-livros/fundo-1920.webp');background-image:image-set(url('../img/leis-robos-livros/fundo-1920.avif') type('image/avif'),url('../img/leis-robos-livros/fundo-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci[data-ci="leis-robos-livros"] .ci-fundo{background-image:url('../img/leis-robos-livros/fundo-960.webp');background-image:image-set(url('../img/leis-robos-livros/fundo-960.avif') type('image/avif'),url('../img/leis-robos-livros/fundo-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="leis-robos-livros"] .ci-meio{background-image:url('../img/leis-robos-livros/meio-1920.webp');background-image:image-set(url('../img/leis-robos-livros/meio-1920.avif') type('image/avif'),url('../img/leis-robos-livros/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="leis-robos-livros"] .ci-meio{background-image:url('../img/leis-robos-livros/meio-960.webp');background-image:image-set(url('../img/leis-robos-livros/meio-960.avif') type('image/avif'),url('../img/leis-robos-livros/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="leis-robos-livros"] .ci-frente{background-image:url('../img/leis-robos-livros/frente-1920.webp');background-image:image-set(url('../img/leis-robos-livros/frente-1920.avif') type('image/avif'),url('../img/leis-robos-livros/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="leis-robos-livros"] .ci-frente{background-image:url('../img/leis-robos-livros/frente-960.webp');background-image:image-set(url('../img/leis-robos-livros/frente-960.avif') type('image/avif'),url('../img/leis-robos-livros/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="quase-presente"]{--ci-of:0.55;--ci-om:0.85;--ci-ofr:0.9}
+.ci[data-ci="quase-presente"] .ci-fundo{background-image:url('../img/quase-presente/fundo-1920.webp');background-image:image-set(url('../img/quase-presente/fundo-1920.avif') type('image/avif'),url('../img/quase-presente/fundo-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci[data-ci="quase-presente"] .ci-fundo{background-image:url('../img/quase-presente/fundo-960.webp');background-image:image-set(url('../img/quase-presente/fundo-960.avif') type('image/avif'),url('../img/quase-presente/fundo-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="quase-presente"] .ci-meio{background-image:url('../img/quase-presente/meio-1920.webp');background-image:image-set(url('../img/quase-presente/meio-1920.avif') type('image/avif'),url('../img/quase-presente/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="quase-presente"] .ci-meio{background-image:url('../img/quase-presente/meio-960.webp');background-image:image-set(url('../img/quase-presente/meio-960.avif') type('image/avif'),url('../img/quase-presente/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="quase-presente"] .ci-frente{background-image:url('../img/quase-presente/frente-1920.webp');background-image:image-set(url('../img/quase-presente/frente-1920.avif') type('image/avif'),url('../img/quase-presente/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="quase-presente"] .ci-frente{background-image:url('../img/quase-presente/frente-960.webp');background-image:image-set(url('../img/quase-presente/frente-960.avif') type('image/avif'),url('../img/quase-presente/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="guerra-maquinas"]{--ci-of:0;--ci-om:0.8;--ci-ofr:0.9}
+.ci-on .ci[data-ci="guerra-maquinas"] .ci-meio{background-image:url('../img/guerra-maquinas/meio-1920.webp');background-image:image-set(url('../img/guerra-maquinas/meio-1920.avif') type('image/avif'),url('../img/guerra-maquinas/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="guerra-maquinas"] .ci-meio{background-image:url('../img/guerra-maquinas/meio-960.webp');background-image:image-set(url('../img/guerra-maquinas/meio-960.avif') type('image/avif'),url('../img/guerra-maquinas/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="guerra-maquinas"] .ci-frente{background-image:url('../img/guerra-maquinas/frente-1920.webp');background-image:image-set(url('../img/guerra-maquinas/frente-1920.avif') type('image/avif'),url('../img/guerra-maquinas/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="guerra-maquinas"] .ci-frente{background-image:url('../img/guerra-maquinas/frente-960.webp');background-image:image-set(url('../img/guerra-maquinas/frente-960.avif') type('image/avif'),url('../img/guerra-maquinas/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="ser-humano"]{--ci-of:0;--ci-om:0.75;--ci-ofr:0.9}
+.ci-on .ci[data-ci="ser-humano"] .ci-meio{background-image:url('../img/ser-humano/meio-1920.webp');background-image:image-set(url('../img/ser-humano/meio-1920.avif') type('image/avif'),url('../img/ser-humano/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="ser-humano"] .ci-meio{background-image:url('../img/ser-humano/meio-960.webp');background-image:image-set(url('../img/ser-humano/meio-960.avif') type('image/avif'),url('../img/ser-humano/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="ser-humano"] .ci-frente{background-image:url('../img/ser-humano/frente-1920.webp');background-image:image-set(url('../img/ser-humano/frente-1920.avif') type('image/avif'),url('../img/ser-humano/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="ser-humano"] .ci-frente{background-image:url('../img/ser-humano/frente-960.webp');background-image:image-set(url('../img/ser-humano/frente-960.avif') type('image/avif'),url('../img/ser-humano/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="escolhas"]{--ci-of:0;--ci-om:0.8;--ci-ofr:0.9}
+.ci-on .ci[data-ci="escolhas"] .ci-meio{background-image:url('../img/escolhas/meio-1920.webp');background-image:image-set(url('../img/escolhas/meio-1920.avif') type('image/avif'),url('../img/escolhas/meio-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="escolhas"] .ci-meio{background-image:url('../img/escolhas/meio-960.webp');background-image:image-set(url('../img/escolhas/meio-960.avif') type('image/avif'),url('../img/escolhas/meio-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="escolhas"] .ci-frente{background-image:url('../img/escolhas/frente-1920.webp');background-image:image-set(url('../img/escolhas/frente-1920.avif') type('image/avif'),url('../img/escolhas/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="escolhas"] .ci-frente{background-image:url('../img/escolhas/frente-960.webp');background-image:image-set(url('../img/escolhas/frente-960.avif') type('image/avif'),url('../img/escolhas/frente-960.webp') type('image/webp'))}}
+
+.ci[data-ci="hub"]{--ci-of:0.5;--ci-om:0;--ci-ofr:0.7}
+.ci[data-ci="hub"] .ci-fundo{background-image:url('../img/hub/fundo-1920.webp');background-image:image-set(url('../img/hub/fundo-1920.avif') type('image/avif'),url('../img/hub/fundo-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci[data-ci="hub"] .ci-fundo{background-image:url('../img/hub/fundo-960.webp');background-image:image-set(url('../img/hub/fundo-960.avif') type('image/avif'),url('../img/hub/fundo-960.webp') type('image/webp'))}}
+.ci-on .ci[data-ci="hub"] .ci-frente{background-image:url('../img/hub/frente-1920.webp');background-image:image-set(url('../img/hub/frente-1920.avif') type('image/avif'),url('../img/hub/frente-1920.webp') type('image/webp'))}
+@media (max-width:899px){.ci-on .ci[data-ci="hub"] .ci-frente{background-image:url('../img/hub/frente-960.webp');background-image:image-set(url('../img/hub/frente-960.avif') type('image/avif'),url('../img/hub/frente-960.webp') type('image/webp'))}}
+
+/* hub: o fundo vai na .hb-fundo-fixo; a frente no palco da frente (só com a faixa ligada, atrás dos cartões);
+   o meio são 5 objetos, um por era, dentro da .hb-camada-meio (que o atmosfera-hub.js já desloca). */
+.hb-palco-frente>.ci{z-index:0}
+.hb-raiz:not(.hb-faixa-on) .hb-palco-frente>.ci{display:none}
+.ci-hub-e{position:absolute;left:14%;bottom:calc(var(--ph,100vh)*.06);width:60%;height:calc(var(--ph,100vh)*.42);background:no-repeat left bottom/contain;opacity:.9;pointer-events:none}
+.ci-on .hb-e[data-era="0"]>.ci-hub-e{background-image:url('../img/hub/meio-e0-1920.webp');background-image:image-set(url('../img/hub/meio-e0-1920.avif') type('image/avif'),url('../img/hub/meio-e0-1920.webp') type('image/webp'))}
+.ci-on .hb-e[data-era="1"]>.ci-hub-e{background-image:url('../img/hub/meio-e1-1920.webp');background-image:image-set(url('../img/hub/meio-e1-1920.avif') type('image/avif'),url('../img/hub/meio-e1-1920.webp') type('image/webp'))}
+.ci-on .hb-e[data-era="2"]>.ci-hub-e{background-image:url('../img/hub/meio-e2-1920.webp');background-image:image-set(url('../img/hub/meio-e2-1920.avif') type('image/avif'),url('../img/hub/meio-e2-1920.webp') type('image/webp'))}
+.ci-on .hb-e[data-era="3"]>.ci-hub-e{background-image:url('../img/hub/meio-e3-1920.webp');background-image:image-set(url('../img/hub/meio-e3-1920.avif') type('image/avif'),url('../img/hub/meio-e3-1920.webp') type('image/webp'))}
+.ci-on .hb-e[data-era="4"]>.ci-hub-e{background-image:url('../img/hub/meio-e4-1920.webp');background-image:image-set(url('../img/hub/meio-e4-1920.avif') type('image/avif'),url('../img/hub/meio-e4-1920.webp') type('image/webp'))}
+

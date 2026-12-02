@@ -18,8 +18,8 @@
 /* ---- atmosfera: horizonte, grade, vinheta, scanlines, faixa de interferência (tudo cresce com --g) ---- */
 .ag-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#07090D 0,#0a1019 58%,#12090c 100%)}
 /* arte original (Yamato): paisagem noturna abstrata, sem personagens nem fotogramas; carrega depois do 1.º quadro */
-.ag-arte{position:absolute;inset:0;background:url('../img/guerra-maquinas/fundo-1920.webp') center 40%/cover no-repeat;opacity:.5;mix-blend-mode:screen}
-@media (max-width:899px){.ag-arte{background-image:url('../img/guerra-maquinas/fundo-780.webp');background-position:center}}
+.ag-arte{position:absolute;inset:0;background:url('../img/guerra-maquinas/fundo-1920.webp') center 40%/cover no-repeat;background-image:image-set(url('../img/guerra-maquinas/fundo-1920.avif') type('image/avif'),url('../img/guerra-maquinas/fundo-1920.webp') type('image/webp'));opacity:.5;mix-blend-mode:screen}
+@media (max-width:899px){.ag-arte{background-image:url('../img/guerra-maquinas/fundo-960.webp');background-image:image-set(url('../img/guerra-maquinas/fundo-960.avif') type('image/avif'),url('../img/guerra-maquinas/fundo-960.webp') type('image/webp'));background-position:center}}
 .ag-fx .ag-horizonte{position:absolute;left:0;right:0;top:62%;height:2px;background:var(--alerta);opacity:calc(.35 + .5*var(--g));box-shadow:0 0 calc(10px + 30px*var(--g)) rgba(var(--alerta-rgb),.7)}
 .ag-fx .ag-grade{position:absolute;left:-20%;right:-20%;top:62%;bottom:-30%;background:
   repeating-linear-gradient(90deg,rgba(154,167,181,.20) 0 1px,transparent 1px 90px),

@@ -7,7 +7,7 @@
 {% include "core/_narrador.html" %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:guerra-maquinas" %}
 <div class="ag-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
-<div class="ag-fx" aria-hidden="true"><div class="ag-arte"></div><div class="ag-horizonte"></div><div class="ag-grade" id="ag-grade"></div></div>
+<div class="ag-fx" aria-hidden="true"><div class="ag-arte"></div><div class="ag-horizonte"></div><div class="ag-grade" id="ag-grade"></div>{% include "core/_camadas_ia.html" with ci="guerra-maquinas" meio=1 frente=1 %}</div>
 <div class="ag-vin" aria-hidden="true"></div>
 <div class="ag-scan" aria-hidden="true"></div>
 <div class="ag-faixa" id="ag-faixa" aria-hidden="true"></div>
@@ -121,6 +121,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-guerra-maquinas.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. #}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>

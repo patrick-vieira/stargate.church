@@ -12,6 +12,7 @@
   <div class="sh-pane" style="left:34%;width:12vw;--v:.6"></div>
   <div class="sh-pane" style="left:54%;width:18vw;--v:1"></div>
   <div class="sh-pane" style="left:76%;width:12vw;--v:.4"></div>
+  {% include "core/_camadas_ia.html" with ci="ser-humano" meio=1 frente=1 %}
 </div>
 <div class="sh-refl" id="sh-refl" aria-hidden="true"></div>
 
@@ -117,6 +118,8 @@
 {% block newsletter %}{% endblock %}
 {% block scripts %}
 <link rel="stylesheet" href="{% static 'css/atmosfera-ser-humano.css' %}">
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. #}
 <script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>
