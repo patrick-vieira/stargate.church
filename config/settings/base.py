@@ -95,6 +95,35 @@ STARGATE_TECTO_CONVERSA = env.int("STARGATE_TECTO_CONVERSA", default=20)
 STARGATE_TECTO_COMENTARIO = env.int("STARGATE_TECTO_COMENTARIO", default=10)
 STARGATE_TECTO_VOTO = env.int("STARGATE_TECTO_VOTO", default=30)
 
+# Limite de tentativas no cadastro e na entrada do leitor (ver leitores/limite.py).
+# Contadores no cache do Django; sem CACHES definido é o LocMem, de cada processo:
+# com vários workers do gunicorn o limite é por worker.
+LEITORES_LIMITE_ENTRADA_IP = env.int("LEITORES_LIMITE_ENTRADA_IP", default=5)
+LEITORES_LIMITE_ENTRADA_IP_JANELA = env.int(
+    "LEITORES_LIMITE_ENTRADA_IP_JANELA", default=10 * 60
+)
+LEITORES_LIMITE_ENTRADA_CONTA = env.int("LEITORES_LIMITE_ENTRADA_CONTA", default=5)
+LEITORES_LIMITE_ENTRADA_CONTA_JANELA = env.int(
+    "LEITORES_LIMITE_ENTRADA_CONTA_JANELA", default=15 * 60
+)
+LEITORES_LIMITE_CADASTRO_IP = env.int("LEITORES_LIMITE_CADASTRO_IP", default=3)
+LEITORES_LIMITE_CADASTRO_IP_JANELA = env.int(
+    "LEITORES_LIMITE_CADASTRO_IP_JANELA", default=60 * 60
+)
+# Regra larga: todos os POST do cadastro por IP, válidos ou não (enumeração).
+LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP = env.int(
+    "LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP", default=20
+)
+LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA = env.int(
+    "LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA", default=60 * 60
+)
+# Quantos proxies nossos estão à frente do Django. 0 (defeito): o X-Forwarded-For
+# é ignorado e conta só o REMOTE_ADDR. Com N > 0 usa-se o N-ésimo endereço do
+# X-Forwarded-For a contar da direita. Só subir se o proxy reescrever o cabeçalho.
+LEITORES_LIMITE_PROXIES_CONFIAVEIS = env.int(
+    "LEITORES_LIMITE_PROXIES_CONFIAVEIS", default=0
+)
+
 # EasyON (agentes alugados): ver noticias/easyon.py.
 # A chave vem de um ficheiro em modo 600.
 EASYON_API_URL = env("EASYON_API_URL", default="")

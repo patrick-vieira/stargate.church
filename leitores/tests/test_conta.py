@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -6,6 +7,10 @@ User = get_user_model()
 
 
 class ContaTests(TestCase):
+    def setUp(self):
+        # O limite de tentativas (leitores/limite.py) guarda contadores no cache.
+        cache.clear()
+
     def test_criar_conta_entra_logo(self):
         r = self.client.post(
             reverse("leitores:criar"),
