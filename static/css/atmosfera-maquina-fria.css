@@ -33,7 +33,11 @@
   box-shadow:0 0 calc(46px*var(--brilho)) calc(10px*var(--brilho)) rgba(var(--luz-rgb),calc(.75*var(--brilho))),0 0 calc(120px*var(--brilho)) rgba(var(--luz-rgb),calc(.45*var(--brilho)))}
 .am-bulbo::before{content:"";position:absolute;left:7px;top:-9px;width:12px;height:10px;background:#1c2026;border-radius:2px 2px 0 0;border:1px solid #3a414a}
 
-.am-btn-pausa{position:fixed;right:16px;bottom:16px;z-index:20;font:600 12px/1 var(--mono);letter-spacing:.06em;color:var(--txt);background:rgba(11,12,14,.9);border:1px solid rgba(255,176,0,.65);border-radius:99px;padding:9px 14px;cursor:pointer;min-height:36px}
+/* STAR-53: barra fixa de baixo, como a .em-topo do post 6 */
+.am-topo{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:16px;padding:8px 20px;background:rgba(11,12,14,.95);border-top:1px solid rgba(138,144,153,.3);font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.am-topo a{color:var(--luz);text-decoration:none;white-space:nowrap}
+.am-topo .am-curto{display:none}
+.am-btn-pausa{margin-left:auto;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:none;color:var(--txt);background:transparent;border:1px solid rgba(255,176,0,.65);border-radius:99px;padding:9px 14px;cursor:pointer;min-height:36px}
 .am-btn-pausa:hover{background:rgba(255,176,0,.18)}
 .am-btn-pausa[disabled]{opacity:.75;cursor:default}
 
@@ -165,6 +169,8 @@
   .am-rolar span{display:block}.am-rolar .am-ponto{display:none}
   .am-ato3{padding:70px 0 60px}
   .am-painel{padding:18px}
+  .am-topo{padding:8px 12px;gap:8px}
+  .am-topo .am-longo{display:none}.am-topo .am-curto{display:inline}
 }
 /* movimento reduzido: sem canvas, sem animação, tudo em fluxo */
 .am-estatico .am-ato1,.am-estatico .am-ato2{height:auto}
@@ -179,5 +185,5 @@
   .am-grao,.am-terminal .am-cur{animation:none}
   .am-poeira,.am-corredor{display:none!important}
 }
-/* STAR-38: narrador acima do botão de pausa (16+36 px) e da barra .am-topo do STAR-53 (53 px). */
+/* STAR-38: narrador acima da barra fixa de baixo .am-topo (STAR-53, 53 px). */
 .nr-narrador{--nr-base:72px}
