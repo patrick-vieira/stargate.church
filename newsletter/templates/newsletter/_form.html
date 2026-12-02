@@ -1,0 +1,6 @@
+{% with f=form_newsletter %}<form class="sg-form sg-form--news" method="post" action="{% url 'newsletter:inscrever' %}" novalidate>{% csrf_token %}{{ f.origem }}
+<span class="luz-campo" data-luz="campo">{{ f.email }}</span><button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">Quero receber</button>
+{% if f.email.errors %}<p class="sg-erro" role="alert" id="erro-email">{{ f.email.errors|join:" " }}</p>{% endif %}
+<label class="sg-news-consent" for="{{ f.consentimento.id_for_label }}">{{ f.consentimento }}<span>{{ f.consentimento.label }}</span></label>
+{% if f.consentimento.errors %}<p class="sg-erro" role="alert" id="erro-consentimento">{{ f.consentimento.errors|join:" " }}</p>{% endif %}
+<div class="sg-mel" aria-hidden="true"><label for="{{ f.site.id_for_label }}">Não preencha este campo</label>{{ f.site }}</div></form>{% endwith %}

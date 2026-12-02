@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "core",
     "noticias",
     "leitores",
+    "newsletter",
 ]
 
 MIDDLEWARE = [
@@ -52,6 +53,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "noticias.context_processors.portal",
                 "core.estilos.envelope",
+                "newsletter.context_processors.formulario",
             ],
         },
     },
@@ -133,6 +135,10 @@ LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA = env.int(
 LEITORES_LIMITE_PROXIES_CONFIAVEIS = env.int(
     "LEITORES_LIMITE_PROXIES_CONFIAVEIS", default=0
 )
+
+# Newsletter: inscrições por IP e por janela (ver newsletter/limite.py).
+NEWSLETTER_LIMITE_IP = env.int("NEWSLETTER_LIMITE_IP", default=5)
+NEWSLETTER_LIMITE_IP_JANELA = env.int("NEWSLETTER_LIMITE_IP_JANELA", default=60 * 60)
 
 # EasyON (agentes alugados): ver noticias/easyon.py.
 # A chave vem de um ficheiro em modo 600.

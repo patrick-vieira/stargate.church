@@ -68,15 +68,19 @@ class HomeTests(TestCase):
         self.assertContains(resposta, "<strong>89%</strong>", html=True)
         self.assertNotContains(resposta, "inativo")
 
-    def test_newsletter_sem_envio(self):
+    def test_newsletter_guarda_inscricao_sem_envio(self):
         resposta = self.get()
         texto = resposta.content.decode()
         self.assertContains(resposta, 'class="sg-news"')
-        self.assertIn('<form class="sg-form" action="#assinar">', texto)
-        self.assertNotIn("csrfmiddlewaretoken", texto)
+        self.assertIn(
+            '<form class="sg-form sg-form--news" method="post" '
+            f'action="{reverse("newsletter:inscrever")}" novalidate>',
+            texto,
+        )
+        self.assertIn("csrfmiddlewaretoken", texto)
         self.assertNotIn("onsubmit", texto)
-        self.assertNotIn('type="submit"', texto)
-        self.assertIn('type="button" disabled', texto)
+        self.assertIn("Ainda não enviamos e-mails", texto)
+        self.assertNotIn("disabled", texto)
 
     def test_base_da_luz_ligada_na_home(self):
         texto = self.get().content.decode()
@@ -93,9 +97,10 @@ class HomeTests(TestCase):
         self.assertIn('class="sg-btn sg-btn--coral" data-luz="botao" href', texto)
         self.assertIn('data-luz="botao" href', texto)
         self.assertIn('data-luz="cartao"', texto)
-        # o botão desativado da newsletter nunca leva data-luz
+        # o botão da newsletter, agora ativo, leva a luz como os outros
         self.assertIn(
-            '<button class="sg-btn sg-btn--coral" type="button" disabled>Quero receber',
+            '<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">'
+            "Quero receber",
             texto,
         )
 

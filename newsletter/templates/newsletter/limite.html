@@ -1,0 +1,6 @@
+{% extends "noticias/base.html" %}
+{% block titulo %}Muitas tentativas — Stargate{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta" data-luz="nevoa" data-limite="429"><span class="sg-sobrolho">Newsletter</span><h1>Uma pausa</h1>
+<p class="sg-erro" role="alert">Muitas inscrições seguidas deste endereço. Tente de novo mais tarde.</p>
+<p class="sg-meta"><a href="{% url 'core:home' %}">Voltar ao início</a></p></div></div></section>{% endblock %}

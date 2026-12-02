@@ -1,0 +1,8 @@
+{% extends "noticias/base.html" %}
+{% block titulo %}Sair da newsletter — Stargate{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block conteudo %}<section class="sg-sec"><div class="sg-wrap"><div class="sg-cartao-conta" data-luz="nevoa"><span class="sg-sobrolho">Newsletter</span>{% if inscricao.ativa %}<h1>Sair da newsletter</h1>
+<p class="sg-meta">Confirme para deixar de receber a newsletter do Stargate neste e-mail.</p>
+<form method="post" class="sg-form sg-form--conta">{% csrf_token %}<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">Sair da newsletter</button></form>{% else %}<h1>Pronto</h1>
+<p class="luz-ok" role="status">Você saiu da newsletter. Não vamos enviar e-mails para este endereço.</p>{% endif %}
+<p class="sg-meta"><a href="{% url 'core:home' %}">Voltar ao início</a></p></div></div></section>{% endblock %}

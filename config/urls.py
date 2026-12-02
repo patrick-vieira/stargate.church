@@ -19,6 +19,7 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("", include("core.urls")),
     path("", include("leitores.urls")),
+    path("", include("newsletter.urls")),
     path("", include("noticias.urls")),
 ]
 

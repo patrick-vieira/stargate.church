@@ -214,3 +214,9 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
   .sg-menu-aberto .sg-nav .sg-conta--menu .sg-btn{display:inline-flex}
   .sg-menu-aberto .sg-nav .sg-conta__mail{flex:1 1 100%}
 }
+
+/* Newsletter: inscrição guardada (sem envio ainda) */
+.sg-form .sg-news-consent{display:flex;align-items:flex-start;gap:.6rem;flex:1 1 100%;font-weight:500;font-size:.9375rem;line-height:1.4;cursor:pointer}
+.sg-form .sg-news-consent input[type=checkbox]{flex:none;display:block;width:1.25rem;height:1.25rem;min-width:0;margin:.1rem 0 0;padding:0;accent-color:var(--sg-coral);cursor:pointer}
+.sg-form .sg-news-consent input[type=checkbox]:focus-visible{outline:3px solid var(--sg-sol);outline-offset:2px}
+.sg-mel{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
