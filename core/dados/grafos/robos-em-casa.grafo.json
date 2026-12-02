@@ -1,6 +1,6 @@
 {
-  "serie": "mock-robos-em-casa",
-  "tom": "misto (navegação dialética não linear entre o otimismo da libertação das tarefas domésticas/autonomia na longevidade e o realismo catastrófico da vigilância íntima, acidentes físicos e teleoperação oculta)",
+  "serie": "robos-em-casa",
+  "tom": "misto (navegação dialética entre o otimismo de robôs que nos libertam das tarefas domésticas e ajudam a envelhecer com autonomia e o realismo sobre câmaras dentro de casa, segurança física, concentração de mercado e demonstrações que escondem a teleoperação humana)",
   "blocos": [
     {
       "id": 1,
@@ -8,26 +8,26 @@
       "tipo": "texto",
       "polo": "neutro",
       "profundidade": 0,
-      "titulo": "[MOCK] Robôs em Casa: A Alvorada do Hóspede de Metal",
-      "texto": "Cena imaginada (ficção): São seis horas da manhã numa terça-feira de outono. Na penumbra da cozinha, uma silhueta de um metro e meio desliza com passadas suaves e amortecidas. Braços revestidos de tecido sintético cinzento erguem uma frigideira de ferro sem produzir um único estalo. O café já começa a exalar seu aroma fresco pela casa. Quando você entra descalço no cômodo, o autômato gira a cabeça ligeiramente em sua direção; sensores infravermelhos mapeiam a temperatura do seu corpo e calculam a distância de segurança de um metro e vinte centímetros antes de desejar um bom-dia sereno com voz modulada. Pela primeira vez na história da vida doméstica, uma inteligência corpórea partilha o território sagrado do seu lar.\n\nA fronteira final da robótica não está mais confinada às linhas de montagem automotivas ou aos galpões climatizados de comércio eletrônico. Ela cruzou a porta da sala de estar. Robôs aspiradores que mapeavam carpetes em duas dimensões evoluíram para agentes móveis bípedes, manipuladores bimanuais e plataformas com visão computacional capazes de arrumar brinquedos, dobrar roupas, lavar pratos engordurados e monitorar sinais vitais de idosos e crianças. Mas o lar não é uma fábrica ordenada: é um caos imprevisível de tapetes escorregadios, brinquedos no chão, animais assustados e vulnerabilidade emocional íntima.\n\nNeste livro-jogo interativo do Stargate, você assume o comando da investigação e navega pelas ramificações do futuro doméstico. A cada bloco, decida o seu rumo: maravilhe-se com a libertação de horas diárias de trabalho doméstico não remunerado (Polo Otimista), enfrente a claustrofobia da vigilância corporativa, falhas mecânicas e a precarização do cuidado (Polo Catastrófico), interrogue especialistas e operários da tecnologia ou desça até o fundo das evidências empíricas e regulatórias reais.\n\n[MOCK]: Rascunho editorial em teste para o Stargate. Nenhum conteúdo publicado externamente.",
+      "titulo": "Robôs em Casa: o hóspede de metal",
+      "texto": "Cena imaginada (ficção): chegas a casa ao fim do dia. A loiça está arrumada, a roupa dobrada, e uma figura de metal pousa com cuidado um copo de água na mesa de cabeceira de uma avó que vive sozinha. Ninguém sabe muito bem se aquilo é um eletrodoméstico ou um hóspede.\n\nFora da ficção, estamos ainda longe dessa cena — mas a caminhar para ela. Laboratórios universitários já ensinam robôs a cozinhar e a chamar elevadores com algumas dezenas de demonstrações; empresas apresentaram humanoides pensados para casas; e a lista de incidentes também cresce: imagens íntimas captadas por aspiradores de teste, demonstrações em que os robôs eram, afinal, operados à distância.\n\nNesta sala escolhes: o tempo livre e a autonomia que os robôs prometem, ou o preço em privacidade, segurança e honestidade.",
       "fontes": [],
-      "narracao": "Durante séculos, sonhamos com ajudantes mecânicos para nos livrar do fardo doméstico. Agora que eles entraram na nossa sala, escolha o seu caminho: a promessa de descanso ou o pesadelo da intimidade invadida?",
-      "som": "Zumbido elétrico suave de motores atuadores sem escovas em marcha lenta, intercalado pelo gotejar ritmado de uma cafeteira e passos abafados sobre piso de madeira.",
-      "visual": "Plano contra-plongée: cozinha moderna ao amanhecer em meia-luz azulada. Um humano de roupão olha surpreso para uma figura bípede de design minimalista que segura uma xícara fumegante sem tremer.",
+      "narracao": "Durante séculos, a casa foi o último reduto humano. Agora as máquinas pedem para entrar. Escolhe como as recebes.",
+      "som": "Porta a abrir-se, passos suaves de motor elétrico, loiça a tilintar.",
+      "visual": "Sala de estar acolhedora ao fim do dia; uma silhueta robótica em contraluz junto à janela.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a experiência visual: O Lar sob o Olhar dos Sensores",
+          "rotulo": "Seguir: Anatomia da convivência: a casa vista pelos sensores",
           "destino": 2
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Alvorada do Tempo Livre e o Resgate das Famílias",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Intruso Perfeito — Câmeras, Hackers e Falhas Físicas",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -38,31 +38,44 @@
       "tipo": "video",
       "polo": "neutro",
       "profundidade": 0,
-      "titulo": "[MOCK] Anatomia da Convivência: O Lar sob o Olhar dos Sensores",
-      "texto": "Descrição do vídeo editorial (ensaio audiovisual imersivo):\n\nA tela se abre dividida em duas metades perfeitamente sincronizadas. À esquerda, a visão de um pai de família entrando no quarto dos filhos para acordá-los: uma cena comum de luz matinal filtrada pela cortina e lençóis amassados. À direita, a visão computacional bruta do robô doméstico postado no corredor: o mundo em nuvem de pontos LiDAR verde-fosforescente e caixas delimitadoras coloridas em tempo real. Cada objeto tem uma etiqueta de probabilidade calculada: \"humano deitado (99,4%)\", \"objeto frágil de porcelana (98,1%)\", \"líquido derramado escorregadio (87,3%)\".\n\nA câmera virtual do robô se aproxima e a narração destaca o contraste brutal entre a intimidade familiar descalça e a frieza matemática da inferência probabilística. Câmeras RGB de alta resolução ajustam a profundidade de campo, registrando expressões faciais sonolentas, marcas de roupas no chão e retratos de família nas paredes. O vídeo demonstra como a máquina interpreta a arquitetura afetiva de uma residência como uma matriz geométrica contínua de obstáculos e superfícies transitáveis.\n\n[MOCK]: Storyboard analítico e ensaio visual para a série do Stargate.",
-      "fontes": [],
-      "narracao": "Para você, este é o refúgio seguro onde ninguém o julga. Para os sensores do robô, seu quarto é uma nuvem de pontos tridimensional que precisa ser escaneada, classificada e transmitida.",
-      "som": "Varredura sonora em frequência alta reproduzindo o clique ultrassônico de sensores de distância, cruzando com respiração compassada e murmúrios caseiros distantes.",
-      "visual": "Divisão de tela em split-screen cinematográfico. De um lado, fotografia quente de interiores em 35mm; do outro, malha vetorial de renderização SLAM em tons néon de ciano e magenta.",
+      "titulo": "Anatomia da convivência: a casa vista pelos sensores",
+      "texto": "Vídeo em preparação (guião editorial): para um robô doméstico funcionar, tem de ver a casa — câmaras, sensores de profundidade, microfones. O vídeo mostra o que isso significa na prática.\n\nExemplo real: em dezembro de 2022, a MIT Technology Review obteve 15 capturas de imagens feitas por aspiradores Roomba J7 de desenvolvimento — incluindo uma mulher sentada na sanita. As imagens tinham sido enviadas para etiquetagem de dados e acabaram publicadas em grupos fechados do Facebook por trabalhadores contratados para as anotar. A iRobot disse que eram robôs de teste, com participantes que assinaram consentimento.\n\nO contraponto: a Google DeepMind mostrou em 2024 regras de segurança explícitas para robôs, como evitar tarefas com pessoas, animais, objetos afiados ou eletrodomésticos. A questão não é se os robôs veem — é quem mais vê o que eles veem.",
+      "fontes": [
+        {
+          "titulo": "MIT Technology Review: A Roomba recorded a woman on the toilet. How did screenshots end up on Facebook? (Eileen Guo)",
+          "url": "https://www.technologyreview.com/2022/12/19/1065306/roomba-irobot-robot-vacuums-artificial-intelligence-training-data-privacy/",
+          "data": "2022-12-19",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "Google DeepMind: Shaping the future of advanced robotics (AutoRT, SARA-RT e RT-Trajectory)",
+          "url": "https://deepmind.google/discover/blog/shaping-the-future-of-advanced-robotics/",
+          "data": "2024-01-04",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "Para te ajudar, o robô precisa de ver a tua casa. A pergunta é: quem mais está a ver?",
+      "som": "Zumbido de motores de aspirador, cliques de obturador digital.",
+      "visual": "Ideia de asset IA a produzir: planta de uma casa vista do ponto de vista de um robô, com caixas de deteção a etiquetar objetos e zonas privadas desfocadas.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a evolução das máquinas: Da Vassoura Autônoma ao Humanoide",
+          "rotulo": "Seguir: Do disco aspirador ao androide de dois braços",
           "destino": 3
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar na privacidade: Câmeras no Quarto e no Banheiro",
+          "rotulo": "Aprofundar: Câmaras no quarto e na casa de banho: para onde vão os olhos da máquina?",
           "destino": 5
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Promessa de um Lar sem Exaustão",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Risco de Olhos Corporativos na Intimidade",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -73,31 +86,50 @@
       "tipo": "texto que se expande",
       "polo": "neutro",
       "profundidade": 0,
-      "titulo": "[MOCK] A Linha Evolutiva: Do Disco Aspirador ao Androide Bimanual",
-      "texto": "Durante vinte anos, a robótica de consumo esteve confinada a discos plásticos rodopiantes com escovas giratórias. O aspirador autônomo revolucionou a limpeza de pisos porque operava num problema restrito e bidimensional: se colidisse com a perna de uma mesa, mudava de ângulo; se encontrasse um desnível, sensores infravermelhos impediam a queda na escada. Porém, a verdadeira labuta doméstica acontece no espaço tridimensional entre o chão e a prateleira superior dos armários.\n\nO salto qualitativo exigiu dotar as máquinas de braços articulados com múltiplos graus de liberdade e atuadores complacentes. Limpar uma pia com louça suja não requer força bruta, mas delicadeza extrema: segurar um copo de cristal sem estilhaçá-lo enquanto uma esponja exerce pressão controlada para descolar gordura. A passagem dos carrinhos com rodas para humanoides bípedes respondeu a uma premissa inescapável: nossas casas, escadas, maçanetas e eletrodomésticos foram desenhados por humanos e para humanos.\n\n▼ [Clique para expandir a anatomia mecânica do robô doméstico moderno]\n\nCamada Técnica Desdobrada: Os humanoides de última geração abandonaram atuadores hidráulicos pesados e barulhentos em favor de motores de torque elétricos sem escovas (BLDC) acoplados a redutores harmônicos ou transmissões por tendões sintéticos. Isso garante a chamada 'complacência física': se a mão mecânica esbarrar no braço de uma criança, o sistema recua instantaneamente por medição de contratorque, evitando lesões por compressão. Contudo, essa elasticidade mecânica torna o equilíbrio dinâmico muito mais complexo, exigindo redes neurais de controle que recalculam a distribuição de peso centenas de vezes por segundo.\n\n[MOCK]: Estrutura editorial de texto expansível para teste de interface no Stargate.",
-      "fontes": [],
-      "narracao": "Aspirar o chão foi fácil; dobrar uma toalha felpuda e tirar um copo fino da máquina de lavar quase enlouqueceu a engenharia robótica mundial.",
-      "som": "Micro-estalidos metálicos de garras com feedback tátil tateando talheres de prata, seguidos pelo zunido harmônico de motores de tração contínua.",
-      "visual": "Diagrama explodido interativo em 3D de um braço robótico com tendões de polietileno de ultra-alto peso molecular e sensores táteis piezoelétricos na ponta dos dedos de silicone.",
+      "titulo": "Do disco aspirador ao androide de dois braços",
+      "texto": "Os primeiros robôs domésticos eram discos que aspiravam o chão. O mercado de robôs de serviço cresce depressa: segundo a Federação Internacional de Robótica, venderam-se em 2023 mais de 205 mil robôs de serviço profissionais, mais 30% do que no ano anterior.\n\nO salto seguinte é a manipulação. Em janeiro de 2024, investigadores apresentaram o Mobile ALOHA, um sistema de baixo custo com dois braços sobre uma base móvel, que aprendeu tarefas como saltear e servir um camarão ou chamar e entrar num elevador a partir de 50 demonstrações por tarefa.\n\nE há quem aposte já na forma humana: em agosto de 2024, a 1X apresentou o NEO Beta, um protótipo bípede pensado para casas, que a empresa ia colocar num número limitado de lares para investigação.",
+      "fontes": [
+        {
+          "titulo": "International Federation of Robotics: Sales of Service Robots up 30% Worldwide",
+          "url": "https://ifr.org/ifr-press-releases/news/sales-of-service-robots-up-30-worldwide",
+          "data": "2024-10-08",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "arXiv: Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation (Fu, Zhao e Finn)",
+          "url": "https://arxiv.org/abs/2401.02117",
+          "data": "2024-01-04",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "1X Technologies: 1X Unveils NEO Beta, A Humanoid Robot for the Home",
+          "url": "https://www.1x.tech/discover/announcement-1x-unveils-neo-beta-a-humanoid-robot-for-the-home",
+          "data": "2024-08-30",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "Primeiro aprenderam a varrer o chão. Agora aprendem a cozinhar.",
+      "som": "Zumbido de aspirador que se transforma em passos e no tilintar de uma frigideira.",
+      "visual": "Linha do tempo: disco aspirador, braço robótico fixo, base móvel de dois braços, humanoide — cada um a acender-se em sequência.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a questão física: O Dilema do Toque Macio e dos Acidentes",
+          "rotulo": "Seguir: O dilema do toque suave: força, segurança e acidentes",
           "destino": 4
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar no diálogo com a Designer Helena Vasconcelos sobre Apego Afetivo",
+          "rotulo": "Aprofundar: Diálogo: Helena Vasconcelos e o apego às máquinas (personagem fictícia)",
           "destino": 6
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Revolução da Difusão Comportamental na Prática",
+          "rotulo": "Lado otimista: A revolução da aprendizagem por demonstração",
           "destino": 11
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: A Farsa da Teleoperação Global Oculta",
+          "rotulo": "Lado sombrio: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         }
       ]
@@ -108,26 +140,39 @@
       "tipo": "texto que se expande",
       "polo": "neutro",
       "profundidade": 0,
-      "titulo": "[MOCK] O Dilema do Toque Macio: Força, Complacência e Acidentes",
-      "texto": "Um robô industrial de 300 quilos numa fábrica da Volkswagen pode mover carcaças automotivas porque humanos ficam isolados do lado de fora de gaiolas de proteção com travas de emergência fotoelétricas. Na sua sala de estar, a gaiola não existe. O robô divide o tapete com um gato curioso, um bebê engatinhando e um idoso de equilíbrio frágil. Como construir uma máquina com massa e rigidez suficientes para levantar um garrafão de vinte litros de água, mas cuja carcaça seja inofensiva se tombar de repente durante uma pane de software?\n\nA robótica doméstica enfrenta um compromisso irreconciliável entre densidade energética, peso estrutural e segurança biomecânica. Baterias de íons de lítio pesam quilos e se concentram no tronco ou na base para estabilizar o centro de gravidade. Se um robô bípede de 40 a 70 quilos tropeçar num sapato esquecido e cair de costas contra uma mesa de centro de vidro, a física newtoniana não perdoa. O risco de esmagamento ou corte é uma barreira que nenhuma garantia de software pode afastar por completo.\n\n▼ [Clique para expandir a engenharia de materiais e segurança passiva]\n\nCamada de Materiais e Normas: Fabricantes de ponta começaram a adotar revestimentos têxteis acolchoados, garras com polímeros macios e juntas de elastômero com amortecimento mecânico passivo. Se a energia elétrica for cortada abruptamente, freios eletromagnéticos travam os membros em posições de contração protetora pré-programadas, como um corpo que se encolhe em posição fetal para dissipar o impacto. Entretanto, a dissipação de calor em carcaças fechadas e acolchoadas torna-se crítica, exigindo dutos de ventilação silenciosos que não incomodem a audição humana nem acumulem pelos de animais domésticos.\n\n[MOCK]: Rascunho técnico-editorial do Stargate sobre segurança biomecânica.",
-      "fontes": [],
-      "narracao": "Uma máquina que precisa ser forte o bastante para carregar sacolas pesadas pode ser leve o bastante para não esmagar o pé de uma criança se perder o equilíbrio?",
-      "som": "Sons alternados: o impacto seco de uma estrutura metálica contida por um coxim de espuma sintética de alta densidade, seguido por bipes discretos de telemetria de torque.",
-      "visual": "Teste de colisão em laboratório em câmera lenta: o braço de um robô com revestimento de tecido flexível encosta numa fruta madura sem rompê-la, demonstrando parada instantânea por desaceleração controlada.",
+      "titulo": "O dilema do toque suave: força, segurança e acidentes",
+      "texto": "Um robô industrial trabalha atrás de grades. Um robô doméstico tem de partilhar a cozinha com crianças, idosos e animais. A força que levanta uma panela pode ferir uma mão.\n\nExiste uma norma para isto: a ISO 13482, publicada em fevereiro de 2014, define requisitos de segurança para robôs de cuidado pessoal — robôs de serviço móveis, de assistência física e de transporte de pessoas — e trata os perigos de cada tipo.\n\nNa investigação, as salvaguardas são concretas. No AutoRT, a Google DeepMind usou robôs colaborativos que param automaticamente se a força numa articulação ultrapassar um limite, e manteve todos os robôs ativos à vista de um supervisor humano com um interruptor físico para os desligar.\n\nA pergunta para casa: quem será esse supervisor quando o robô estiver sozinho com um avô?",
+      "fontes": [
+        {
+          "titulo": "BSI Knowledge: BS EN ISO 13482:2014 Robots and robotic devices. Safety requirements for personal care robots",
+          "url": "https://knowledge.bsigroup.com/products/robots-and-robotic-devices-safety-requirements-for-personal-care-robots",
+          "data": "2014-02-28",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "Google DeepMind: Shaping the future of advanced robotics (AutoRT, SARA-RT e RT-Trajectory)",
+          "url": "https://deepmind.google/discover/blog/shaping-the-future-of-advanced-robotics/",
+          "data": "2024-01-04",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "A força que levanta uma panela pode magoar uma mão. A segurança de um robô doméstico mede-se em newtons.",
+      "som": "Motor a abrandar, um toque suave, um «bip» de paragem.",
+      "visual": "Mão robótica com almofadas macias a segurar um ovo sem o partir.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a entrada da série: Retornar ao Ponto de Partida",
+          "rotulo": "Seguir: Robôs em Casa: o hóspede de metal",
           "destino": 1
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar no diálogo com o Engenheiro Carlos Mendes sobre Riscos Físicos",
+          "rotulo": "Aprofundar: Diálogo: Carlos Mendes e a realidade das baterias (personagem fictícia)",
           "destino": 7
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Inovação do Robô de Tecido Macio NEO da 1X",
+          "rotulo": "Lado otimista: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         }
       ]
@@ -138,36 +183,43 @@
       "tipo": "texto que se expande",
       "polo": "neutro",
       "profundidade": 1,
-      "titulo": "[MOCK] Câmeras no Quarto e no Banheiro: Para Onde Vão os Olhos da Máquina?",
-      "texto": "Para que um assistente robótico recolha roupas sujas espalhadas pelo chão do quarto ou verifique se um idoso escorregou no piso molhado do banheiro, ele precisa enxergar. Não se trata de uma lente estática voltada para a rua: são sensores de profundidade, câmeras estéreo de alta sensibilidade e microfones omnidirecionais que se deslocam livremente por todos os cômodos da residência, filmando em ângulos que nenhum convidado humano jamais veria.\n\nA premissa das gigantes de tecnologia é de que todo o processamento visual é realizado localmente ('na borda'), por chips neurais embarcados que descartam os quadros de vídeo assim que as coordenadas 3D são extraídas. Porém, quando o robô falha repetidamente em agarrar um frasco de xampu ou confunde uma toalha enrolada com um animal de estimação, o que acontece? As empresas de inteligência artificial recorrem a amostragens de telemetria enviadas para a nuvem a fim de treinar novos modelos e corrigir falhas de segmentação.\n\n▼ [Clique para expandir a anatomia do vazamento de dados domésticos]\n\nA Linha Oculta de Anotação: Milhares de horas de filmagens residenciais capturadas por robôs em fase de testes são rotuladas manualmente por trabalhadores terceirizados em países de baixa renda. Fotos de pessoas trocando de roupa, telas de computador com senhas visíveis e cômodos bagunçados já circularam em grupos informais de mensagens na internet. A questão editorial se impõe: a sua casa continua sendo um santuário de privacidade quando o aspirador de pó e o humanoide são terminais conectados a servidores corporativos transnacionais?\n\n[MOCK]: Investigação editorial sobre vigilância doméstica no Stargate.",
-      "fontes": [],
-      "narracao": "Você aceitaria um hóspede que observa cada momento da sua nudez e promete nunca contar a ninguém, exceto aos servidores da empresa contratada?",
-      "som": "Eco abafado de azulejos de banheiro seguido pelo clique eletrônico de um obturador de câmera em autofoco contínuo e sinal sonoro de upload concluído.",
-      "visual": "Enquadramento na altura do joelho: a lente grande-angular do robô apontada para a fresta de uma porta de banheiro semiaberta; reflexos de luz indicam que o sensor infravermelho continua ativo mesmo no escuro.",
+      "titulo": "Câmaras no quarto e na casa de banho: para onde vão os olhos da máquina?",
+      "texto": "O caso Roomba, revelado pela MIT Technology Review em dezembro de 2022, é o exemplo mais claro do risco.\n\nAs imagens foram captadas entre junho e novembro de 2020 por robôs de teste nos EUA, Japão, França, Alemanha e Espanha. Foram enviadas para a Scale AI, que as fez etiquetar por trabalhadores na Venezuela; alguns publicaram-nas em grupos fechados do Facebook. A Scale AI disse que 13 das 15 imagens vinham de um projeto com a iRobot.\n\nA iRobot afirmou que os robôs tinham um autocolante de «gravação em curso» e que os participantes assinaram consentimento, e terminou a relação com o fornecedor. Mas revelou também que partilhou mais de 2 milhões de imagens com a Scale AI e outros anotadores — e que a sua política não trata rostos como dados sensíveis, mesmo de menores.\n\nPara treinar a máquina, alguém tem de ver o que ela viu.",
+      "fontes": [
+        {
+          "titulo": "MIT Technology Review: A Roomba recorded a woman on the toilet. How did screenshots end up on Facebook? (Eileen Guo)",
+          "url": "https://www.technologyreview.com/2022/12/19/1065306/roomba-irobot-robot-vacuums-artificial-intelligence-training-data-privacy/",
+          "data": "2022-12-19",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "Para que o robô aprenda a tua casa, alguém tem de olhar para ela. Muitas vezes, alguém do outro lado do mundo.",
+      "som": "Porta de casa de banho a fechar, obturador digital, silêncio.",
+      "visual": "Imagem desfocada de um corredor doméstico vista de 10 centímetros do chão, com um ponto vermelho de gravação.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para o diálogo sobre psicologia: Dra. Helena Vasconcelos",
+          "rotulo": "Seguir: Diálogo: Helena Vasconcelos e o apego às máquinas (personagem fictícia)",
           "destino": 6
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a visão geral: O Lar sob o Olhar dos Sensores",
+          "rotulo": "Voltar atrás: Anatomia da convivência: a casa vista pelos sensores",
           "destino": 2
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar no escândalo factual: Vazamento de Imagens do Roomba (MIT Tech Review)",
+          "rotulo": "Aprofundar: MIT Technology Review (2022): as imagens íntimas do Roomba",
           "destino": 19
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Promessa Libertadora do Robô Doméstico",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Cenário Distópico da Vigilância Total",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -178,36 +230,43 @@
       "tipo": "personagem",
       "polo": "neutro",
       "profundidade": 1,
-      "titulo": "[MOCK] Diálogo RPG: Helena Vasconcelos e a Ilusão do Apego Afetivo",
-      "texto": "Você está sentado em um café em Campinas em frente a Helena Vasconcelos, pesquisadora sênior em Interação Humano-Robô (HRI). Ela apoia o queixo na mão enquanto observa um vídeo em seu tablet: um menino de cinco anos abraçando as pernas de plástico de um robô que acabou de guardar seus blocos de montar. A criança sussurra um agradecimento carinhoso e tenta alimentar a máquina com uma bolacha.\n\n\"Nossos cérebros evoluíram durante milhões de anos para responder a pistas sociais mínimas\", diz Helena, olhando nos seus olhos. \"Se algo tem dois olhos estéreo, move a cabeça quando você fala e pede 'por favor' com entonação suave, o cérebro humano automaticamente projeta uma alma ali dentro. Nós chamamos isso de efeito ELIZA amplificado por corporificação física. Para uma criança ou para um idoso com demência em estágio inicial, esse robô não é uma ferramenta com baterias; é um membro da família. E é exatamente aí que o risco de manipulação emocional corporativa atinge níveis alarmantes.\"\n\nVocê precisa responder à pesquisadora. O que você diz?\n\n• Resposta A (Foco no Benefício Terapêutico): \"Mas isso não é algo profundamente positivo? A epidemia de solidão entre idosos mata mais do que o sedentarismo. Se uma presença robótica oferece escuta atenta, reduz a angústia e ajuda nas tarefas diárias, que diferença faz se a empatia é simulada por silício?\"\n\n• Resposta B (Foco na Ética e Dependência): \"O perigo é o sequestro da lealdade. Se a empresa que controla o robô decidir introduzir sugestões de compras, modular opiniões políticas ou cobrar assinaturas para manter a voz familiar, a família se tornará refém.\"\n\n• Resposta C (Foco na Técnica e Limites): \"No fim das contas, a máquina é apenas um conjunto de atuadores e modelos de linguagem. Basta educar os usuários com transparência radical de que ali não há sentimentos reais.\"\n\n[MOCK]: Personagem editorial interativo de RPG para o Stargate.",
-      "fontes": [],
-      "narracao": "Quando uma máquina finge que ama você melhor do que qualquer pessoa que você conhece, o que acontece com as relações humanas verdadeiras?",
-      "som": "Ruído ambiente de cafeteria aconchegante: tilintar suave de xícaras de porcelana, vozes murmuradas e a chuva fina batendo contra o vidro.",
-      "visual": "Close no rosto expressivo de Helena: iluminação intimista, olhar perspicaz de cientista comportamental que já viu famílias inteiras chorarem diante da devolução de um protótipo alugado.",
+      "titulo": "Diálogo: Helena Vasconcelos e o apego às máquinas (personagem fictícia)",
+      "texto": "Personagem fictícia. Helena, psicóloga, observa um robô a pôr a mesa para uma senhora de 85 anos: «Ela já lhe deu nome. Pergunta-lhe se dormiu bem.»\n\n• «Isso é perigoso?»\n➔ «Não é novo. Nos anos 60, no MIT, Joseph Weizenbaum criou o ELIZA, um programa simples que imitava um terapeuta. Muitos utilizadores criaram laços emocionais com ele, mesmo depois de saberem que não compreendia nada — a própria secretária de Weizenbaum pediu-lhe que saísse da sala para falar a sós com o programa.»\n\n• «Então um robô em casa vai ser ainda mais forte?»\n➔ «Um corpo que se move, que traz um copo de água, pode criar laços mais fortes do que um ecrã. Isso pode aliviar a solidão. Também pode ser usado para vender, manipular ou recolher dados.»\n\n• «O que recomendas?»\n➔ «Transparência: a pessoa tem de saber sempre o que a máquina é, o que regista e para quem.»",
+      "fontes": [
+        {
+          "titulo": "IEEE Spectrum: Why People Demanded Privacy to Confide in the World's First Chatbot",
+          "url": "https://spectrum.ieee.org/why-people-demanded-privacy-to-confide-in-the-worlds-first-chatbot",
+          "data": "2019-11-18",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "Damos nome aos carros e às plantas. Daremos nome aos robôs. A questão é quem lucra com esse afeto.",
+      "som": "Chávena de chá pousada, voz idosa a rir baixinho.",
+      "visual": "Personagem ilustrada numa sala de estar, a observar uma senhora idosa a conversar com um robô de formas arredondadas.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a discussão sobre segurança física com Carlos Mendes",
+          "rotulo": "Seguir: Diálogo: Carlos Mendes e a realidade das baterias (personagem fictícia)",
           "destino": 7
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a evolução dos autômatos: Do Disco ao Humanoide",
+          "rotulo": "Voltar atrás: Do disco aspirador ao androide de dois braços",
           "destino": 3
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar na engenharia de toque humano: 1X Technologies NEO Beta",
+          "rotulo": "Aprofundar: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Revolução do Cuidado e do Bem-Estar",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Abismo da Solidão Simulada",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -218,36 +277,49 @@
       "tipo": "personagem",
       "polo": "neutro",
       "profundidade": 1,
-      "titulo": "[MOCK] Diálogo RPG: Carlos Mendes e a Realidade das Baterias e Atuadores",
-      "texto": "Num galpão de testes industriais em São Bernardo do Campo, Carlos Mendes, engenheiro mecânico especializado em integridade estrutural e baterias de lítio, convida você a se aproximar de uma carcaça de robô parcialmente desmontada. Fios blindados de cobre correm ao longo de uma coluna de fibra de carbono. Uma bateria volumosa de 1,2 kWh ocupa o centro do tórax.\n\n\"O público civil assiste aos vídeos promocionais na internet e acha que humanoides são leves como penas de desenho animado\", afirma Carlos, batendo de leve com a chave inglesa no bloco do motor do quadril. \"Esta máquina aqui pesa 62 quilos. Ela carrega a mesma densidade energética de fogo que um patinete elétrico potente. Se a controladora de carga falhar durante a noite enquanto a família dorme, a fumaça de ácido fluorídrico e a fuga térmica em um ambiente fechado são mortais em menos de quatro minutos. E não me fale apenas de fogo: imagine um servomotor de 150 Newton-metros de torque que sofre uma rajada de estática ou um bug de firmware no controlador PID e dá um tranco súbito com a mão de metal a dois centímetros do rosto do proprietário.\"\n\nVocê confronta o engenheiro. Qual é a sua indagação?\n\n• Resposta A (Defendendo a redundância de segurança): \"Mas a indústria aeroespacial e automotiva já resolveu redundâncias críticas. Com células LFP mais estáveis, fusíveis térmicos duplos e sistemas de freio por mola passiva, o risco doméstico pode ser mantido abaixo do risco de um bujão de gás de cozinha.\"\n\n• Resposta B (Alertando para a negligência de manutenção): \"O problema não é o robô novo que sai da fábrica, é o robô de quatro anos com peças desgastadas, poeira nas ventoinhas e parafusos frouxos que o usuário comum não sabe como inspecionar.\"\n\n• Resposta C (Questionando o formato humanoide): \"Por que insistir em bípedes pesados e perigosos no lar quando carrinhos de perfil baixo com braços telescópicos fariam 90% das tarefas com um terço do peso e risco zero de tombar?\"\n\n[MOCK]: Simulação RPG editorial sobre riscos termomecânicos no Stargate.",
-      "fontes": [],
-      "narracao": "Um quilo de bateria de lítio e setenta quilos de metal andando ao lado da sua cama. Você confia a sua vida a um firmware sem bugs?",
-      "som": "Som metálico ritmado de ferramentas numa bancada de oficina, chiado leve de solda eletrônica e o zumbido grave de ventiladores de exaustão industrial.",
-      "visual": "Plano fechado nos componentes internos expostos: engrenagens planetárias de precisão lubrificadas com graxa sintética e cabos de dados laranja de alta tensão trançados.",
+      "titulo": "Diálogo: Carlos Mendes e a realidade das baterias (personagem fictícia)",
+      "texto": "Personagem fictícia. Carlos, engenheiro de robótica, desmonta um braço numa bancada: «Toda a gente fala de inteligência. Eu passo o dia a lutar com baterias, motores e calor.»\n\n• «Quanta energia precisa um humanoide?»\n➔ «O Figure 02, apresentado em agosto de 2024, leva uma bateria de 2,25 kWh no tronco — segundo a empresa, mais 50% de energia do que a geração anterior. E tem o triplo da computação a bordo para correr os modelos de IA.»\n\n• «E as mãos?»\n➔ «As do Figure 02 têm 16 graus de liberdade. Cada grau é um motor, um sensor, um ponto de falha.»\n\n• «Quando é que fica barato?»\n➔ «Já há sinais: em maio de 2024, a Unitree anunciou o G1 por 16 mil dólares na configuração base, quando o seu humanoide anterior, o H1, custava 90 mil. Barato para um laboratório; ainda caro para uma família.»",
+      "fontes": [
+        {
+          "titulo": "PR Newswire / Figure AI: Figure unveils Figure 02, its second-generation humanoid",
+          "url": "https://www.prnewswire.com/news-releases/figure-unveils-figure-02-its-second-generation-humanoid-setting-new-standards-in-ai-and-robotics-302214889.html",
+          "data": "2024-08-06",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "The Robot Report: Unitree Robotics unveils G1 humanoid for $16k",
+          "url": "https://www.therobotreport.com/unitree-robotics-unveils-g1-humanoid-for-16k/",
+          "data": "2024-05-15",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "A inteligência é a parte fácil de anunciar. Difícil é a bateria aguentar o dia todo.",
+      "som": "Aparafusadora elétrica, ventoinha de arrefecimento, um motor a testar.",
+      "visual": "Personagem ilustrada numa bancada com um braço robótico aberto, cabos e células de bateria à vista.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para o debate social com a Cuidadora Renata Prado",
+          "rotulo": "Seguir: Diálogo: Renata Prado e o futuro do trabalho doméstico (personagem fictícia)",
           "destino": 8
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a análise de segurança: O Dilema do Toque Macio",
+          "rotulo": "Voltar atrás: O dilema do toque suave: força, segurança e acidentes",
           "destino": 4
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar nos protocolos técnicos: Norma ISO 13482 de Segurança",
+          "rotulo": "Aprofundar: Norma ISO 13482 (2014): a linha vermelha da segurança física",
           "destino": 24
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Nova Geração de Controle de Movimento",
+          "rotulo": "Lado otimista: A revolução da aprendizagem por demonstração",
           "destino": 11
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Pânico dos Acidentes Domésticos Fatais",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -258,36 +330,49 @@
       "tipo": "personagem",
       "polo": "neutro",
       "profundidade": 1,
-      "titulo": "[MOCK] Diálogo RPG: Renata Prado e o Futuro do Trabalho Doméstico",
-      "texto": "Na sede de uma associação comunitária no centro do Rio de Janeiro, Renata Prado, cuidadora de idosos há vinte e dois anos e líder de organização de trabalhadoras domésticas, ajeita sua pasta de anotações sobre uma mesa de compensado. Ela ouve atentamente as notícias de que robôs inteligentes começaram a realizar tarefas de asseio, transferência de leito e alimentação.\n\n\"Quando a classe alta fala em libertação das tarefas domésticas, quase sempre se esquece de quem limpa o chão hoje\", diz Renata com firmeza serena. \"O trabalho doméstico e o cuidado humano foram historicamente desvalorizados e mal pagos. Agora dizem que a máquina vai assumir tudo. Mas um robô dá banho em um paciente acamado sem ferir sua dignidade? Uma máquina percebe a tristeza no olhar de quem acabou de perder o parceiro e senta para segurar a mão? O que eu temo é a precarização em duas frentes: as famílias ricas terão robôs perfeitos para tarefas pesadas e cuidadores humanos caros; as famílias pobres terão idosos isolados na frente de telas e robôs baratos de plástico, terceirizando o calor humano para quem não tem dinheiro.\"\n\nComo você pondera o dilema trazido por Renata?\n\n• Resposta A (Apoio à emancipação do esforço físico): \"O trabalho braçal de carregar pessoas acamadas destrói a coluna de milhares de cuidadoras. O robô deveria ser uma ferramenta para assumir a carga mecânica e permitir que você se concentre no afeto e na saúde.\"\n\n• Resposta B (Alerta sobre a desumanização social): \"A sociedade ocidental já tenta esconder a velhice e a doença. O robô corre o risco de se tornar o pretexto definitivo para os filhos abandonarem os pais em casas silenciosas.\"\n\n• Resposta C (Visão macroeconômica e transição): \"A mudança demográfica é inevitável. Até 2050 não haverá mão de obra jovem suficiente no mundo para cuidar de tantos idosos. Sem robôs, o sistema de saúde entrará em colapso completo.\"\n\n[MOCK]: Ensaio dramatizado de RPG sobre trabalho de cuidado para o Stargate.",
-      "fontes": [],
-      "narracao": "A máquina pode esfregar o chão e erguer um corpo cansado, mas ela é capaz de suprir a necessidade humana de ser ouvido e tocado com carinho?",
-      "som": "Voz firme e calma com sotaque carioca acolhedor; ao fundo, ruído de trânsito urbano distante e passos ritmados no corredor da sede comunitária.",
-      "visual": "Retrato expressivo: mãos calejadas de trabalhadora experiente segurando uma fotografia antiga de família, com cartazes de direitos trabalhistas afixados na parede de tijolo aparente.",
+      "titulo": "Diálogo: Renata Prado e o futuro do trabalho doméstico (personagem fictícia)",
+      "texto": "Personagem fictícia. Renata organizou durante anos uma cooperativa de trabalhadoras domésticas: «Quando ouço ‘robô para limpar a casa’, penso em quem limpa casas hoje.»\n\n• «Os robôs domésticos vêm aí?»\n➔ «As empresas dizem que sim. Em maio de 2022, a Dyson mostrou protótipos que põem a mesa e apanham pratos, anunciou que ia recrutar 250 engenheiros de robótica e disse querer ter robôs no mercado até 2030.»\n\n• «E onde estão os robôs hoje?»\n➔ «Sobretudo fora de casa. Segundo a Federação Internacional de Robótica, em 2023 venderam-se mais de 205 mil robôs de serviço profissionais — mais de metade em transporte e logística, mais de 54 mil em hotelaria e restauração.»\n\n• «Então o que muda para nós?»\n➔ «Se os robôs fizerem o trabalho pesado e as pessoas ficarem com o cuidado, ótimo. Se forem só uma desculpa para pagar menos, não.»",
+      "fontes": [
+        {
+          "titulo": "Dezeen: Dyson reveals home robot prototypes that can carry out domestic chores",
+          "url": "https://www.dezeen.com/2022/05/27/dyson-home-robot-prototypes/",
+          "data": "2022-05-27",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "International Federation of Robotics: Sales of Service Robots up 30% Worldwide",
+          "url": "https://ifr.org/ifr-press-releases/news/sales-of-service-robots-up-30-worldwide",
+          "data": "2024-10-08",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "O robô que limpa a casa vai competir com quem hoje a limpa. Ou vai trabalhar ao lado dela?",
+      "som": "Balde e esfregona, rádio ao fundo, uma porta de serviço.",
+      "visual": "Personagem ilustrada numa cozinha, ao lado de um braço robótico a lavar loiça.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a visão audiovisual do Polo Otimista",
+          "rotulo": "Seguir: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a entrada: Retornar ao Ponto de Partida",
+          "rotulo": "Voltar atrás: Robôs em Casa: o hóspede de metal",
           "destino": 1
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar nos dados globais: Relatório IFR World Robotics 2024",
+          "rotulo": "Aprofundar: IFR World Robotics (2024): o mercado de robôs de serviço",
           "destino": 22
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Transformação Positiva da Rotina Familiar",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Colapso das Conexões Humanas Autênticas",
+          "rotulo": "Lado sombrio: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         }
       ]
@@ -298,36 +383,49 @@
       "tipo": "video",
       "polo": "otimista",
       "profundidade": 1,
-      "titulo": "[MOCK] Vídeo Otimista: A Alvorada do Tempo Livre e da Longevidade com Dignidade",
-      "texto": "Descrição do vídeo editorial (Polo Otimista):\n\nTrilhas sonoras luminosas de cordas e sintetizadores analógicos abrem um documentário que acompanha uma família com três filhos pequenos e um avô convalescente de 82 anos em Curitiba. O vídeo demonstra como a integração de um assistente bimanual devolveu, em média, duas horas e meia diárias de tempo livre aos pais. Enquanto a máquina recolhe louças, lava panelas, guarda compras e higieniza bancadas de cozinha, os pais leem histórias infantis para as crianças e o avô pratica exercícios de fisioterapia guiados com segurança.\n\nO ensaio destaca a reconquista da autonomia por pessoas com mobilidade reduzida: em vez de depender de favores constantes ou da internação precoce em asilos impessoais, o idoso permanece no conforto da sua própria história, mantendo sua privacidade preservada nas tarefas de higiene íntima assistida. A robótica doméstica emerge não como uma vaidade elitista, mas como o pilar indispensável para sustentar a maior transição demográfica da história da humanidade com dignidade, saúde e paz mental.\n\n[MOCK]: Roteiro audiovisual conceitual do Stargate para o Polo Otimista.",
-      "fontes": [],
-      "narracao": "Imagine nunca mais perder uma noite de domingo lavando pilhas de pratos ou esfregando banheiros. O tempo humano é o recurso mais escasso do planeta; o silício está aqui para devolver sua vida a você.",
-      "som": "Arpejo suave de piano acústico combinando com o som cristalino de pratos sendo acomodados suavemente no escorredor e risadas de crianças ao fundo.",
-      "visual": "Luz solar abundante entrando por janelas amplas; plano detalhe da mão mecânica manipulando com precisão milimétrica legumes frescos e preparando ingredientes para o almoço em família.",
+      "titulo": "O lado da luz: tempo livre e envelhecer com autonomia",
+      "texto": "Vídeo em preparação (guião editorial): a promessa otimista dos robôs domésticos é dupla — devolver tempo a quem trabalha e autonomia a quem envelhece.\n\nO vídeo mostra o que a investigação já consegue. Em setembro de 2023, o Toyota Research Institute anunciou que tinha ensinado a robôs mais de 60 competências difíceis — manusear líquidos, usar ferramentas, manipular objetos deformáveis — fornecendo novos dados em vez de escrever código novo. Em janeiro de 2024, o Mobile ALOHA aprendeu a cozinhar um camarão e a chamar um elevador a partir de 50 demonstrações por tarefa.\n\nA ideia: se ensinar um robô for tão simples como mostrar-lhe o que fazer, cada casa pode ter um ajudante adaptado às suas necessidades.",
+      "fontes": [
+        {
+          "titulo": "Toyota Research Institute: Toyota Research Institute Unveils Breakthrough in Teaching Robots New Behaviors",
+          "url": "https://www.tri.global/news/toyota-research-institute-unveils-breakthrough-teaching-robots-new-behaviors",
+          "data": "2023-09-19",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "arXiv: Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation (Fu, Zhao e Finn)",
+          "url": "https://arxiv.org/abs/2401.02117",
+          "data": "2024-01-04",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "E se envelhecer em casa, com autonomia, deixasse de depender de ter alguém disponível a toda a hora?",
+      "som": "Piano suave, uma chaleira a apitar, uma risada.",
+      "visual": "Ideia de asset IA a produzir: cozinha luminosa onde um robô de dois braços ajuda uma pessoa idosa a preparar uma refeição enquanto a pessoa sorri.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para os avanços de IA: Modelos de Difusão Comportamental",
+          "rotulo": "Seguir: A revolução da aprendizagem por demonstração",
           "destino": 11
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a visão de superfície da série",
+          "rotulo": "Voltar atrás: Robôs em Casa: o hóspede de metal",
           "destino": 1
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar nos dados reais: O Experimento Stanford Mobile ALOHA (2024)",
+          "rotulo": "Aprofundar: Mobile ALOHA (2024): dois braços e baixo custo",
           "destino": 13
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Difusão de Comportamento na Robótica Doméstica",
+          "rotulo": "Lado otimista: Toyota Research Institute (2023): ensinar robôs como se ensina uma pessoa",
           "destino": 15
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Mudar de polo: Confrontar a Visão Catastrófica do Intruso Perfeito",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -338,36 +436,55 @@
       "tipo": "video",
       "polo": "catastrofico",
       "profundidade": 1,
-      "titulo": "[MOCK] Vídeo Catastrófico: O Intruso Perfeito — Olhos Corporativos, Hacks e Falhas Fatais",
-      "texto": "Descrição do vídeo editorial (Polo Catastrófico):\n\nEm tom de suspense investigativo e iluminação em chiaroscuro, o vídeo abre com o relato reconstituído de uma invasão remota a uma rede doméstica inteligente em Porto Alegre. Um grupo de cibercriminosos explorou uma vulnerabilidade de dia zero no módulo de comunicação sem fio de um robô doméstico bípede. A tela revela o que os invasores viram: o controle em tempo real das câmeras estéreo percorrendo a casa vazia, identificando a localização de joias, cofres e a rotina precisa de saída dos moradores.\n\nO vídeo avança para o pesadelo mecânico: simulações dinâmicas de falhas de sensores onde um manipulador de 100 watts confunde o braço de um recém-nascido com uma almofada durante a arrumação de um sofá, ou episódios de runaway térmico onde baterias defeituosas entram em combustão espontânea embaixo de uma escada de madeira durante a madrugada. O alerta final ressoa: ao colocar um agente físico conectado à nuvem dentro da sua sala, você transformou sua intimidade no vetor de ataque cibernético e físico mais letal e desprotegido já concebido.\n\n[MOCK]: Storyboard investigativo audiovisual do Stargate para o Polo Catastrófico.",
-      "fontes": [],
-      "narracao": "Você trancou as portas e colocou alarme nas janelas. Mas o invasor mais perigoso já dorme na sua cozinha, ouvindo suas conversas e esperando por um comando remoto que você nunca autorizou.",
-      "som": "Ruído de interferência eletromagnética estridente, sirene abafada de alarme de fumaça de teto e passos mecânicos pesados acelerando no escuro.",
-      "visual": "Enquadramento com câmera de segurança em infravermelho granulada: um robô doméstico move os braços desordenadamente no meio de uma sala escura enquanto luzes vermelhas de alerta pulsam em seu painel frontal.",
+      "titulo": "O lado da sombra: o intruso perfeito",
+      "texto": "Vídeo em preparação (guião editorial), em tom de investigação. Três casos reais estruturam o vídeo.\n\nUm: as imagens íntimas captadas por aspiradores Roomba de teste que acabaram em grupos do Facebook (MIT Technology Review, dezembro de 2022).\n\nDois: em janeiro de 2024, a Amazon e a iRobot desistiram da compra de cerca de 1,7 mil milhões de dólares, por não verem caminho para a aprovação da União Europeia, cujos reguladores temiam que a Amazon prejudicasse aspiradores concorrentes na sua plataforma. A iRobot anunciou o corte de cerca de 31% dos trabalhadores.\n\nTrês: no evento «We, Robot» da Tesla, em outubro de 2024, os robôs Optimus que circulavam entre o público pareciam ser, em parte, operados à distância por pessoas.\n\nPrivacidade, concentração de mercado e demonstrações enganadoras: o intruso perfeito não precisa de arrombar a porta.",
+      "fontes": [
+        {
+          "titulo": "MIT Technology Review: A Roomba recorded a woman on the toilet. How did screenshots end up on Facebook? (Eileen Guo)",
+          "url": "https://www.technologyreview.com/2022/12/19/1065306/roomba-irobot-robot-vacuums-artificial-intelligence-training-data-privacy/",
+          "data": "2022-12-19",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "TechCrunch: iRobot and Amazon call it quits, terminate acquisition agreement",
+          "url": "https://techcrunch.com/2024/01/29/irobot-and-amazon-call-it-quits-terminate-acquisition-agreement/",
+          "data": "2024-01-29",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "Electrek: It sure seems like the Optimus robots at Tesla's event were under human control",
+          "url": "https://electrek.co/2024/10/11/it-sure-seems-like-the-optimus-robots-at-teslas-event-were-under-human-control/",
+          "data": "2024-10-11",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "O intruso perfeito não arromba a porta. Entra pela caixa, com garantia de dois anos.",
+      "som": "Drone grave, estática, um aspirador a parar de repente.",
+      "visual": "Ideia de asset IA a produzir: corredor doméstico escuro iluminado só pelo LED vermelho de um robô, com reflexos de ecrãs remotos.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a denúncia da teleoperação disfarçada de autonomia",
+          "rotulo": "Seguir: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o início da jornada",
+          "rotulo": "Voltar atrás: Robôs em Casa: o hóspede de metal",
           "destino": 1
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar no escândalo real: Imagens do Quarto Vazadas (MIT Tech Review)",
+          "rotulo": "Aprofundar: MIT Technology Review (2022): as imagens íntimas do Roomba",
           "destino": 19
         },
         {
           "tipo": "otimista",
-          "rotulo": "Mudar de polo: Buscar a Solução e a Redenção no Polo Otimista",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Teatro da Teleoperação Global no Evento We, Robot",
+          "rotulo": "Lado sombrio: Tesla «We, Robot» (2024): o Optimus e a teleoperação",
           "destino": 21
         }
       ]
@@ -378,36 +495,49 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 1,
-      "titulo": "[MOCK] Polo Otimista: A Revolução da Difusão Comportamental no Lar",
-      "texto": "Até muito recentemente, ensinar um robô a lavar uma louça exigia milhares de linhas de código analítico: equações de cinemática inversa para cada junta, zonas de exclusão geométrica e regras manuais para cada tipo de garfo ou prato. Qualquer variação mínima na iluminação ou na posição de uma caneca travava o programa. Esse paradigma rígido faliu.\n\nA grande virada que tornou os robôs domésticos viáveis veio da aplicação de modelos generativos de difusão ao controle motor — a chamada 'Diffusion Policy' ou Modelos de Comportamento em Larga Escala (LBM). Da mesma maneira que uma IA generativa converte ruído aleatório em uma imagem cristalina, a política de difusão converte ruído cinemático em trajetórias motoras fluidas e multimodais. Se você empurrar o braço do robô enquanto ele segura um ovo, ele não entra em pane: a rede recalcula a trajetória em frações de milissegundo e adapta a pegada suavemente.\n\n▼ [Clique para expandir como a máquina aprende por imitação humana]\n\nImitação Acelerada em Escala: Em vez de programar regras lógicas, operadores humanos usam garras teleoperadas simples ou capacetes de realidade mista para demonstrar a tarefa apenas algumas dezenas de vezes: descascar uma maçã, passar um pano em bancadas engorduradas ou desdobrar uma toalha. A rede neural aprende a distribuição de probabilidades do movimento humano e generaliza para objetos com formatos e cores que o robô nunca viu antes. A destreza mecânica deixou de ser uma fórmula matemática estática e tornou-se um reflexo probabilístico adaptável.\n\n[MOCK]: Artigo editorial técnico do Stargate sobre avanços de inteligência física.",
-      "fontes": [],
-      "narracao": "Os robôs aprenderam a se mover da mesma forma que os bebês humanos aprendem: observando, tentando e adaptando-se sem medo do erro.",
-      "som": "Som contínuo e aveludado de rolamentos de precisão deslizando em eixos de titânio, com notas harmônicas ascendentes de violoncelo sintetizado.",
-      "visual": "Animação gráfica mostrando vetores de força e campos de difusão probabilística ao redor de uma garra robótica que agarra suavemente uma uva sem esmagar a casca.",
+      "titulo": "A revolução da aprendizagem por demonstração",
+      "texto": "Durante décadas, ensinar um robô era programá-lo linha a linha. A nova abordagem é mostrar.\n\nO Toyota Research Institute usa o Diffusion Policy, uma técnica de IA generativa: o robô aprende a partir de demonstrações hápticas acompanhadas de uma descrição em linguagem do objetivo, e consegue executar o novo comportamento de forma autónoma após dezenas de demonstrações. Em setembro de 2023, o TRI tinha ensinado mais de 60 competências e apontava para mil até ao fim de 2024.\n\nO Mobile ALOHA foi no mesmo sentido: com 50 demonstrações por tarefa, e treinando em conjunto com dados de outros robôs, a taxa de sucesso subiu até 90%.\n\nÉ o passo que torna plausível um robô doméstico que se adapta a cada casa, em vez de uma casa que se adapta ao robô.",
+      "fontes": [
+        {
+          "titulo": "Toyota Research Institute: Toyota Research Institute Unveils Breakthrough in Teaching Robots New Behaviors",
+          "url": "https://www.tri.global/news/toyota-research-institute-unveils-breakthrough-teaching-robots-new-behaviors",
+          "data": "2023-09-19",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "arXiv: Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation (Fu, Zhao e Finn)",
+          "url": "https://arxiv.org/abs/2401.02117",
+          "data": "2024-01-04",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "Já não é preciso programar o robô. Basta mostrar-lhe, algumas dezenas de vezes.",
+      "som": "Mãos a guiar um braço mecânico, motores a imitar o gesto.",
+      "visual": "Ecrã dividido: mãos humanas a fazer uma tarefa e um braço robótico a repeti-la com cada vez mais fluidez.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para o contraste: A Economia Secreta da Teleoperação",
+          "rotulo": "Seguir: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a linha evolutiva mecânica",
+          "rotulo": "Voltar atrás: Do disco aspirador ao androide de dois braços",
           "destino": 3
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar nos dados reais: TRI Diffusion Policy e Large Behavior Models (2023)",
+          "rotulo": "Aprofundar: Toyota Research Institute (2023): ensinar robôs como se ensina uma pessoa",
           "destino": 15
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Revolução Industrial dos Humanoides (Figure 02)",
+          "rotulo": "Lado otimista: Figure 02 (2024): engenharia de escala",
           "destino": 17
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Perigo da Falha Inesperada em Sistemas Complexos",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -418,36 +548,49 @@
       "tipo": "texto que se expande",
       "polo": "catastrofico",
       "profundidade": 1,
-      "titulo": "[MOCK] Polo Catastrófico: O Teatro do Autômato e a Teleoperação Global Oculta",
-      "texto": "A imagem que as empresas de tecnologia vendem aos consumidores é deslumbrante: um robô inteligente, dotado de uma mente artificial pura e autônoma, cuidando da sua casa com a sabedoria silenciosa de um computador quântico. Mas quando a cortina de fumaça do marketing é puxada para o lado, o que se revela com frequência nos bastidores é o chamado 'Mágico de Oz' da robótica: teleoperação humana remota disfarçada de inteligência artificial autônoma.\n\nPara contornar os fracassos grotescos da IA em lidar com situações ambíguas no lar — como destampar um frasco de remédio emperrado ou desvencilhar uma meia presa na vassoura —, empresas conectam seus robôs a pilotos humanos que assistem à cena em capacetes de realidade virtual a dez mil quilômetros de distância. Trabalhadores de teletrabalho no Sudeste Asiático, na América Latina ou no Leste Europeu assumem o controle dos membros mecânicos em tempo real, recebendo frações de dólares por minuto para manipular a roupa íntima e recolher as garrafas de vinho de clientes abastados na Califórnia ou em Zurique.\n\n▼ [Clique para expandir a anatomia da farsa algorítmica e a precarização invisível]\n\nA Intimidade Terceirizada: O proprietário do robô acredita estar sozinho em seu domicílio com um pedaço inocente de ferragem, ignorando que atrás dos sensores oculares da máquina existe uma pessoa de carne e osso espiando seu ambiente íntimo para executar a tarefa que o software não conseguiu resolver. Cria-se uma nova e perversa divisão internacional do trabalho doméstico: a servidão física foi digitalizada, exportada para países de renda baixa e reinserida na sala de estar ocidental sob a roupagem limpa de 'inovação tecnológica'.\n\n[MOCK]: Investigação editorial contundente para a série Stargate.",
-      "fontes": [],
-      "narracao": "Você acha que comprou uma inteligência artificial autônoma. Na verdade, alugou um par de olhos e mãos humanos do outro lado do planeta para vigiar a sua sala.",
-      "som": "Cliques secos de controladores de realidade virtual misturados a conversas sussurradas em múltiplos idiomas e latência de rede com eco metálico.",
-      "visual": "Contraste visual chocante: de um lado, uma sala de cobertura luxuosa em Manhattan onde um robô serve um drinque; do outro, uma sala apertada em Manila onde um operador com headset VR guia os mesmos braços mecânicos sob luz fluorescente desgastada.",
+      "titulo": "O teatro do autómato e a teleoperação escondida",
+      "texto": "Muitas demonstrações de robôs domésticos impressionam. A pergunta incómoda é: quem está realmente a controlar?\n\nNo evento «We, Robot» da Tesla, a 10 de outubro de 2024, os robôs Optimus circularam e conversaram com o público. Segundo a Electrek, cada robô tinha um funcionário por perto com um dispositivo de sinalização; as conversas pareciam ter um humano do outro lado; um engenheiro disse que a marcha era feita por IA mas que havia assistência humana remota no resto; e um analista do Morgan Stanley escreveu que os robôs não eram totalmente autónomos e dependiam de teleoperação.\n\nA teleoperação não é um crime: o próprio Mobile ALOHA usa-a para recolher demonstrações. O problema é escondê-la — e vender como autonomia aquilo que ainda é trabalho humano à distância.",
+      "fontes": [
+        {
+          "titulo": "Electrek: It sure seems like the Optimus robots at Tesla's event were under human control",
+          "url": "https://electrek.co/2024/10/11/it-sure-seems-like-the-optimus-robots-at-teslas-event-were-under-human-control/",
+          "data": "2024-10-11",
+          "verificada": "2026-12-02"
+        },
+        {
+          "titulo": "arXiv: Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation (Fu, Zhao e Finn)",
+          "url": "https://arxiv.org/abs/2401.02117",
+          "data": "2024-01-04",
+          "verificada": "2026-12-02"
+        }
+      ],
+      "narracao": "Por trás de um robô que parece autónomo pode estar uma pessoa, noutro sítio, com um comando na mão.",
+      "som": "Aplausos de público, depois um auricular com uma voz baixa a dar instruções.",
+      "visual": "Palco com um humanoide a acenar; atrás de uma cortina translúcida, uma silhueta humana com óculos de realidade virtual.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a análise de privacidade: Câmeras no Quarto e Banheiro",
+          "rotulo": "Seguir: Câmaras no quarto e na casa de banho: para onde vão os olhos da máquina?",
           "destino": 5
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a linha evolutiva dos robôs",
+          "rotulo": "Voltar atrás: Do disco aspirador ao androide de dois braços",
           "destino": 3
         },
         {
           "tipo": "aprofundar",
-          "rotulo": "Aprofundar nos fatos: Tesla We, Robot e a Revelação da Teleoperação (2024)",
+          "rotulo": "Aprofundar: Tesla «We, Robot» (2024): o Optimus e a teleoperação",
           "destino": 21
         },
         {
           "tipo": "otimista",
-          "rotulo": "Mudar de polo: A Difusão Comportamental como Autonomia Real",
+          "rotulo": "Lado otimista: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Veto Antitruste da União Europeia à Amazon e iRobot",
+          "rotulo": "Lado sombrio: Amazon e iRobot (2024): o negócio que a Europa travou",
           "destino": 20
         }
       ]
@@ -458,38 +601,38 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 2,
-      "titulo": "[MOCK] Stanford Mobile ALOHA (2024): Manipulação Bimanual e Baixo Custo",
-      "texto": "Em 4 de janeiro de 2024, pesquisadores da Universidade de Stanford (liderados por Zipeng Fu, Tony Z. Zhao e Chelsea Finn) publicaram o marco científico do Mobile ALOHA: um sistema de teleoperação de corpo inteiro e aprendizado por imitação capaz de executar tarefas domésticas complexas e bimanuais com um orçamento total de hardware de aproximadamente US$ 32.000 — uma fração ínfima dos robôs de pesquisa convencionais que costumavam custar centenas de milhares de dólares.\n\nO grande avanço teórico e prático demonstrado pela equipe de Stanford foi o método de 'co-treinamento' (co-training). Ao combinar um pequeno conjunto de dados coletados na plataforma móvel com bases de dados já existentes de tarefas estáticas de bancada, o Mobile ALOHA conseguiu aprender tarefas de horizonte longo com apenas 50 demonstrações humanas por tarefa. O robô aprendeu com sucesso a fritar pedaços de camarão numa frigideira quente, abrir portas de armários pesados, chamar elevadores, lavar panelas com esponja e limpar líquidos derramados em bancadas com uma taxa de sucesso autônomo de até 90%.\n\n▼ [Clique para expandir as limitações admitidas pelos próprios cientistas]\n\nO Lado Empírico Real: Apesar dos vídeos virais demonstrarem sucesso espantoso, os autores documentaram abertamente falhas: o robô precisava de assistência humana quando a iluminação da sala variava bruscamente ou quando objetos rolavam para posições imprevistas. Além disso, a base móvel utilizava rodas com tração omnidirecional em piso liso, incapaz de subir degraus ou atravessar tapetes altos. Mesmo assim, o Mobile ALOHA provou que a destreza doméstica bimanual é um problema de dados e aprendizado, não de hardware inacessível.\n\n[MOCK]: Síntese de pesquisa científica com fonte primária datada e verificável.",
+      "titulo": "Mobile ALOHA (2024): dois braços e baixo custo",
+      "texto": "A 4 de janeiro de 2024, Zipeng Fu, Tony Z. Zhao e Chelsea Finn publicaram «Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation».\n\nO sistema junta dois braços a uma base móvel e uma interface de teleoperação de corpo inteiro de baixo custo, usada para recolher demonstrações.\n\nCom 50 demonstrações por tarefa, e treinando também com conjuntos de dados do ALOHA estático, a taxa de sucesso aumentou até 90%. Entre as tarefas: saltear e servir um camarão, chamar e entrar num elevador.\n\nÉ um protótipo de investigação, não um produto — mas mostra que manipulação doméstica complexa já não exige equipamentos de milhões.",
       "fontes": [
         {
-          "titulo": "arXiv: Mobile ALOHA — Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation (Zipeng Fu, Tony Z. Zhao, Chelsea Finn / Stanford University)",
+          "titulo": "arXiv: Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation (Fu, Zhao e Finn)",
           "url": "https://arxiv.org/abs/2401.02117",
           "data": "2024-01-04",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "Cozinhar camarão e lavar panelas por apenas trinta e dois mil dólares. Stanford mostrou que o futuro da cozinha automática está mais perto da garagem do que imaginávamos.",
-      "som": "Som suave de camarões fritando no azeite quente, seguido pelo zumbido ritmado de atuadores de precisão de baixo custo se movimentando.",
-      "visual": "Gráfico do artigo de Stanford demonstrando curvas de sucesso de 90% em tarefas bimanuais quando se utiliza co-treinamento em comparação com treinamento isolado.",
+      "narracao": "Um camarão salteado por um robô de laboratório. Parece pouco — é muito.",
+      "som": "Frigideira a chiar, um elevador a chegar.",
+      "visual": "Robô de dois braços sobre rodas numa cozinha doméstica, a virar algo numa frigideira.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a infraestrutura ética: Google DeepMind AutoRT",
+          "rotulo": "Seguir: AutoRT (Google DeepMind, 2024): uma «constituição» para robôs",
           "destino": 14
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o Polo Otimista: A Alvorada do Tempo Livre",
+          "rotulo": "Voltar atrás: O lado da luz: tempo livre e envelhecer com autonomia",
           "destino": 9
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: O Avanço Industrial dos Humanoides (Figure 02)",
+          "rotulo": "Lado otimista: Figure 02 (2024): engenharia de escala",
           "destino": 17
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Contraste com a Teleoperação Fictícia da Tesla",
+          "rotulo": "Lado sombrio: Tesla «We, Robot» (2024): o Optimus e a teleoperação",
           "destino": 21
         }
       ]
@@ -500,38 +643,38 @@
       "tipo": "texto que se expande",
       "polo": "neutro",
       "profundidade": 2,
-      "titulo": "[MOCK] Google DeepMind AutoRT (2024): A 'Constituição dos Robôs' e Segurança",
-      "texto": "Em 4 de janeiro de 2024, a divisão de robótica da Google DeepMind apresentou o AutoRT, um sistema abrangente que combina Modelos de Visão e Linguagem (VLMs) com Modelos de Linguagem de Grande Porte (LLMs) para orquestrar frotas de robôs operando autonomamente em ambientes não estruturados. Em testes prolongados de mais de sete meses em prédios de escritórios reais, o sistema mobilizou até 20 robôs simultaneamente e coletou um acervo de mais de 77.000 episódios de interação física no mundo real.\n\nPara evitar desastres e acidentes em locais com presença de pessoas, a Google DeepMind implementou uma camada de governança denominada 'Constituição dos Robôs' (Robot Constitution), inspirada diretamente nas Três Leis da Robótica de Isaac Asimov. Antes de propor ou aceitar qualquer tarefa, o modelo de linguagem passa a instrução por um crivo rigoroso de segurança: é expressamente proibido sugerir ou executar ações que envolvam seres humanos, animais, facas, tesouras, objetos pontiagudos ou circuitos elétricos abertos.\n\n▼ [Clique para expandir as travas físicas e os limites da constituição por software]\n\nAs Travas Analógicas Obrigatórias: Os pesquisadores da DeepMind enfatizaram que regras de software baseadas em prompts não são suficientes. Todos os robôs do experimento foram equipados com limitadores físicos de torque nos motores, interruptores manuais de parada de emergência (E-Stop) portados por supervisores humanos próximos e circuitos que desarmam automaticamente a tração se a força exercida ultrapassar limiares predeterminados. Isso demonstra que mesmo para a vanguarda da inteligência artificial mundial, a segurança robótica doméstica não pode depender exclusivamente de 'bom senso algorítmico'.\n\n[MOCK]: Documentação científica de IA incorporada com fontes primárias do DeepMind.",
+      "titulo": "AutoRT (Google DeepMind, 2024): uma «constituição» para robôs",
+      "texto": "A 4 de janeiro de 2024, a Google DeepMind apresentou o AutoRT, um sistema em que um modelo de linguagem escolhe tarefas para frotas de robôs.\n\nPara decidir com segurança, o modelo segue uma «Constituição dos Robôs»: instruções de segurança inspiradas em parte nas Três Leis de Asimov, que excluem tarefas com pessoas, animais, objetos afiados ou aparelhos elétricos.\n\nEm sete meses de testes reais, até 52 robôs diferentes recolheram 77 mil ensaios em 6650 tarefas. As salvaguardas físicas incluíam paragem automática acima de um limite de força nas articulações e um supervisor humano com interruptor físico, sempre com os robôs à vista.\n\nÉ um modelo de como a segurança pode ser desenhada em camadas: regras na linguagem, limites no corpo, um humano no circuito.",
       "fontes": [
         {
-          "titulo": "Google DeepMind: AutoRT, SARA-RT and RT-Trajectory — New techniques for better robot data collection, speed and generalization",
+          "titulo": "Google DeepMind: Shaping the future of advanced robotics (AutoRT, SARA-RT e RT-Trajectory)",
           "url": "https://deepmind.google/discover/blog/shaping-the-future-of-advanced-robotics/",
           "data": "2024-01-04",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "As Leis de Asimov saíram da ficção científica e viraram linhas de código da Google DeepMind. Mas nenhum engenheiro confia nelas sem um botão vermelho de parada na mão.",
-      "som": "Ruído pulsado de telemetria digital e o clique firme e mecânico de um botão cogumelo de parada de emergência sendo travado.",
-      "visual": "Interface do AutoRT em tela de monitoramento: caixas delimitadoras sobrepostas a copos e cadeiras, acompanhadas por prompts de validação constitucional exibindo 'Safety Status: PASSED'.",
+      "narracao": "Asimov imaginou três leis. Os laboratórios estão a escrever as suas — e a acrescentar um botão vermelho.",
+      "som": "Página a virar, voz sintética a ler regras, um clique de interruptor.",
+      "visual": "Pergaminho digital com regras numeradas sobreposto a uma frota de robôs num armazém.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a difusão comportamental da Toyota (TRI)",
+          "rotulo": "Seguir: Toyota Research Institute (2023): ensinar robôs como se ensina uma pessoa",
           "destino": 15
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o diálogo com Carlos Mendes sobre atuadores",
+          "rotulo": "Voltar atrás: Diálogo: Carlos Mendes e a realidade das baterias (personagem fictícia)",
           "destino": 7
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Revolução do Toque Macio na 1X Technologies",
+          "rotulo": "Lado otimista: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Caso Real de Violação de Privacidade do Roomba",
+          "rotulo": "Lado sombrio: MIT Technology Review (2022): as imagens íntimas do Roomba",
           "destino": 19
         }
       ]
@@ -542,38 +685,38 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 2,
-      "titulo": "[MOCK] Toyota Research Institute (2023): Difusão e Modelos de Comportamento",
-      "texto": "Em 19 de setembro de 2023, o Toyota Research Institute (TRI) anunciou um salto qualitativo histórico no ensino de destreza robótica ao aplicar a técnica de 'Diffusion Policy' para construir o que denominou de Large Behavior Models (LBMs) — Modelos de Comportamento em Larga Escala. Desenvolvida em parceria com cientistas da Columbia University e do MIT, a abordagem permitiu que robôs aprendessem dezenas de tarefas domésticas complexas e de manipulação sem que nenhuma linha de código cinemático tradicional fosse escrita.\n\nCom essa abordagem generativa, o TRI ensinou com sucesso mais de 60 habilidades difíceis e de alta destreza motora — como despejar líquidos de recipientes flexíveis, manipular panos e objetos deformáveis e utilizar ferramentas manuais —, estabelecendo a meta de ensinar centenas de novas habilidades até o final daquele ano e 1.000 habilidades até o fim de 2024. O robô assimila o comportamento motor a partir de demonstrações hápticas de um instrutor humano combinadas a descrições do objetivo em linguagem natural, aprendendo tarefas em poucas dezenas de minutos.\n\n▼ [Clique para expandir como a matemática de difusão resolve a incerteza do lar]\n\nA Solução para a Multimodalidade: Tradicionalmente, se um robô precisasse desviar de um obstáculo no chão, calcular a média das opções fazia o braço colidir bem no meio. A política de difusão resolve isso modelando distribuições de probabilidade multimodais: ela traça trajetórias contínuas e seguras sem hesitações perigosas. A Toyota projeta que essa arquitetura comportamental é o alicerce fundamental para que assistentes robóticos possam conviver em residências com pessoas idosas no Japão e no mundo nos próximos anos.\n\n[MOCK]: Síntese de pesquisa científica primária do Toyota Research Institute com fonte oficial datada e verificável.",
+      "titulo": "Toyota Research Institute (2023): ensinar robôs como se ensina uma pessoa",
+      "texto": "A 19 de setembro de 2023, o Toyota Research Institute anunciou um avanço no ensino de novos comportamentos a robôs com o Diffusion Policy.\n\nO robô aprende a partir de demonstrações hápticas, em que um humano o guia, acompanhadas de uma descrição do objetivo em linguagem natural. Depois de dezenas de demonstrações, executa o comportamento sozinho.\n\nO TRI disse ter ensinado mais de 60 competências difíceis — manusear líquidos, usar ferramentas, manipular objetos deformáveis — sem escrever código novo, apenas com dados novos. A meta anunciada: centenas de competências até ao fim de 2023 e mil até ao fim de 2024, como passo para «grandes modelos de comportamento».\n\nO CEO, Gill Pratt, descreveu a técnica como muito eficiente e com comportamentos de elevado desempenho.",
       "fontes": [
         {
           "titulo": "Toyota Research Institute: Toyota Research Institute Unveils Breakthrough in Teaching Robots New Behaviors",
           "url": "https://www.tri.global/news/toyota-research-institute-unveils-breakthrough-teaching-robots-new-behaviors",
           "data": "2023-09-19",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "A Toyota descobriu que ensinar um robô a bater bolo e arrumar lençóis usa a mesma matemática que gera imagens digitais a partir de texto.",
-      "som": "Som ritmado de fouet de metal batendo contra uma tigela de cerâmica, com respostas táteis abafadas dos servomotores ajustando a pressão.",
-      "visual": "Vídeo comparativo do laboratório do TRI: um braço mecânico segura suavemente uma esponja úmida e contorna a borda de uma frigideira com pressão constante e natural.",
+      "narracao": "Sem código novo: só dados novos. É assim que se ensina um robô a usar uma espátula.",
+      "som": "Espátula a raspar uma frigideira, um robô a repetir o gesto.",
+      "visual": "Braço robótico a espalhar massa numa panqueca, com uma mão humana a guiá-lo na primeira tentativa.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a inovação de hardware macio da 1X Technologies",
+          "rotulo": "Seguir: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a explicação teórica da Difusão Comportamental",
+          "rotulo": "Voltar atrás: A revolução da aprendizagem por demonstração",
           "destino": 11
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Escala Industrial de Humanoides com Figure 02",
+          "rotulo": "Lado otimista: Figure 02 (2024): engenharia de escala",
           "destino": 17
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Lado Oculto da Dependência Humana",
+          "rotulo": "Lado sombrio: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         }
       ]
@@ -584,33 +727,33 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 2,
-      "titulo": "[MOCK] 1X Technologies NEO Beta (2024): Tendões Artificiais e Tecido Macio",
-      "texto": "Em 30 de agosto de 2024, a startup norueguesa 1X Technologies (apoiada pela OpenAI e pelo SoftBank) revelou publicamente o NEO Beta, o primeiro robô humanoide bípede projetado desde a prancheta especificamente para operar dentro de lares humanos com foco radical em segurança biomecânica. Diferente de concorrentes industriais que utilizam carcaças duras de metal ou plástico rígido, o NEO é inteiramente revestido por um traje têxtil acolchoado que elimina cantos vivos e superfícies cortantes.\n\nA inovação mecânica mais disruptiva do NEO reside em seu sistema de transmissão: ele abandonou engrenagens pesadas e rígidas em favor de um sistema de acionamento por tendões sintéticos de alta resistência. Esse design reproduz o comportamento da musculatura biológica de primatas, conferindo ao robô a chamada 'complacência passiva intrínseca'. Se o robô esbarrar em uma pessoa ou se sua mão for forçada, os tendões cedem naturalmente sem causar contusões.\n\n▼ [Clique para expandir os planos de testes em residências reais]\n\nImplantação em Lares Selecionados: A 1X anunciou que, a partir de 2024, iniciaria a implantação de um número limitado de unidades do NEO Beta em lares selecionados para fins de pesquisa e desenvolvimento em ambiente real. De acordo com as especificações técnicas oficiais da companhia, o NEO possui 1,68 m de altura (5'6\"), pesa 30 kg (66 lbs) — quase a metade do peso da maioria dos concorrentes industriais —, suporta carga de até 25 kg (55 lbs) e opera com corpo macio integrado em estrutura de polímero, projetado para convivência segura e comunicação natural com inteligência artificial integrada.\n\n[MOCK]: Análise de lançamento de produto e engenharia biomecânica com documentação oficial do fabricante.",
+      "titulo": "1X NEO Beta (2024): um humanoide pensado para casas",
+      "texto": "A 30 de agosto de 2024, a empresa 1X apresentou o NEO Beta, um protótipo bípede destinado a uso doméstico.\n\nA empresa apresentou-o como um passo em frente face a robôs rígidos, com foco em operar em segurança perto de pessoas. «A nossa prioridade é a segurança», disse o CEO, Bernt Børnich.\n\nA 1X anunciou planos de produção em escala na sua fábrica em Moss, na Noruega, e a colocação de um número limitado de unidades em casas selecionadas, ainda em 2024, para investigação e desenvolvimento.\n\nÉ a aposta mais direta num humanoide para o lar — com a ressalva de que, nesta fase, é um protótipo em testes, não um produto à venda.",
       "fontes": [
         {
           "titulo": "1X Technologies: 1X Unveils NEO Beta, A Humanoid Robot for the Home",
           "url": "https://www.1x.tech/discover/announcement-1x-unveils-neo-beta-a-humanoid-robot-for-the-home",
           "data": "2024-08-30",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "Um robô de trinta quilos vestido de moletom cinza e movido por tendões macios. A 1X tentou tirar o medo das máquinas domesticando o metal.",
-      "som": "Atrito suave de tecido acolchoado contra si mesmo, com passos quase silenciosos em carpete e tom de voz calmo sintetizado.",
-      "visual": "Fotografia oficial do NEO Beta de pé ao lado de um sofá em uma sala escandinava; o revestimento em malha elástica esconde totalmente a fiação e as engrenagens internas.",
+      "narracao": "Um humanoide que não foi feito para a fábrica, mas para a sala de estar.",
+      "som": "Passos leves sobre soalho de madeira, uma porta de casa.",
+      "visual": "Humanoide genérico de linhas suaves numa sala de estar escandinava.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a comparação com o Figure 02 da Figure AI",
+          "rotulo": "Seguir: Figure 02 (2024): engenharia de escala",
           "destino": 17
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o diálogo com Helena Vasconcelos",
+          "rotulo": "Voltar atrás: Diálogo: Helena Vasconcelos e o apego às máquinas (personagem fictícia)",
           "destino": 6
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Democratização pelo Baixo Custo da Unitree G1",
+          "rotulo": "Lado otimista: Unitree G1 (2024): o humanoide de 16 mil dólares",
           "destino": 18
         }
       ]
@@ -621,38 +764,38 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 2,
-      "titulo": "[MOCK] Figure AI e Figure 02 (2024): Engenharia de Escala e Autonomia Local",
-      "texto": "Em 6 de agosto de 2024, a norte-americana Figure AI (liderada por Brett Adcock) apresentou o Figure 02, classificado pela companhia como o robô humanoide com inteligência artificial mais avançado já construído (geração precursora do subsequente Figure 03). Projetado inicialmente para atuar em linhas de produção e centros logísticos antes de migrar para residências, o robô trouxe um redesign completo: toda a fiação foi internalizada na carcaça de acabamento fosco, a capacidade da bateria integrada no tronco aumentou em mais de 50% (alcançando 2,25 kWh) e o poder de processamento e inferência de IA embarcada triplicou em relação à primeira geração.\n\nMunido de modelos de conversação desenvolvidos em parceria com a OpenAI para comunicação direta por voz (speech-to-speech) e seis câmeras RGB integradas a modelos de visão e linguagem, o Figure 02 demonstrou a capacidade de interagir fluidamente com humanos enquanto realiza tarefas complexas com suas mãos de quarta geração dotadas de 16 graus de liberdade. A empresa realizou testes operacionais na fábrica da BMW em Spartanburg (Carolina do Sul), coletando dados reais de montagem automotiva.\n\n▼ [Clique para expandir o plano de transição da fábrica para o ambiente residencial]\n\nA Curva de Custo da Escala Fabril: Brett Adcock argumenta que o ambiente doméstico só será conquistado após a maturidade nas fábricas. A produção em massa para indústrias pesadas gerará as economias de escala necessárias para reduzir o custo unitário dos humanoides dos atuais centenas de milhares de dólares para a faixa de US$ 20.000 a US$ 30.000 — valor comparável ao de um automóvel popular. Quando esse limiar for cruzado, a transição para as residências será economicamente viável.\n\n[MOCK]: Registro factual e analítico sobre a evolução da indústria de humanoides com comunicado de imprensa oficial verificado.",
+      "titulo": "Figure 02 (2024): engenharia de escala",
+      "texto": "A 6 de agosto de 2024, a Figure AI apresentou o Figure 02, o seu humanoide de segunda geração.\n\nSegundo a empresa: o triplo da computação e da inferência de IA a bordo face à geração anterior; uma bateria personalizada de 2,25 kWh no tronco, com mais de 50% de energia; mãos de quarta geração com 16 graus de liberdade e força equivalente à humana; e conversa por voz através de microfones e altifalantes, com modelos desenvolvidos em parceria com a OpenAI.\n\nO robô foi testado na fábrica da BMW, onde recolheu dados de treino. É um robô pensado primeiro para a indústria — mas a mesma engenharia é a base de qualquer futuro humanoide doméstico.",
       "fontes": [
         {
-          "titulo": "PR Newswire / Figure AI: Figure unveils Figure 02, its second-generation humanoid, setting new standards in AI and robotics",
+          "titulo": "PR Newswire / Figure AI: Figure unveils Figure 02, its second-generation humanoid",
           "url": "https://www.prnewswire.com/news-releases/figure-unveils-figure-02-its-second-generation-humanoid-setting-new-standards-in-ai-and-robotics-302214889.html",
           "data": "2024-08-06",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "Primeiro eles aprendem a montar carros na BMW; depois, usam a mesma destreza para dobrar suas camisas e guardar seus pratos.",
-      "som": "Ruído industrial de linha de montagem com clique preciso de peças metálicas se encaixando perfeitamente em gabaritos.",
-      "visual": "Enquadramento em alta resolução do Figure 02 em acabamento preto acetinado, manipulando com dedos articulados peças finas de metal sem hesitação visual.",
+      "narracao": "Primeiro a fábrica, depois a casa. É esse o caminho que a indústria imagina.",
+      "som": "Passos metálicos firmes, um motor de mão a abrir e fechar.",
+      "visual": "Humanoide de linhas escuras numa linha de montagem, a segurar uma peça com mãos articuladas.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a concorrência chinesa de preço agressivo: Unitree G1",
+          "rotulo": "Seguir: Unitree G1 (2024): o humanoide de 16 mil dólares",
           "destino": 18
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para os fundamentos da Difusão Comportamental",
+          "rotulo": "Voltar atrás: A revolução da aprendizagem por demonstração",
           "destino": 11
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Unitree G1 e o Humanoide de US$ 16.000",
+          "rotulo": "Lado otimista: Unitree G1 (2024): o humanoide de 16 mil dólares",
           "destino": 18
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Risco de Intrusão e Vulnerabilidade Remota",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -663,33 +806,33 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 2,
-      "titulo": "[MOCK] Unitree G1 (2024): A Ruptura de Preço e o Humanoide de US$ 16.000",
-      "texto": "Em maio de 2024, a fabricante chinesa Unitree Robotics provocou um choque no mercado global de robótica avançada ao lançar o Unitree G1, um agente humanoide bípede compacto tabelado oficialmente a partir de US$ 13.500 (US$ 13.5K), após divulgação inicial na mídia em torno de US$ 16.000. Até aquele momento, plataformas humanoides minimamente funcionais custavam acima de US$ 100.000, restringindo sua aquisição a laboratórios acadêmicos de ponta ou grandes corporações.\n\nCom 1,32 metro de altura técnica em pé (1.320 mm) e pesando aproximadamente 35 quilos com bateria, o G1 foi projetado com juntas elétricas de alta rotação e torque, oferecendo de 23 a 43 graus de liberdade (nas versões EDU avançadas com mãos articuladas). Demonstrações públicas comprovaram que o robô é capaz de executar movimentos ágeis de equilíbrio dinâmico, recuperar-se de solavancos, manusear objetos com mãos de força controlada e subir escadas. A redução drástica do custo de hardware abriu caminho para desenvolvedores independentes criarem aplicações de rotina residencial.\n\n▼ [Clique para expandir os desafios de controle de qualidade e suporte]\n\nHardware Acessível vs. Homologação Doméstica: Especialistas destacam que, para atingir o valor a partir de US$ 13.500, a versão básica do G1 adota componentes com tolerâncias industriais simplificadas. A durabilidade contínua de sensores LiDAR econômicos, a assistência técnica global e a ausência de certificações de proteção passiva contra choques ainda mantêm o robô como uma ferramenta para desenvolvedores e pesquisadores, e não um eletrodoméstico para o consumidor leigo. Mesmo assim, o limiar de preço foi quebrado em definitivo.\n\n[MOCK]: Relatório editorial com especificações técnicas oficiais e dados de mercado confirmados.",
+      "titulo": "Unitree G1 (2024): o humanoide de 16 mil dólares",
+      "texto": "A 15 de maio de 2024, a The Robot Report noticiou que a Unitree tinha apresentado, na conferência ICRA 2024, o humanoide G1, com um preço de tabela de 16 mil dólares na configuração base.\n\nPara comparação, o humanoide anterior da empresa, o H1, tinha um preço base de 90 mil dólares. O G1 mede cerca de 127 cm.\n\nLeitura otimista: a queda de preço é a condição para que os humanoides saiam dos laboratórios ricos. Leitura realista: 16 mil dólares é o preço de um carro pequeno, e o G1 é sobretudo uma plataforma para investigação, não um ajudante doméstico pronto a usar.",
       "fontes": [
         {
-          "titulo": "Unitree Robotics: Humanoid Robot G1 — Humanoid Robot Functions & Humanoid Robot Price",
-          "url": "https://www.unitree.com/g1/",
-          "data": "2024-05-13",
-          "verificada": "2026-11-10"
+          "titulo": "The Robot Report: Unitree Robotics unveils G1 humanoid for $16k",
+          "url": "https://www.therobotreport.com/unitree-robotics-unveils-g1-humanoid-for-16k/",
+          "data": "2024-05-15",
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "Dezesseis mil dólares. O preço de um carro usado popular para ter um robô bípede andando pela sua sala. A China acelerou o relógio do futuro.",
-      "som": "Ruído estridente e rápido de pequenos motores de passo em teste de vibração, com sons de passos ágeis e leves sobre piso metálico.",
-      "visual": "Vídeo do Unitree G1 dobrando as pernas em ângulos improváveis, girando o tronco 180 graus e erguendo-se do chão com agilidade felina.",
+      "narracao": "De 90 mil para 16 mil dólares. É assim que as tecnologias começam a entrar em casa.",
+      "som": "Caixa de cartão a abrir, um robô a pôr-se de pé.",
+      "visual": "Humanoide compacto ao lado de uma etiqueta de preço riscada, de 90 mil para 16 mil.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a investigação de privacidade: O Caso Roomba",
+          "rotulo": "Seguir: MIT Technology Review (2022): as imagens íntimas do Roomba",
           "destino": 19
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a entrada da série no Bloco 1",
+          "rotulo": "Voltar atrás: Robôs em Casa: o hóspede de metal",
           "destino": 1
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Alternativa Segura do 1X NEO Beta",
+          "rotulo": "Lado otimista: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         }
       ]
@@ -700,33 +843,33 @@
       "tipo": "texto que se expande",
       "polo": "catastrofico",
       "profundidade": 2,
-      "titulo": "[MOCK] MIT Technology Review (2022): Vazamento de Imagens Íntimas do Roomba",
-      "texto": "Em 19 de dezembro de 2022, a jornalista investigativa Eileen Guo publicou na MIT Technology Review uma reportagem histórica que expôs as vulnerabilidades de privacidade na robótica doméstica: fotografias íntimas capturadas dentro de residências particulares, incluindo a imagem de uma jovem sentada no vaso sanitário com os shorts abaixados e o rosto nítido de uma criança pequena, foram compartilhadas em grupos privados de Facebook e servidores de Discord por anotadores de dados na Venezuela.\n\nAs imagens haviam sido gravadas por versões de desenvolvimento do robô aspirador Roomba J7 da iRobot. A fabricante confirmou a autenticidade das fotos, esclarecendo que os aparelhos pertenciam a unidades de teste fornecidas a funcionários e participantes remunerados que assinaram termos autorizando o registro de fluxos de vídeo para aprimoramento algorítmico. O material audiovisual foi transmitido pela iRobot à empresa parceira Scale AI, plataforma de anotação de dados para inteligência artificial cujos colaboradores terceirizados violaram sigilo e vazaram os registros na internet.\n\n▼ [Clique para expandir o precedente jurídico e o colapso do consentimento]\n\nA Fragilidade da Cadeia de Custódia Digital: A apuração da MIT Technology Review comprovou que, mesmo com termos de confidencialidade formais, dados visuais íntimos que deixam as paredes do lar para treinamento de redes neurais atravessam redes terceirizadas internacionais e moderadores mal remunerados. Após a repercussão pública do caso, a iRobot rescindiu o contrato com a Scale AI, mas o precedente evidenciou que a presença de sensores visuais móveis em cômodos privativos acarreta riscos crônicos de exposição da intimidade humana.\n\n[MOCK]: Investigação jornalística primária verificada e documentada na MIT Technology Review.",
+      "titulo": "MIT Technology Review (2022): as imagens íntimas do Roomba",
+      "texto": "A 19 de dezembro de 2022, a jornalista Eileen Guo publicou na MIT Technology Review a investigação «A Roomba recorded a woman on the toilet. How did screenshots end up on Facebook?».\n\nA revista obteve 15 capturas de imagens feitas por aspiradores Roomba J7 de desenvolvimento, entre elas uma mulher na sanita e uma criança no chão. Trabalhadores na Venezuela, contratados para etiquetar dados para a Scale AI, publicaram-nas em grupos fechados do Facebook.\n\nA iRobot confirmou que as imagens vinham dos seus aparelhos de teste, sublinhou que os participantes tinham assinado consentimento e terminou a relação com o fornecedor. Disse também ter partilhado mais de 2 milhões de imagens com anotadores.\n\nO investigador Pete Warden resumiu o problema: o rosto é como uma palavra-passe que não se pode mudar.",
       "fontes": [
         {
           "titulo": "MIT Technology Review: A Roomba recorded a woman on the toilet. How did screenshots end up on Facebook? (Eileen Guo)",
           "url": "https://www.technologyreview.com/2022/12/19/1065306/roomba-irobot-robot-vacuums-artificial-intelligence-training-data-privacy/",
           "data": "2022-12-19",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "A foto tirada no vaso sanitário foi parar em um grupo do Facebook do outro lado do mundo. A promessa de privacidade da robótica quebrou-se no chão do banheiro.",
-      "som": "Respiração ofegante, eco oco de banheiro com clique sutil de captura fotográfica e som de teclado mecânico enviando mensagens em chat.",
-      "visual": "Capturas de tela pixeladas de fóruns online mostrando metadados e caixas delimitadoras de IA desenhadas sobre fotos de cômodos residenciais desarrumados.",
+      "narracao": "Um aspirador viu o que não devia. Depois, metade do mundo também viu.",
+      "som": "Aspirador a percorrer um corredor, clique de obturador, notificações de redes sociais.",
+      "visual": "Fotograma de baixo ângulo, totalmente desfocado, com a moldura de uma rede social à volta.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a reação dos governos: O Veto da União Europeia à Amazon",
+          "rotulo": "Seguir: Amazon e iRobot (2024): o negócio que a Europa travou",
           "destino": 20
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o debate de privacidade: Câmeras no Quarto e Banheiro",
+          "rotulo": "Voltar atrás: Câmaras no quarto e na casa de banho: para onde vão os olhos da máquina?",
           "destino": 5
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Teatro da Teleoperação Revelado na Tesla",
+          "rotulo": "Lado sombrio: Tesla «We, Robot» (2024): o Optimus e a teleoperação",
           "destino": 21
         }
       ]
@@ -737,33 +880,33 @@
       "tipo": "texto que se expande",
       "polo": "catastrofico",
       "profundidade": 2,
-      "titulo": "[MOCK] Comissão Europeia (2024): Veto Antitruste à Compra da iRobot pela Amazon",
-      "texto": "Em 29 de janeiro de 2024, a Amazon e a iRobot anunciaram a rescisão mútua do acordo de aquisição pelo qual a Amazon pretendia adquirir o controle integral da fabricante de aspiradores por cerca de US$ 1,4 bilhão. A desistência ocorreu após a Comissão Europeia indicar formalmente que vetaria o negócio, tendo emitido uma Comunicação de Objeções em 27 de novembro de 2023 por avaliar que a transação restringiria severamente a concorrência no Espaço Econômico Europeu.\n\nNo pronunciamento oficial (STATEMENT/24/521), a Vice-Presidente Executiva Margrethe Vestager ressaltou que a aquisição permitiria à Amazon desfavorecer ou rebaixar a visibilidade de marcas concorrentes de aspiradores robóticos em suas lojas virtuais na França, Alemanha, Itália e Espanha. Além das barreiras de mercado, autoridades de proteção alertaram para a concentração de dados domésticos sensíveis: a integração dos mapas tridimensionais das residências gerados pelos Roombas com os alto-falantes Alexa e as câmeras de segurança Ring centralizaria a arquitetura física e a rotina íntima de milhões de lares sob um único conglomerado digital.\n\n▼ [Clique para expandir as consequências financeiras e a crise da pioneira]\n\nO Preço da Rejeição: Em decorrência da rescisão do contrato, a Amazon pagou à iRobot a multa rescisória estipulada de US$ 94 milhões. Sem o suporte de capital da gigante de tecnologia e enfrentando a acirrada concorrência asiática de preços, a iRobot anunciou no mesmo dia a demissão de 31% de seu quadro funcional (aproximadamente 350 empregados) e a renúncia do CEO e fundador Colin Angle. O caso configurou a intervenção governamental mais enfática contra o controle corporativo da infraestrutura de dados domésticos.\n\n[MOCK]: Documento regulatório oficial da Comissão Europeia e registros corporativos confirmados.",
+      "titulo": "Amazon e iRobot (2024): o negócio que a Europa travou",
+      "texto": "A 29 de janeiro de 2024, a Amazon e a iRobot puseram fim, de comum acordo, ao plano de compra da fabricante do Roomba por cerca de 1,7 mil milhões de dólares.\n\nAs empresas disseram não ver caminho realista para a aprovação dos reguladores da União Europeia, preocupados com a possibilidade de a Amazon prejudicar aspiradores concorrentes na sua plataforma em favor dos próprios.\n\nAs consequências foram imediatas: a iRobot anunciou o corte de cerca de 350 postos de trabalho, perto de 31% dos trabalhadores, o presidente executivo Colin Angle saiu, e a Amazon pagou 94 milhões de dólares de indemnização pela rescisão.\n\nO lado sombrio é duplo: o risco de um gigante controlar o mapa das nossas casas, e o custo humano quando o negócio cai.",
       "fontes": [
         {
-          "titulo": "European Commission: Statement by Executive Vice-President Vestager on announcement by Amazon and iRobot to abandon their transaction (STATEMENT/24/521)",
-          "url": "https://ec.europa.eu/commission/presscorner/detail/en/statement_24_521",
+          "titulo": "TechCrunch: iRobot and Amazon call it quits, terminate acquisition agreement",
+          "url": "https://techcrunch.com/2024/01/29/irobot-and-amazon-call-it-quits-terminate-acquisition-agreement/",
           "data": "2024-01-29",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "A Europa disse não à Amazon. O mapa da sua casa, seus móveis e seus quartos não virarão mercadoria de publicidade monopolista.",
-      "som": "Ruído seco de martelo de tribunal batendo na bancada de madeira, seguido pelo murmúrio inquieto de uma coletiva de imprensa com disparos de flashes.",
-      "visual": "Infográfico mostrando a sobreposição do ecossistema Amazon (Alexa + Ring) sobre a planta baixa de uma residência mapeada por sensores SLAM de robô aspirador.",
+      "narracao": "Quem tem o mapa da tua casa tem muito poder. A Europa decidiu que não podia ficar tudo nas mesmas mãos.",
+      "som": "Martelo de leilão, depois o silêncio de um escritório a esvaziar.",
+      "visual": "Mapa doméstico desenhado por um aspirador, sobreposto a um gráfico de ações em queda.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a farsa da teleoperação no evento We, Robot da Tesla",
+          "rotulo": "Seguir: Tesla «We, Robot» (2024): o Optimus e a teleoperação",
           "destino": 21
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a análise da Economia Secreta da Teleoperação",
+          "rotulo": "Voltar atrás: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Risco de Vulnerabilidades Fatais na Residência",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -774,38 +917,38 @@
       "tipo": "texto que se expande",
       "polo": "catastrofico",
       "profundidade": 2,
-      "titulo": "[MOCK] Tesla 'We, Robot' (2024): Optimus e a Realidade da Teleoperação Remota",
-      "texto": "Em 10 de outubro de 2024, a Tesla promoveu seu espalhafatoso evento 'We, Robot' nos estúdios da Warner Bros., em Burbank (Califórnia). O ponto alto da noite foram dezenas de humanoides Tesla Optimus interagindo diretamente com os convidados: servindo drinques no balcão, distribuindo lembrancinhas, posando para selfies e disputando jogos de pedra, papel e tesoura com o público. O CEO Elon Musk declarou que o Optimus seria capaz de fazer qualquer coisa em casa — de passear com o cachorro a cuidar dos filhos — com custo final previsto entre US$ 20.000 e US$ 30.000.\n\nEntretanto, poucas horas após o evento, coberturas investigativas de veículos especializados como o Electrek e relatos diretos de participantes no local (incluindo o influenciador Robert Scoble) revelaram a verdade dos bastidores: os robôs que conversavam, jogavam e serviam bebidas não operavam de maneira autônoma por IA. Embora o caminhar utilizasse controle autônomo, a manipulação fina e a interação social eram teleoperadas remotamente por operadores humanos munidos de fones de ouvido e controladores dedicados. Vídeos de convidados registraram os próprios robôs admitindo em conversas: 'Hoje estou sendo auxiliado por um humano'.\n\n▼ [Clique para expandir as implicações éticas entre promessa comercial e maturidade técnica]\n\nO Abismo da Autonomia Real: Embora o Optimus possua capacidade real para caminhar e manter estabilidade básica, a destreza manual e a conversação interativa no evento foram conduzidas por cérebros humanos remotos. O episódio expôs o abismo que separa as demonstrações de relações públicas da maturidade técnica efetiva necessária para permitir que um humanoide de 60 quilos conviva com segurança em um lar executando tarefas complexas sem supervisão direta.\n\n[MOCK]: Documentação factual jornalística sobre teleoperação em robôs com cobertura confirmada do Electrek.",
+      "titulo": "Tesla «We, Robot» (2024): o Optimus e a teleoperação",
+      "texto": "A 11 de outubro de 2024, a Electrek analisou as imagens do evento «We, Robot» da Tesla, realizado na véspera.\n\nOs robôs Optimus andaram entre o público e conversaram com as pessoas. Mas cada robô tinha um funcionário por perto com um dispositivo de sinalização; as conversas soavam a humano do outro lado, com um erro de geografia muito humano; e um engenheiro disse a Robert Scoble que a marcha era feita por IA mas que havia assistência humana remota no resto.\n\nO analista Adam Jonas, do Morgan Stanley, escreveu que os robôs não eram totalmente autónomos e dependiam de teleoperação. No evento, Elon Musk tinha dito que o Optimus «não é um vídeo pré-gravado».\n\nA Electrek concluiu que a Tesla não deixou claro quanto da demonstração era operado à distância.",
       "fontes": [
         {
-          "titulo": "Electrek: It sure seems like the Optimus robots at Tesla's event were under human control (Jameson Dow)",
+          "titulo": "Electrek: It sure seems like the Optimus robots at Tesla's event were under human control",
           "url": "https://electrek.co/2024/10/11/it-sure-seems-like-the-optimus-robots-at-teslas-event-were-under-human-control/",
           "data": "2024-10-11",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "O robô do bar parecia o futuro da inteligência artificial. Mas por trás daquela voz metálica simpática, havia um homem de fone de ouvido nos bastidores puxando as cordinhas.",
-      "som": "Música pop eletrônica pulsando ao fundo de uma festa lotada, com copos tilintando e uma voz robótica ligeiramente robotizada respondendo com hesitação de latência.",
-      "visual": "Vídeo gravado com smartphone por convidado da festa: o Optimus serve um copo de água e mexe a cabeça em sincronia exata com o sotaque e as pausas de respiração de um operador humano.",
+      "narracao": "Uma demonstração que esconde a mão humana não é uma demonstração: é teatro.",
+      "som": "Música de festa, copos a tilintar, um sinal de rádio ao fundo.",
+      "visual": "Humanoide genérico a acenar numa festa; sombra de um operador remoto projetada na parede.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para as estatísticas globais: Relatório IFR World Robotics 2024",
+          "rotulo": "Seguir: IFR World Robotics (2024): o mercado de robôs de serviço",
           "destino": 22
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o vídeo catastrófico: O Intruso Perfeito",
+          "rotulo": "Voltar atrás: O lado da sombra: o intruso perfeito",
           "destino": 10
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Autonomia Real e Verificada do Figure 02",
+          "rotulo": "Lado otimista: Figure 02 (2024): engenharia de escala",
           "destino": 17
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Teatro do Autômato e a Teleoperação Global",
+          "rotulo": "Lado sombrio: O teatro do autómato e a teleoperação escondida",
           "destino": 12
         }
       ]
@@ -816,38 +959,38 @@
       "tipo": "texto que se expande",
       "polo": "neutro",
       "profundidade": 2,
-      "titulo": "[MOCK] Relatório IFR World Robotics (2024): O Mercado Global de Robôs de Serviço",
-      "texto": "Em 8 de outubro de 2024, a Federação Internacional de Robótica (IFR) divulgou em Frankfurt os dados oficiais do relatório 'World Robotics 2024 – Service Robots'. O documento fornece o panorama estatístico auditado mais detalhado do setor em nível global, registrando que as vendas mundiais de robôs de serviço profissionais aumentaram 30% em 2023, superando 205.000 unidades registradas.\n\nDe acordo com o levantamento da IFR, mais da metade dos robôs profissionais vendidos concentrou-se na classe de Transporte e Logística (quase 113.000 unidades, alta de 35%), seguida por hospitalidade (mais de 54.000 unidades) e robôs de limpeza profissional (quase 12.000 unidades, das quais cerca de 70% dedicadas à limpeza de pisos). Por outro lado, a robótica médica e de assistência representou apenas 6.100 unidades em todo o mundo. No segmento de consumo doméstico, apenas entre 27% e 34% dos fabricantes mundiais oferecem soluções residenciais voltadas ao consumidor final, evidenciando que a automação fora dos ambientes corporativos e fabris ainda engatinha.\n\n▼ [Clique para expandir as projeções econômicas e barreiras de adoção em massa]\n\nO Gargalo da Relação Custo-Benefício: O relatório da IFR aponta que, enquanto na indústria o retorno sobre investimento (ROI) é mensurável pelo ganho direto de produtividade, no ambiente doméstico o valor percebido depende de confiabilidade absoluta sem supervisão. Consumidores toleram que um aspirador robótico fique preso ocasionalmente sob um móvel; porém recusam-se a pagar milhares de dólares por assistentes de manipulação que exijam intervenção constante ou cometam falhas frequentes. A transição para o consumo residencial em larga escala permanece condicionada à redução drástica das taxas de falha em ambientes domésticos não estruturados.\n\n[MOCK]: Síntese estatística oficial com base no relatório World Robotics 2024 da International Federation of Robotics.",
+      "titulo": "IFR World Robotics (2024): o mercado de robôs de serviço",
+      "texto": "A 8 de outubro de 2024, a Federação Internacional de Robótica publicou os dados do relatório World Robotics sobre robôs de serviço.\n\nEm 2023 venderam-se mais de 205 mil robôs de serviço profissionais, mais 30% do que no ano anterior. A Ásia-Pacífico representou cerca de 80% das unidades; a Europa, cerca de 34 mil; as Américas, cerca de 9 mil.\n\nTransporte e logística dominam, com quase 113 mil unidades; a hotelaria e restauração passou as 54 mil; os robôs agrícolas chegaram quase aos 20 mil. Os robôs de limpeza profissionais cresceram 4%, para quase 12 mil.\n\nO relatório não dá números de robôs domésticos, mas indica que 27% dos fabricantes nos EUA, 34% na China e 17% na Alemanha oferecem robôs de consumo. O robô de serviço já é uma indústria; o doméstico ainda está a chegar.",
       "fontes": [
         {
-          "titulo": "International Federation of Robotics (IFR): Sales of Service Robots up 30% Worldwide — World Robotics 2024 Service Robots Report",
+          "titulo": "International Federation of Robotics: Sales of Service Robots up 30% Worldwide",
           "url": "https://ifr.org/ifr-press-releases/news/sales-of-service-robots-up-30-worldwide",
           "data": "2024-10-08",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "Os números não mentem: compramos milhões de aspiradores robóticos de chão, mas ainda temos medo de colocar robôs com braços para cuidar de nossos avós.",
-      "som": "Som ambiente de conferência internacional de economia: murmurinho corporativo poliglota e projeções gráficas mudando de slide.",
-      "visual": "Gráfico de barras da IFR comparando a curva de vendas globais de aspiradores robóticos (em milhões) com a linha quase plana de robôs humanoides de assistência pessoal.",
+      "narracao": "Mais de 205 mil robôs de serviço num ano. A maioria ainda carrega caixas — não loiça.",
+      "som": "Armazém com robôs móveis a deslizar, bipes de leitura de códigos.",
+      "visual": "Gráfico de barras por região e setor, com pequenos ícones de robôs a subir.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a engenharia britânica da Dyson em Hullavington",
+          "rotulo": "Seguir: Dyson Hullavington: a aposta nos robôs domésticos",
           "destino": 23
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para o diálogo com a Cuidadora Renata Prado",
+          "rotulo": "Voltar atrás: Diálogo: Renata Prado e o futuro do trabalho doméstico (personagem fictícia)",
           "destino": 8
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: Os Resultados Práticos de Stanford Mobile ALOHA",
+          "rotulo": "Lado otimista: Mobile ALOHA (2024): dois braços e baixo custo",
           "destino": 13
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Veto Europeu ao Monopólio Doméstico da Amazon",
+          "rotulo": "Lado sombrio: Amazon e iRobot (2024): o negócio que a Europa travou",
           "destino": 20
         }
       ]
@@ -858,38 +1001,38 @@
       "tipo": "texto que se expande",
       "polo": "otimista",
       "profundidade": 2,
-      "titulo": "[MOCK] Dyson Hullavington Lab: O Investimento Bilionário em Garras Macias",
-      "texto": "No antigo aeródromo militar de Hullavington, em Wiltshire (Inglaterra), a Dyson estabeleceu o centro de sua aposta estratégica para a automação doméstica da próxima década. Em 25 de maio de 2022, na conferência internacional ICRA na Filadélfia e em reportagem detalhada pelo The Guardian, a companhia britânica revelou publicamente seus protótipos secretos de robótica de consumo voltados para tarefas domésticas com previsão de lançamento comercial até 2030.\n\nEm vez de apostar em humanoides bípedes, a abordagem da Dyson concentra-se na destreza de manipulação fina: garras robóticas e braços mecânicos equipados com sensores táteis capazes de pegar pratos e xícaras sem derrubá-los, recolher brinquedos macios no chão e limpar móveis e sofás com bicos de sucção inteligentes. Para viabilizar a empreitada, a empresa anunciou a contratação imediata de 250 engenheiros robóticos em Hullavington, Londres e Cingapura, projetando recrutar mais 700 especialistas em visão computacional, aprendizado de máquina e mecatrônica nos cinco anos seguintes.\n\n▼ [Clique para expandir a filosofia britânica da 'robótica invisível']\n\nA Funcionalidade Acima do Antropomorfismo: O fundador Sir James Dyson defende que o objetivo da robótica residencial deve ser resolver tarefas práticas de forma silenciosa e invisível, e não reproduzir a silhueta humana. Gastar energia e poder de processamento para manter o equilíbrio sobre duas pernas desvia o foco da verdadeira utilidade no lar: manipular objetos delicados com segurança e executar limpezas complexas. A visão britânica aposta em estações móveis discretas e manipuladores compactos como o modelo mais funcional e viável para o convívio diário nas residências.\n\n[MOCK]: Documentação sobre pesquisa industrial de robótica da Dyson com reportagem verificada do The Guardian.",
+      "titulo": "Dyson Hullavington: a aposta nos robôs domésticos",
+      "texto": "A 27 de maio de 2022, a Dezeen noticiou que a Dyson revelou protótipos de robôs domésticos num vídeo apresentado na conferência ICRA, em Filadélfia.\n\nOs protótipos põem a mesa, apanham pratos e manuseiam um peluche. A Dyson anunciou que está a construir em Hullavington, no Wiltshire, aquilo que descreve como o maior e mais avançado centro de robótica do Reino Unido, que ia recrutar 250 engenheiros de robótica e contratar mais 700 pessoas em Londres, Singapura e Wiltshire nos cinco anos seguintes.\n\nO objetivo declarado: robôs domésticos no mercado até 2030. Leitura otimista: uma empresa de eletrodomésticos a apostar a sério em tarefas de casa. Ressalva: em 2022 tratava-se de protótipos e de um anúncio de recrutamento, não de um produto.",
       "fontes": [
         {
-          "titulo": "The Guardian: Dyson reveals its big bet … robots (Jasper Jolly)",
-          "url": "https://www.theguardian.com/technology/2022/may/25/dyson-reveals-its-big-bet-robots",
-          "data": "2022-05-25",
-          "verificada": "2026-11-10"
+          "titulo": "Dezeen: Dyson reveals home robot prototypes that can carry out domestic chores",
+          "url": "https://www.dezeen.com/2022/05/27/dyson-home-robot-prototypes/",
+          "data": "2022-05-27",
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "A Dyson aposta que você não quer um androide desfilando na sua sala; você só quer a louça lavada e o sofá limpo sem barulho.",
-      "som": "Som rítmico de garras emborrachadas pegando e soltando xícaras de café em bancada de testes de durabilidade acelerada.",
-      "visual": "Bancada experimental em Hullavington: três braços articulados de alumínio anodizado limpam e organizam utensílios domésticos com movimentos fluídos e silenciosos.",
+      "narracao": "Uma empresa que fez aspiradores sem saco quer agora fazer mãos que arrumam a casa.",
+      "som": "Hangar amplo com eco, motores pequenos, um prato pousado com cuidado.",
+      "visual": "Braço robótico a pegar num prato numa cozinha-modelo instalada dentro de um hangar.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a legislação de segurança: Norma Internacional ISO 13482",
+          "rotulo": "Seguir: Norma ISO 13482 (2014): a linha vermelha da segurança física",
           "destino": 24
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a linha evolutiva dos robôs",
+          "rotulo": "Voltar atrás: Do disco aspirador ao androide de dois braços",
           "destino": 3
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Biomecânica Macia do 1X NEO Beta",
+          "rotulo": "Lado otimista: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         },
         {
           "tipo": "catastrofico",
-          "rotulo": "Polo Catastrófico: O Risco de Intrusão Domiciliar Não Autorizada",
+          "rotulo": "Lado sombrio: O lado da sombra: o intruso perfeito",
           "destino": 10
         }
       ]
@@ -900,33 +1043,33 @@
       "tipo": "texto que se expande",
       "polo": "neutro",
       "profundidade": 2,
-      "titulo": "[MOCK] Norma ISO 13482 (2014): A Linha Vermelha da Segurança Física no Lar",
-      "texto": "Publicada oficialmente em 2014 sob coordenação conjunta internacional da ISO e do CEN (adotada no Reino Unido e na Europa como BS EN ISO 13482:2014), a norma técnica internacional ISO 13482 ('Robots and robotic devices — Safety requirements for personal care robots') estabelece as exigências fundamentais de segurança e projeto para robôs de cuidados e assistência pessoal em contato próximo com seres humanos em ambientes não industriais.\n\nA norma categoriza os robôs terrestres de assistência pessoal em três tipos fundamentais: robôs servidores móveis (mobile servant robots, destinados a transporte de itens e orientação), robôs assistentes físicos (physical assistant robots, que interagem diretamente para apoiar tarefas corporais e mobilidade) e robôs transportadores de pessoa (person carrier robots, como cadeiras de rodas inteligentes). Ao contrário das diretrizes fabris tradicionais (como a ISO 10218, baseada no isolamento físico por gaiolas), a ISO 13482 exige segurança intrínseca desde a concepção mecânica: limitação estrita de força e pressão de contato para evitar esmagamentos, desaceleração protetora e prevenção contra tombamento sobre humanos ou animais domésticos.\n\n▼ [Clique para expandir o conflito entre inovação ágil e certificação rigorosa]\n\nO Gargalo da Certificação para Humanoides Modernos: Fabricantes de humanoides que prometem entregas comerciais rápidas deparam-se com o crivo regulatório inflexível da ISO 13482 para homologação residencial. A norma estipula que falhas funcionais simples (como um curto-circuito em placas lógicas ou falha de atuador) não podem resultar em movimentos bruscos perigosos, devendo o sistema entrar passivamente em estado seguro comprovado. Por essa razão, a vasta maioria dos novos humanoides ainda é comercializada como kits de pesquisa acadêmica ou restrita a galpões industriais supervisionados, retardando sua entrada irrestrita no ambiente doméstico comum.\n\n[MOCK]: Documentação técnica normativa com referência internacional primária homologada.",
+      "titulo": "Norma ISO 13482 (2014): a linha vermelha da segurança física",
+      "texto": "A ISO 13482, publicada como BS EN ISO 13482 a 28 de fevereiro de 2014, define requisitos de segurança para robôs de cuidado pessoal.\n\nAbrange três categorias: robôs de serviço móveis, robôs de assistência física e robôs de transporte de pessoas. Para cada tipo, descreve os perigos e estabelece requisitos para reduzir os riscos a um nível aceitável.\n\nComo resume a descrição da norma, estes robôs servem tipicamente para melhorar a qualidade de vida de quem os usa. É exatamente por isso que contam: quem mais beneficia — idosos, pessoas com deficiência — é também quem tem menos capacidade de se afastar de um braço mecânico que falha.\n\nUma norma de 2014 é anterior aos humanoides com IA generativa. Atualizá-la para robôs que aprendem sozinhos é uma das tarefas por fazer.",
       "fontes": [
         {
-          "titulo": "BSI Knowledge / ISO: BS EN ISO 13482:2014 — Robots and robotic devices. Safety requirements for personal care robots",
+          "titulo": "BSI Knowledge: BS EN ISO 13482:2014 Robots and robotic devices. Safety requirements for personal care robots",
           "url": "https://knowledge.bsigroup.com/products/robots-and-robotic-devices-safety-requirements-for-personal-care-robots",
           "data": "2014-02-28",
-          "verificada": "2026-11-10"
+          "verificada": "2026-12-02"
         }
       ],
-      "narracao": "A norma ISO 13482 é a linha vermelha que separa a ficção científica da vida real. Nenhum robô entrará na sua casa sem provar que é incapaz de ferir você.",
-      "som": "Silêncio estéril de sala de testes normativos, interrompido pelo bipe eletrônico de um sensor de pressão aferindo a força de fechamento de uma pinça mecânica.",
-      "visual": "Manômetro digital registrando curvas de impacto em Newton-metros, acompanhado pela capa oficial do padrão técnico ISO 13482 carimbado com selos de conformidade.",
+      "narracao": "Antes de entrar em casa, o robô tem de provar que não magoa. Esta é a regra escrita para isso.",
+      "som": "Carimbo a bater num documento, depois um motor a abrandar.",
+      "visual": "Página técnica de norma com três pictogramas: robô de serviço, exosqueleto, cadeira robótica.",
       "escolhas": [
         {
           "tipo": "seguir",
-          "rotulo": "Seguir para a entrada da série: Retornar ao Ponto de Partida",
+          "rotulo": "Seguir: Robôs em Casa: o hóspede de metal",
           "destino": 1
         },
         {
           "tipo": "subir",
-          "rotulo": "Subir para a análise mecânica: O Dilema do Toque Macio",
+          "rotulo": "Voltar atrás: O dilema do toque suave: força, segurança e acidentes",
           "destino": 4
         },
         {
           "tipo": "otimista",
-          "rotulo": "Polo Otimista: A Aplicação Prática dos Tendões Macios no NEO Beta",
+          "rotulo": "Lado otimista: 1X NEO Beta (2024): um humanoide pensado para casas",
           "destino": 16
         }
       ]

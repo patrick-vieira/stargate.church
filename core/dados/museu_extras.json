@@ -2,8 +2,8 @@
   "salas": [
     {
       "id": "origens",
-      "nome": "[MOCK] Origens",
-      "contexto": "[MOCK] Imaginar antes de construir.",
+      "nome": "Origens",
+      "contexto": "Imaginar antes de construir.",
       "tema": {
         "cor": "#916239",
         "luz": "#ffdb99",
@@ -12,8 +12,8 @@
     },
     {
       "id": "laboratorio",
-      "nome": "[MOCK] Laboratório",
-      "contexto": "[MOCK] Olhar mais de perto.",
+      "nome": "Laboratório",
+      "contexto": "Olhar mais de perto.",
       "tema": {
         "cor": "#296b79",
         "luz": "#b7efff",
@@ -22,8 +22,8 @@
     },
     {
       "id": "futuros",
-      "nome": "[MOCK] Futuros",
-      "contexto": "[MOCK] Escolher o próximo caminho.",
+      "nome": "Futuros",
+      "contexto": "Escolher o próximo caminho.",
       "tema": {
         "cor": "#735181",
         "luz": "#ebc7ff",
@@ -34,7 +34,7 @@
   "visitas": [
     {
       "id": "museu",
-      "nome": "[MOCK] Da imaginação à escolha",
+      "nome": "Da imaginação à escolha",
       "passos": [
         27,
         1,
@@ -83,10 +83,10 @@
     {
       "id": 24,
       "serie": "mock-energia-sem-fim",
-      "titulo": "[MOCK] Uma imagem do futuro",
+      "titulo": "Uma imagem do futuro",
       "texto": [
-        "[MOCK] Uma peça experimental do museu.",
-        "[MOCK] Escolha como continuar a exploração."
+        "Uma peça experimental do museu.",
+        "Escolha como continuar a exploração."
       ],
       "nivel": 0,
       "polo": 0,
@@ -102,17 +102,17 @@
       "video": {
         "src": "dados/media/video.mp4",
         "poster": "dados/media/poster.jpg",
-        "legenda": "[MOCK] IA na ficção: excerto de demonstração.",
+        "legenda": "IA na ficção: excerto de demonstração.",
         "track": "dados/media/legendas.vtt"
       }
     },
     {
       "id": 25,
       "serie": "mock-energia-sem-fim",
-      "titulo": "[MOCK] Abrir a máquina",
+      "titulo": "Abrir a máquina",
       "texto": [
-        "[MOCK] Uma peça experimental do museu.",
-        "[MOCK] Escolha como continuar a exploração."
+        "Uma peça experimental do museu.",
+        "Escolha como continuar a exploração."
       ],
       "nivel": 0,
       "polo": 0,
@@ -127,26 +127,26 @@
       "tipo": "camadas",
       "camadas": [
         {
-          "rotulo": "[MOCK] O que vemos",
-          "texto": "[MOCK] Uma tecnologia começa como hipótese."
+          "rotulo": "O que vemos",
+          "texto": "Uma tecnologia começa como hipótese."
         },
         {
-          "rotulo": "[MOCK] O que falta",
-          "texto": "[MOCK] A hipótese precisa de prova e contexto."
+          "rotulo": "O que falta",
+          "texto": "A hipótese precisa de prova e contexto."
         },
         {
-          "rotulo": "[MOCK] A sua escolha",
-          "texto": "[MOCK] Compare os caminhos possíveis."
+          "rotulo": "A sua escolha",
+          "texto": "Compare os caminhos possíveis."
         }
       ]
     },
     {
       "id": 26,
       "serie": "mock-energia-sem-fim",
-      "titulo": "[MOCK] Escolhas em camadas",
+      "titulo": "Escolhas em camadas",
       "texto": [
-        "[MOCK] Uma peça experimental do museu.",
-        "[MOCK] Escolha como continuar a exploração."
+        "Uma peça experimental do museu.",
+        "Escolha como continuar a exploração."
       ],
       "nivel": 0,
       "polo": 0,
@@ -161,26 +161,26 @@
       "tipo": "camadas",
       "camadas": [
         {
-          "rotulo": "[MOCK] O que vemos",
-          "texto": "[MOCK] Uma tecnologia começa como hipótese."
+          "rotulo": "O que vemos",
+          "texto": "Uma tecnologia começa como hipótese."
         },
         {
-          "rotulo": "[MOCK] O que falta",
-          "texto": "[MOCK] A hipótese precisa de prova e contexto."
+          "rotulo": "O que falta",
+          "texto": "A hipótese precisa de prova e contexto."
         },
         {
-          "rotulo": "[MOCK] A sua escolha",
-          "texto": "[MOCK] Compare os caminhos possíveis."
+          "rotulo": "A sua escolha",
+          "texto": "Compare os caminhos possíveis."
         }
       ]
     },
     {
       "id": 27,
       "serie": "mock-energia-sem-fim",
-      "titulo": "[MOCK] Conversa com a guia",
+      "titulo": "Conversa com a guia",
       "texto": [
-        "[MOCK] Uma peça experimental do museu.",
-        "[MOCK] Escolha como continuar a exploração."
+        "Uma peça experimental do museu.",
+        "Escolha como continuar a exploração."
       ],
       "nivel": 0,
       "polo": 0,
@@ -195,23 +195,23 @@
       "tipo": "dialogo",
       "dialogo": {
         "personagem": {
-          "nome": "[MOCK] Lia",
-          "papel": "[MOCK] Guia do museu"
+          "nome": "Lia",
+          "papel": "Guia do museu"
         },
         "falas": [
-          "[MOCK] Cada sala oferece outra forma de fazer perguntas."
+          "Cada sala oferece outra forma de fazer perguntas."
         ],
         "respostas": [
           {
-            "texto": "[MOCK] Ver a demonstração",
+            "texto": "Ver a demonstração",
             "vai": 24
           },
           {
-            "texto": "[MOCK] Explorar o conteúdo",
+            "texto": "Explorar o conteúdo",
             "vai": 25
           },
           {
-            "texto": "[MOCK] Voltar à energia",
+            "texto": "Voltar à energia",
             "vai": 1
           }
         ]
@@ -220,10 +220,10 @@
     {
       "id": 28,
       "serie": "mock-energia-sem-fim",
-      "titulo": "[MOCK] Conversa com a especialista",
+      "titulo": "Conversa com a especialista",
       "texto": [
-        "[MOCK] Uma peça experimental do museu.",
-        "[MOCK] Escolha como continuar a exploração."
+        "Uma peça experimental do museu.",
+        "Escolha como continuar a exploração."
       ],
       "nivel": 0,
       "polo": 0,
@@ -238,23 +238,23 @@
       "tipo": "dialogo",
       "dialogo": {
         "personagem": {
-          "nome": "[MOCK] Eva",
-          "papel": "[MOCK] Especialista em energia"
+          "nome": "Eva",
+          "papel": "Especialista em energia"
         },
         "falas": [
-          "[MOCK] Cada sala oferece outra forma de fazer perguntas."
+          "Cada sala oferece outra forma de fazer perguntas."
         ],
         "respostas": [
           {
-            "texto": "[MOCK] Ver a demonstração",
+            "texto": "Ver a demonstração",
             "vai": 24
           },
           {
-            "texto": "[MOCK] Explorar o conteúdo",
+            "texto": "Explorar o conteúdo",
             "vai": 25
           },
           {
-            "texto": "[MOCK] Voltar à energia",
+            "texto": "Voltar à energia",
             "vai": 1
           }
         ]

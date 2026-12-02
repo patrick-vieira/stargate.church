@@ -2,7 +2,6 @@
 
 import copy
 import json
-import unittest
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
@@ -189,7 +188,6 @@ class ValidadorConteudoRealTests(SimpleTestCase):
 
 
 class SeisSalasReaisTests(SimpleTestCase):
-    @unittest.expectedFailure  # STAR-73: retirar quando chegarem as salas da Konan.
     def test_seis_salas_no_formato_real_e_sem_mock(self):
         ficheiros = sorted(PASTA_GRAFOS.glob("*.grafo.json"))
         self.assertEqual(len(ficheiros), 6)
