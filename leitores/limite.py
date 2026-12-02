@@ -19,9 +19,9 @@ nossos à frente do Django; por defeito 0, não se confia no cabeçalho). Com N
 proxies usa-se o N-ésimo endereço a contar da direita, o que o primeiro proxy
 nosso viu; o que vem mais à esquerda é escrito pelo cliente e não serve.
 
-Nota: o cache por defeito é o LocMem, que é de cada processo. Com vários workers
-do gunicorn cada um tem o seu contador, e o limite efectivo multiplica-se pelo
-número de workers.
+Os contadores ficam no cache ``default``, que é o ``DatabaseCache`` (tabela
+``stargate_cache``, ver ``CACHES`` em ``config/settings/base.py``): todos os
+workers do gunicorn veem o mesmo contador. Nos testes é o LocMem (``test.py``).
 """
 
 import hashlib

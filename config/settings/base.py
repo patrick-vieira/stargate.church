@@ -63,6 +63,16 @@ DATABASES = {
     "default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
 }
 
+# Cache partilhado por todos os workers (e réplicas): fica na própria base de
+# dados, sem serviço novo. A tabela é criada pelo migrate (leitores/migrations/
+# 0003_tabela_cache.py chama o createcachetable). Os testes usam LocMem (test.py).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": env("STARGATE_CACHE_TABELA", default="stargate_cache"),
+    }
+}
+
 _PWD = "django.contrib.auth.password_validation"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"{_PWD}.UserAttributeSimilarityValidator"},
@@ -96,8 +106,8 @@ STARGATE_TECTO_COMENTARIO = env.int("STARGATE_TECTO_COMENTARIO", default=10)
 STARGATE_TECTO_VOTO = env.int("STARGATE_TECTO_VOTO", default=30)
 
 # Limite de tentativas no cadastro e na entrada do leitor (ver leitores/limite.py).
-# Contadores no cache do Django; sem CACHES definido é o LocMem, de cada processo:
-# com vários workers do gunicorn o limite é por worker.
+# Contadores no cache do Django (CACHES acima, na base de dados): partilhados
+# entre os workers do gunicorn, o limite vale para o site todo.
 LEITORES_LIMITE_ENTRADA_IP = env.int("LEITORES_LIMITE_ENTRADA_IP", default=5)
 LEITORES_LIMITE_ENTRADA_IP_JANELA = env.int(
     "LEITORES_LIMITE_ENTRADA_IP_JANELA", default=10 * 60
