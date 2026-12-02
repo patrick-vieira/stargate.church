@@ -4,7 +4,9 @@ Três regras, com contadores no cache do Django (``django.core.cache``):
 
 - ``entrada_ip``: tentativas de entrada (POST) por IP;
 - ``entrada_conta``: entradas falhadas por e-mail; a entrada certa limpa-as;
-- ``cadastro_ip``: contas criadas por IP.
+- ``cadastro_ip``: contas criadas por IP;
+- ``cadastro_tentativas_ip``: POST do cadastro por IP, válidos ou não (regra
+  larga contra a enumeração de e-mails pelo «Já existe uma conta»).
 
 A janela abre-se no primeiro registo e dura ``*_JANELA`` segundos. Os GET não
 contam. O pedido bloqueado devolve 429 com ``Retry-After`` e uma página própria,
@@ -53,6 +55,12 @@ def regra(nome: str) -> Regra:
             nome,
             settings.LEITORES_LIMITE_ENTRADA_CONTA,
             settings.LEITORES_LIMITE_ENTRADA_CONTA_JANELA,
+        )
+    if nome == "cadastro_tentativas_ip":
+        return Regra(
+            nome,
+            settings.LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP,
+            settings.LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA,
         )
     if nome == "cadastro_ip":
         return Regra(
@@ -159,7 +167,20 @@ def entrada_certa(request) -> None:
 
 
 def antes_de_criar(request) -> int:
-    return espera(regra("cadastro_ip"), ip_do_pedido(request))
+    """Chamar no POST, antes de validar o form. Devolve a espera (0 = pode seguir).
+
+    Se pode seguir, a tentativa já fica contada no IP (válida ou não): é o que
+    trava quem usa o «Já existe uma conta» para confirmar e-mails.
+    """
+    ip = ip_do_pedido(request)
+    segundos = max(
+        espera(regra("cadastro_tentativas_ip"), ip),
+        espera(regra("cadastro_ip"), ip),
+    )
+    if segundos:
+        return segundos
+    contar(regra("cadastro_tentativas_ip"), ip)
+    return 0
 
 
 def conta_criada(request) -> None:

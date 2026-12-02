@@ -205,6 +205,50 @@ class CadastroPorIpTests(Base):
         self.assert_429(self.criar("n9@b.com", HTTP_X_FORWARDED_FOR="203.0.113.99"))
 
 
+@override_settings(
+    LEITORES_LIMITE_CADASTRO_IP=3,
+    LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP=20,
+    LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA=3600,
+)
+class CadastroTentativasTests(Base):
+    def setUp(self):
+        super().setUp()
+        User.objects.create_user("existe@b.com", "existe@b.com", SENHA)
+
+    def criar_existente(self, ip="10.0.0.1"):
+        return self.client.post(
+            reverse("leitores:criar"),
+            {"email": "existe@b.com", "senha": SENHA},
+            REMOTE_ADDR=ip,
+        )
+
+    def test_vigesimo_primeiro_post_invalido_da_429(self):
+        for _ in range(20):
+            r = self.criar_existente()
+            self.assertContains(r, "Já existe uma conta")
+        with mock.patch("leitores.views.CriarContaForm") as form:
+            r = self.criar_existente()
+        form.assert_not_called()  # decidido antes de validar o form
+        self.assert_429(r)
+        self.assertNotContains(r, "Já existe uma conta", status_code=429)
+        self.assertLessEqual(int(r["Retry-After"]), 3600)
+        # Nem um POST válido passa enquanto dura a janela.
+        self.assert_429(self.criar("novo@b.com"))
+        self.assertFalse(User.objects.filter(email="novo@b.com").exists())
+
+    def test_ips_diferentes_sao_independentes(self):
+        for _ in range(20):
+            self.criar_existente(ip="10.0.0.1")
+        self.assert_429(self.criar_existente(ip="10.0.0.1"))
+        r = self.criar_existente(ip="10.0.0.2")
+        self.assertContains(r, "Já existe uma conta")
+
+    def test_get_nao_conta(self):
+        for _ in range(25):
+            self.client.get(reverse("leitores:criar"), REMOTE_ADDR="10.0.0.1")
+        self.assertContains(self.criar_existente(), "Já existe uma conta")
+
+
 class ServicoTests(Base):
     def setUp(self):
         super().setUp()
@@ -217,6 +261,10 @@ class ServicoTests(Base):
         )
         self.assertEqual(
             limite.regra("cadastro_ip"), limite.Regra("cadastro_ip", 3, 3600)
+        )
+        self.assertEqual(
+            limite.regra("cadastro_tentativas_ip"),
+            limite.Regra("cadastro_tentativas_ip", 20, 3600),
         )
 
     def test_regra_desconhecida(self):

@@ -110,6 +110,13 @@ LEITORES_LIMITE_CADASTRO_IP = env.int("LEITORES_LIMITE_CADASTRO_IP", default=3)
 LEITORES_LIMITE_CADASTRO_IP_JANELA = env.int(
     "LEITORES_LIMITE_CADASTRO_IP_JANELA", default=60 * 60
 )
+# Regra larga: todos os POST do cadastro por IP, válidos ou não (enumeração).
+LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP = env.int(
+    "LEITORES_LIMITE_CADASTRO_TENTATIVAS_IP", default=20
+)
+LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA = env.int(
+    "LEITORES_LIMITE_CADASTRO_TENTATIVAS_JANELA", default=60 * 60
+)
 # Quantos proxies nossos estão à frente do Django. 0 (defeito): o X-Forwarded-For
 # é ignorado e conta só o REMOTE_ADDR. Com N > 0 usa-se o N-ésimo endereço do
 # X-Forwarded-For a contar da direita. Só subir se o proxy reescrever o cabeçalho.
