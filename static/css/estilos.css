@@ -82,6 +82,10 @@ html[data-envelope=base][data-estilo="3"] {
   --sg-t-saude: #7FE0B4;
   --sg-t-espaco: #C9A6FF;
   --sg-t-clima: #8FD3FF;
+  /* caixa «Validação de fatos»: fundo escuro deste tema (tinta 14,3:1, tinta-3 8,4:1) */
+  --sg-fatos-fundo: #0E2233;
+  --sg-fatos-borda: #2F6B57;
+  --sg-fatos-linha: #1E4A44;
   --sg-serif: 'Cormorant Garamond', Georgia, serif;
   --sg-sans: 'Jost', system-ui, sans-serif;
   --sg-r1: 8px;
@@ -527,7 +531,7 @@ html[data-envelope=base][data-estilo="3"] .sg-rodape::before {
   height: 1px;
   background: linear-gradient(90deg, transparent, #E8C170, transparent);
 }
-html[data-envelope=base][data-estilo="3"] .sg-rodape h4 {
+html[data-envelope=base][data-estilo="3"] .sg-rodape h2 {
   color: #F2D590;
   letter-spacing: .3em;
 }
@@ -606,6 +610,10 @@ html[data-envelope=base][data-estilo="5"] {
   --sg-t-saude: #0A6B3F;
   --sg-t-espaco: #6A1FD0;
   --sg-t-clima: #0B5FA3;
+  /* caixa «Validação de fatos»: verde-claro com tinta preta (18,9:1) */
+  --sg-fatos-fundo: #E6F7EC;
+  --sg-fatos-borda: #000;
+  --sg-fatos-linha: #000;
   --sg-serif: 'Archivo Black', 'Arial Black', sans-serif;
   --sg-sans: 'Space Grotesk', system-ui, sans-serif;
   --sg-r1: 0;
@@ -1062,7 +1070,7 @@ html[data-envelope=base][data-estilo="5"] .sg-rodape {
   border: 0;
   margin-top: var(--sg-s7);
 }
-html[data-envelope=base][data-estilo="5"] .sg-rodape h4 {
+html[data-envelope=base][data-estilo="5"] .sg-rodape h2 {
   color: #FFE53B;
   letter-spacing: .1em;
 }

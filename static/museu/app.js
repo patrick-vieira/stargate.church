@@ -169,7 +169,7 @@ function atualizarCartao() {
     partes.push(fontesDom(d, n.fontes));
     if (PRODUCAO) partes.push(producaoDom(d, n.producao));
   }
-  const texto = el(d, 'div', { class: 'cartao-texto', tabindex: '0', 'aria-label': 'Conteúdo do bloco (rolável)' }, ...partes.filter(Boolean));
+  const texto = el(d, 'div', { class: 'cartao-texto', tabindex: '0', role: 'region', 'aria-label': 'Conteúdo do bloco (rolável)' }, ...partes.filter(Boolean));
   const rodape = el(d, 'div', { class: 'cartao-acoes', 'aria-label': 'Respostas e escolhas' });
   texto.querySelectorAll('.resposta, .escolhas, .abrir-post').forEach(a => rodape.append(a));
   c.replaceChildren(texto, rodape);
@@ -260,7 +260,8 @@ function montarHud() {
     '<button type="button" class="btn" data-a="avancar" aria-label="Seguir em frente">▲</button>' +
     '<button type="button" class="btn" data-a="recuar" aria-label="Voltar ao bloco anterior">▼</button>' +
     '<button type="button" class="btn" data-a="virar-d" aria-label="Virar à direita: lado otimista">▶</button></div>' +
-    '<button type="button" class="mapa-peq" id="mapa-bt" aria-label="Abrir o mapa grande (tecla M)"><svg aria-hidden="true" focusable="false"></svg><span id="pos"></span></button></div></div>' +
+        // nome acessível = texto visível (sala atual) + dica só para leitores (WCAG 2.5.3)
+    '<button type="button" class="mapa-peq" id="mapa-bt"><svg aria-hidden="true" focusable="false"></svg><span id="pos"></span><span class="so-leitor">: abrir o mapa grande (tecla M)</span></button></div></div>' +
     '<dialog id="mapa-grande" aria-labelledby="mg-t"><h2 id="mg-t">Mapa do labirinto</h2><div class="mg-series" role="group" aria-label="Escolher corredor"></div>' +
     '<svg role="group" aria-label="Mapa: escolha um bloco para saltar"></svg><p class="prov" id="mg-leg"></p>' +
     '<p class="mg-leg-eixos prov">Eixos: para a direita, seguir; para baixo, aprofundar; para cima e para a direita, lado otimista; para baixo e para a esquerda, lado sombrio.</p>' +

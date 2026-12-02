@@ -78,6 +78,8 @@ export function htmlSobrio(d) {
   o.push('<div class="wrap hero"><span class="sob">Stargate</span><h1>Notícias e séries sobre o futuro que já começou</h1>' +
     '<p>O mesmo conteúdo da versão lúdica, em páginas normais: lê-se de cima para baixo, navega-se pelo teclado e funciona com leitor de tela.</p></div>');
   o.push('<section id="series" aria-labelledby="h-series"><div class="wrap"><span class="sob">Séries</span><h2 id="h-series">As séries do Stargate</h2>');
+  // a mesma regra do HTML sem JS: «sendo preparado» só quando não há nenhuma sala (série ou grafo) publicada
+  if (!d.series.length && !g) o.push('<p class="museu-vazio">O museu está sendo preparado. Volte em breve.</p>');
   for (const s of d.series) {
     const eGrafo = grafoDaSerie(s.slug);
     o.push(`<article class="card" id="serie-${esc(s.slug)}" aria-labelledby="t-${esc(s.slug)}"><h3 id="t-${esc(s.slug)}">${etiquetar(s.titulo)}</h3><p>${esc(s.resumo)}</p>` +

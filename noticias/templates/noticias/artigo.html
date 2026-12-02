@@ -5,14 +5,14 @@
 {% if total and not artigo.ficcao %}<p class="sg-selo-linha"><a class="sg-selo sg-selo-link" href="#validacao-de-fatos"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificado · {{ total }} fonte{{ total|pluralize }}</a></p>{% endif %}</div>
 <figure class="sg-art-img" style="margin-inline:0">{% include "noticias/_arte.html" with tema=tema prefixo="h" uid=artigo.pk classe="" imagem=artigo.imagem_url alt=artigo.titulo|sem_realce principal=True %}{% if not artigo.imagem_url %}<figcaption class="sg-legenda">Ilustração abstrata{% if tema %} do tema {{ tema.nome }}{% endif %}. Imagem fictícia para o protótipo.</figcaption>{% endif %}</figure>
 <div class="sg-layout">
-<aside class="sg-indice" aria-label="Índice da {% if artigo.ficcao %}história{% else %}notícia{% endif %}">{% if indice %}<details open><summary>Nesta {% if artigo.ficcao %}história{% else %}notícia{% endif %}</summary><h4>Nesta {% if artigo.ficcao %}história{% else %}notícia{% endif %}</h4><ol>{% for ancora, texto in indice %}<li><a{% if forloop.first %} class="on"{% endif %} href="#{{ ancora }}">{{ texto }}</a></li>{% endfor %}</ol></details>{% endif %}
+<aside class="sg-indice" aria-label="Índice da {% if artigo.ficcao %}história{% else %}notícia{% endif %}">{% if indice %}<details open><summary>Nesta {% if artigo.ficcao %}história{% else %}notícia{% endif %}</summary><h2>Nesta {% if artigo.ficcao %}história{% else %}notícia{% endif %}</h2><ol>{% for ancora, texto in indice %}<li><a{% if forloop.first %} class="on"{% endif %} href="#{{ ancora }}">{{ texto }}</a></li>{% endfor %}</ol></details>{% endif %}
 <div class="sg-partilha"><a href="#">Compartilhar</a><a href="#">Copiar link</a><a href="#">Salvar</a></div></aside>
 <div class="sg-corpo{% if not capitular %} sg-corpo--sem-capitular{% endif %}">
 {{ corpo }}
 </div>
 <div class="sg-aside">
-{% if fontes and not artigo.ficcao %}<div class="sg-caixa"><h4>Fontes verificadas</h4><ul>{% for fonte in fontes %}<li><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.nome }}</a>{% if fonte.descricao %}<span>{{ fonte.descricao }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
-{% if artigo.porque_boa_noticia %}<div class="sg-caixa sg-caixa--sol"><h4>Por que isto é uma boa notícia</h4>{{ artigo.porque_boa_noticia|safe }}</div>{% endif %}
+{% if fontes and not artigo.ficcao %}<div class="sg-caixa"><h2>Fontes verificadas</h2><ul>{% for fonte in fontes %}<li><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.nome }}</a>{% if fonte.descricao %}<span>{{ fonte.descricao }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+{% if artigo.porque_boa_noticia %}<div class="sg-caixa sg-caixa--sol"><h2>Por que isto é uma boa notícia</h2>{{ artigo.porque_boa_noticia|safe }}</div>{% endif %}
 </div></div>
 {% if artigo.ficcao %}<p class="sg-meta" id="validacao-de-fatos" style="margin:var(--sg-s7) 0 0">Ficção: não há afirmações a verificar.</p>{% elif fontes %}<section class="sg-fatos" id="validacao-de-fatos" data-t="saude"><span class="sg-selo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificado</span><h3>Validação de fatos</h3>
 <table><thead><tr><th>Afirmação</th><th>Fonte</th><th>Estado</th></tr></thead><tbody>

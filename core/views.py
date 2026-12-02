@@ -4,6 +4,7 @@ from django.db.models import Prefetch
 from django.http import Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -64,6 +65,12 @@ def robots(request):
         f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",
     ]
     return HttpResponse("\n".join(linhas) + "\n", content_type="text/plain")
+
+
+@require_GET
+def favicon(request):
+    """/favicon.ico (pedido automático dos browsers) → o ícone estático."""
+    return redirect(static("favicon.ico"), permanent=True)
 
 
 def lab_spike(request):
