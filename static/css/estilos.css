@@ -556,6 +556,10 @@ html[data-envelope=base][data-estilo="3"] .sg-selo {
   background: #15392c;
   color: #9be2c1;
 }
+html[data-envelope=base][data-estilo="3"] .sg-selo.sg-selo--ficcao {
+  background: var(--sg-tinta);
+  color: var(--sg-creme);
+}
 html[data-envelope=base][data-estilo="3"] .sg-pag a {
   color: #F2D590;
 }

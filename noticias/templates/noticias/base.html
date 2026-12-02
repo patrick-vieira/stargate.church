@@ -6,4 +6,4 @@
 {% if temas_menu %}<div><h4>Temas</h4><ul>{% for t in temas_menu|slice:":4" %}<li><a href="{% url 'noticias:tema' t.slug %}">{{ t.nome }}</a></li>{% endfor %}</ul></div>{% endif %}
 <div><h4>Mais</h4><ul>{% for t in temas_menu|slice:"4:" %}<li><a href="{% url 'noticias:tema' t.slug %}">{{ t.nome }}</a></li>{% endfor %}<li><a href="{% url 'noticias:home' %}#numeros">Boas notícias em números</a></li><li><a href="{% url 'noticias:home' %}#assinar">Newsletter</a></li></ul></div>
 <div><h4>Stargate</h4><ul><li><a href="{% url 'noticias:home' %}">Notícias</a></li><li><a href="#">Sobre</a></li><li><a href="#">Como verificamos</a></li><li><a href="#">Contato</a></li><li><a href="#">Privacidade</a></li></ul></div></div>
-<small>© 2026 Stargate. Todo o conteúdo deste protótipo é fictício.</small></div></footer>{% endblock %}</body></html>
+<small>© 2026 Stargate. As notícias citam fontes abertas e datadas. Séries e histórias marcadas como ficção são ficção.</small></div></footer>{% endblock %}</body></html>

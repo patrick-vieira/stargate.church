@@ -96,6 +96,12 @@ class Artigo(models.Model):
         default=False,
         help_text="Manchete da home: vale o artigo publicado mais recente marcado.",
     )
+    ficcao = models.BooleanField(
+        "ficção",
+        default=False,
+        help_text="Marque se o texto é ficção (série ou história), não notícia: "
+        "a página e os cartões mostram o selo FICÇÃO.",
+    )
     imagem_url = models.URLField(
         "URL da imagem",
         blank=True,

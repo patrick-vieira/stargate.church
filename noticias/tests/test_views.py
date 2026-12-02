@@ -99,8 +99,14 @@ class HomeTests(TestCase):
             texto,
         )
 
-    def test_rodape_mantem_aviso_ficticio(self):
-        self.assertContains(self.get(), "Todo o conteúdo deste protótipo é fictício")
+    def test_rodape_cita_fontes_datadas_e_ficcao_marcada(self):
+        resposta = self.get()
+        self.assertContains(
+            resposta,
+            "As notícias citam fontes abertas e datadas. "
+            "Séries e histórias marcadas como ficção são ficção.",
+        )
+        self.assertNotContains(resposta, "Todo o conteúdo deste protótipo é fictício")
 
     def test_fallback_svg_sem_imagem_e_img_com_imagem(self):
         criar_artigo(temas=[self.futuro], destaque=True)
@@ -338,3 +344,87 @@ class FixtureDemoTests(TestCase):
     def test_rascunho_da_fixture_da_404(self):
         rascunho = Artigo.objects.get(estado="rascunho")
         self.assertEqual(self.client.get(rascunho.get_absolute_url()).status_code, 404)
+
+
+RODAPE_NOVO = (
+    "As notícias citam fontes abertas e datadas. "
+    "Séries e histórias marcadas como ficção são ficção."
+)
+RODAPE_ANTIGO = "Todo o conteúdo deste protótipo é fictício"
+SELO_FICCAO = '<span class="sg-selo sg-selo--ficcao">FICÇÃO</span>'
+
+
+class RodapeTests(TestCase):
+    def test_rodape_novo_nas_paginas_base(self):
+        tema = criar_tema("Clima")
+        artigo = criar_artigo(temas=[tema])
+        urls = [
+            reverse("core:home"),
+            reverse("noticias:home"),
+            reverse("noticias:tema", args=["clima"]),
+            artigo.get_absolute_url(),
+            reverse("leitores:entrar"),
+            reverse("leitores:criar"),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                resposta = self.client.get(url)
+                self.assertEqual(resposta.status_code, 200)
+                self.assertContains(resposta, RODAPE_NOVO)
+                self.assertNotContains(resposta, RODAPE_ANTIGO)
+
+
+class SeloFiccaoTests(TestCase):
+    def setUp(self):
+        self.tema = criar_tema("Futuro")
+
+    def test_artigo_de_ficcao_mostra_selo_na_pagina(self):
+        artigo = criar_artigo(titulo="O que é a Igreja Stargate", ficcao=True)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, SELO_FICCAO, count=1)
+        self.assertContains(resposta, "Esta história é ficção, não uma notícia.")
+
+    def test_artigo_de_ficcao_mostra_selo_nas_listas(self):
+        criar_artigo(titulo="Ficção na lista", temas=[self.tema], ficcao=True)
+        criar_artigo(titulo="Manchete comum", destaque=True, dias_atras=1)
+        for url in (
+            reverse("noticias:home"),
+            reverse("noticias:tema", args=["futuro"]),
+        ):
+            with self.subTest(url=url):
+                self.assertContains(self.client.get(url), SELO_FICCAO, count=1)
+
+    def test_manchete_de_ficcao_mostra_selo(self):
+        criar_artigo(titulo="Manchete ficção", destaque=True, ficcao=True)
+        resposta = self.client.get(reverse("noticias:home"))
+        self.assertEqual(resposta.context["manchete"].titulo, "Manchete ficção")
+        self.assertContains(resposta, SELO_FICCAO, count=1)
+
+    def test_artigo_de_ficcao_nao_mostra_quadro_de_verificacao(self):
+        artigo = criar_artigo(titulo="História", fontes=2, ficcao=True)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, "Ficção: não há afirmações a verificar.")
+        self.assertNotContains(resposta, "Verificado · 2 fontes")
+        self.assertNotContains(resposta, "Fontes verificadas")
+        self.assertNotContains(resposta, '<span class="sg-selo">verificado</span>')
+        self.assertNotContains(resposta, "Verificado antes da publicação")
+
+    def test_quadro_de_fatos_cita_fontes_datadas(self):
+        artigo = criar_artigo(fontes=2)
+        resposta = self.client.get(artigo.get_absolute_url())
+        self.assertContains(resposta, "Cada afirmação liga à fonte aberta e datada.")
+        self.assertNotContains(resposta, "Todos os dados deste protótipo são fictícios")
+        self.assertNotContains(resposta, "não há afirmações a verificar")
+
+    def test_artigo_normal_nao_mostra_selo(self):
+        artigo = criar_artigo(temas=[self.tema])
+        criar_artigo(temas=[self.tema], destaque=True)
+        for url in (
+            artigo.get_absolute_url(),
+            reverse("noticias:home"),
+            reverse("noticias:tema", args=["futuro"]),
+        ):
+            with self.subTest(url=url):
+                resposta = self.client.get(url)
+                self.assertNotContains(resposta, "sg-selo--ficcao")
+                self.assertNotContains(resposta, "FICÇÃO")
