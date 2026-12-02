@@ -136,10 +136,11 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 .sg-caixa li a{font-weight:600;text-decoration:underline;text-decoration-color:var(--sg-coral);text-underline-offset:3px}
 .sg-caixa li span{display:block;color:var(--sg-tinta-3);font-size:.9375rem}
 .sg-caixa p{margin:0 0 .7rem}
-.sg-fatos{margin-top:var(--sg-s7);border:1.5px solid #9FD3BC;background:#EEF8F2;border-radius:var(--sg-r3);padding:var(--sg-s5) var(--sg-s6)}
+/* fundo, borda e linhas vêm do envelope ativo (estilos.css); o texto usa a tinta do mesmo tema */
+.sg-fatos{margin-top:var(--sg-s7);border:1.5px solid var(--sg-fatos-borda,#9FD3BC);background:var(--sg-fatos-fundo,#EEF8F2);color:var(--sg-tinta);border-radius:var(--sg-r3);padding:var(--sg-s5) var(--sg-s6)}
 .sg-fatos h3{font:600 1.6rem var(--sg-serif);margin:.5rem 0 1rem}
 .sg-fatos table{width:100%;border-collapse:collapse;font-size:1.0625rem}
-.sg-fatos td,.sg-fatos th{text-align:left;padding:.75rem .5rem;border-top:1px solid #C6E2D4;vertical-align:top}
+.sg-fatos td,.sg-fatos th{text-align:left;padding:.75rem .5rem;border-top:1px solid var(--sg-fatos-linha,#C6E2D4);vertical-align:top}
 .sg-fatos th{font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sg-tinta-2);border-top:0}
 .sg-fatos a{text-decoration:underline;font-weight:600}
 
@@ -171,7 +172,7 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
   .sg-art-img .sg-art{aspect-ratio:4/3}
   .sg-fatos{padding:var(--sg-s4)}
   .sg-fatos table,.sg-fatos tbody,.sg-fatos tr,.sg-fatos td{display:block}.sg-fatos thead{display:none}
-  .sg-fatos tr{padding:.6rem 0;border-top:1px solid #C6E2D4}.sg-fatos td{border:0;padding:.15rem 0}
+  .sg-fatos tr{padding:.6rem 0;border-top:1px solid var(--sg-fatos-linha,#C6E2D4)}.sg-fatos td{border:0;padding:.15rem 0}
   .sg-indice details summary{display:block;cursor:pointer;font-weight:600;padding:.9rem 1rem;border:1.5px solid var(--sg-linha);border-radius:var(--sg-r2);background:var(--sg-papel)}
   .sg-indice h4{display:none}
   .sg-menu-aberto .sg-nav{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--sg-creme);padding:1rem var(--sg-gutter) var(--sg-s5);border-bottom:1px solid var(--sg-linha);box-shadow: 0 12px 24px -12px rgba(31,25,20,.25)}

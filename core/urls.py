@@ -16,6 +16,7 @@ urlpatterns = [
     ),
     path("", views.home, name="home"),
     path("robots.txt", views.robots, name="robots"),
+    path("favicon.ico", views.favicon, name="favicon"),
     path("lab/spike/", views.lab_spike, name="lab_spike"),
     path("imersivo/<slug:slug>/", views.imersivo, name="imersivo"),
     path("series/<slug:serie>/", views.serie, name="serie"),
