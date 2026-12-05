@@ -30,6 +30,17 @@ class PaginasTests(TestCase):
                     r, f'<link rel="canonical" href="http://testserver{caminho}">'
                 )
 
+    def test_como_verificamos_explica_publicacao_e_registro(self):
+        response = self.client.get("/como-verificamos/")
+        self.assertContains(
+            response,
+            "o sistema recusa a publicação se ela não tiver pelo menos uma fonte "
+            "marcada como confiável.",
+        )
+        self.assertContains(
+            response, "fica registrado quem fez a verificação e quando."
+        )
+
     def test_descriptions_sao_proprias(self):
         descricoes = {
             re.search(

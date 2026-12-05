@@ -1,9 +1,11 @@
 import datetime
 import importlib
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.utils import timezone
 
 from noticias.models import Artigo, Autor, Fonte, Tema
 
@@ -12,7 +14,9 @@ class ArtigoTestBase(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.autor = Autor.objects.create(nome="Ana IA", slug="ana-ia")
-        cls.fonte = Fonte.objects.create(nome="Agência", url="https://exemplo.org/a")
+        cls.fonte = Fonte.objects.create(
+            nome="Agência", url="https://exemplo.org/a", confiavel=True
+        )
 
     def novo_artigo(self, slug="um-artigo", **kwargs):
         return Artigo.objects.create(
@@ -36,6 +40,48 @@ class TransicoesTests(ArtigoTestBase):
         artigo.refresh_from_db()
         self.assertEqual(artigo.estado, Artigo.Estado.PUBLICADO)
         self.assertIsNotNone(artigo.publicado_em)
+
+    def test_verificar_registra_utilizador_e_data(self):
+        utilizador = get_user_model().objects.create_user(username="editor")
+        artigo = self.novo_artigo()
+        antes = timezone.now()
+        artigo.verificar(utilizador)
+        artigo.refresh_from_db()
+        self.assertEqual(artigo.verificado_por, utilizador)
+        self.assertGreaterEqual(artigo.verificado_em, antes)
+        self.assertLessEqual(artigo.verificado_em, timezone.now())
+
+    def test_publicar_exige_uma_fonte_confiavel(self):
+        artigo = self.novo_artigo()
+        fonte = Fonte.objects.create(nome="Pendente", url="https://exemplo.org/b")
+        artigo.fontes.add(fonte)
+        artigo.verificar()
+        with self.assertRaisesMessage(
+            ValidationError, "Publicar exige ao menos uma fonte confiável."
+        ):
+            artigo.publicar()
+        artigo.refresh_from_db()
+        self.assertEqual(artigo.estado, Artigo.Estado.VERIFICADO)
+        self.assertIsNone(artigo.publicado_em)
+        artigo.fontes.add(self.fonte)
+        artigo.publicar()
+        artigo.refresh_from_db()
+        self.assertEqual(artigo.estado, Artigo.Estado.PUBLICADO)
+
+    def test_ficcao_e_demonstracao_aceitam_fonte_nao_confiavel(self):
+        fonte = Fonte.objects.create(nome="Pendente", url="https://exemplo.org/b")
+        for campo in ("ficcao", "demonstracao"):
+            with self.subTest(campo=campo):
+                artigo = self.novo_artigo(slug=campo, **{campo: True})
+                artigo.verificar()
+                with self.assertRaisesMessage(
+                    ValidationError, "Publicar exige ao menos uma fonte."
+                ):
+                    artigo.publicar()
+                artigo.fontes.add(fonte)
+                artigo.publicar()
+                artigo.refresh_from_db()
+                self.assertEqual(artigo.estado, Artigo.Estado.PUBLICADO)
 
     def test_publicar_rascunho_falha(self):
         artigo = self.novo_artigo()

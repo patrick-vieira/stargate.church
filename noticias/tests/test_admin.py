@@ -234,6 +234,9 @@ class AdminTests(TestCase):
         artigo2.refresh_from_db()
         self.assertEqual(artigo1.estado, Artigo.Estado.VERIFICADO)
         self.assertEqual(artigo2.estado, Artigo.Estado.VERIFICADO)
+        for artigo in (artigo1, artigo2):
+            self.assertEqual(artigo.verificado_por, self.admin_user)
+            self.assertIsNotNone(artigo.verificado_em)
 
     def test_action_verificar_artigos_mixed(self):
         self.client.force_login(self.admin_user)
@@ -351,7 +354,7 @@ class AdminTests(TestCase):
 
         self.assertContains(response, "1 artigo(s) publicado(s).")
         self.assertContains(
-            response, "Artigo Sem Fonte: Publicar exige ao menos uma fonte."
+            response, "Artigo Sem Fonte: Publicar exige ao menos uma fonte confiável."
         )
 
         artigo1.refresh_from_db()
