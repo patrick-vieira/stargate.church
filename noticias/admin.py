@@ -56,15 +56,23 @@ class ArtigoAdmin(admin.ModelAdmin):
         "selo",
         "criado_em",
         "publicado_em",
+        "verificado_por",
+        "verificado_em",
     )
     list_filter = ("estado", "destaque", "ficcao", "demonstracao", "temas")
     search_fields = ("titulo", "slug", "resumo")
     prepopulated_fields = {"slug": ("titulo",)}
     filter_horizontal = ("temas", "fontes")
+    readonly_fields = ("verificado_por", "verificado_em")
     actions = ["verificar_artigos", "publicar_artigos"]
 
     def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related("fontes")
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("verificado_por")
+            .prefetch_related("fontes")
+        )
 
     @admin.display(boolean=True, description="selo Verificado")
     def selo(self, artigo):
@@ -94,7 +102,10 @@ class ArtigoAdmin(admin.ModelAdmin):
         feitos = 0
         for artigo in queryset:
             try:
-                getattr(artigo, metodo)()
+                if metodo == "verificar":
+                    artigo.verificar(request.user)
+                else:
+                    getattr(artigo, metodo)()
             except ValidationError as exc:
                 self.message_user(
                     request,

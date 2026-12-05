@@ -135,6 +135,15 @@ class Artigo(models.Model):
     )
     criado_em = models.DateTimeField("criado em", auto_now_add=True)
     atualizado_em = models.DateTimeField("atualizado em", auto_now=True)
+    verificado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="artigos_verificados",
+        verbose_name="verificado por",
+    )
+    verificado_em = models.DateTimeField("verificado em", null=True, blank=True)
     publicado_em = models.DateTimeField("publicado em", null=True, blank=True)
 
     class Meta:
@@ -183,25 +192,35 @@ class Artigo(models.Model):
         """
         return not self.pendencias_verificado()
 
-    def verificar(self):
-        """rascunho → verificado."""
+    def verificar(self, utilizador=None):
+        """rascunho → verificado; registra quem verificou e quando."""
         if self.estado != self.Estado.RASCUNHO:
             raise ValidationError(
                 "Só é possível verificar um artigo em rascunho "
                 f"(estado atual: {self.get_estado_display()})."
             )
         self.estado = self.Estado.VERIFICADO
-        self.save(update_fields=["estado", "atualizado_em"])
+        self.verificado_por = utilizador
+        self.verificado_em = timezone.now()
+        self.save(
+            update_fields=["estado", "verificado_por", "verificado_em", "atualizado_em"]
+        )
 
     def publicar(self):
-        """verificado → publicado; exige ao menos uma fonte."""
+        """verificado → publicado; exige ao menos uma fonte confiável.
+
+        Ficção e demonstração exigem apenas uma fonte qualquer.
+        """
         if self.estado != self.Estado.VERIFICADO:
             raise ValidationError(
                 "Só é possível publicar um artigo verificado "
                 f"(estado atual: {self.get_estado_display()})."
             )
-        if not self.fontes.exists():
-            raise ValidationError("Publicar exige ao menos uma fonte.")
+        if self.ficcao or self.demonstracao:
+            if not self.fontes.exists():
+                raise ValidationError("Publicar exige ao menos uma fonte.")
+        elif not self.fontes.filter(confiavel=True).exists():
+            raise ValidationError("Publicar exige ao menos uma fonte confiável.")
         self.estado = self.Estado.PUBLICADO
         self.publicado_em = timezone.now()
         self.save(update_fields=["estado", "publicado_em", "atualizado_em"])
