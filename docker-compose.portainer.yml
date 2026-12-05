@@ -2,6 +2,8 @@
 # do SHA da main); os segredos chegam só por variáveis da stack, nunca aqui.
 # Ver a secção «Subir no Portainer» do README.
 x-stargate-env: &stargate-env
+  # versão exposta em /versao/ (o TAG da imagem)
+  BUILD_SHA: ${TAG}
   DJANGO_SETTINGS_MODULE: config.settings.prod
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY nas variáveis da stack}
   DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?defina DJANGO_ALLOWED_HOSTS nas variáveis da stack}

@@ -33,6 +33,11 @@ class FumoRotasTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.json(), {"status": "ok"})
 
+    def test_versao_200_e_json_com_build_sha(self):
+        resposta = self.client.get(reverse("core:versao"))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(set(resposta.json()), {"build_sha"})
+
     def test_imersivos_200_e_html_valido(self):
         posts = PostImersivo.publicados().values_list("slug", flat=True)
         for slug in posts:
