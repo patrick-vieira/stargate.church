@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from core.models import Episodio, PostImersivo, Serie
+from core.models import Episodio, GrafoMuseu, PostImersivo, Serie
 
 
 def _post(slug, publicado=True):
@@ -23,6 +23,9 @@ class HomeTests(TestCase):
         serie = Serie.objects.create(
             slug="serie-a", titulo="Serie Alfa", publicado=True, hub=_post("hub-a")
         )
+        Episodio.objects.create(
+            serie=serie, slug="e1", numero=1, post=_post("post-a"), publicado=True
+        )
         resposta = self.client.get(reverse("core:home"))
         self.assertContains(resposta, "Serie Alfa")
         self.assertContains(resposta, f'href="{serie.get_absolute_url()}"')
@@ -33,10 +36,73 @@ class HomeTests(TestCase):
         self.assertNotContains(resposta, "Serie Beta")
 
     def test_serie_sem_hub_aparece_sem_link(self):
-        Serie.objects.create(slug="serie-c", titulo="Serie Gama", publicado=True)
+        serie = Serie.objects.create(
+            slug="serie-c", titulo="Serie Gama", publicado=True
+        )
+        Episodio.objects.create(
+            serie=serie, slug="e1", numero=1, post=_post("post-c"), publicado=True
+        )
         resposta = self.client.get(reverse("core:home"))
         self.assertContains(resposta, "Serie Gama")
         self.assertNotContains(resposta, "/series/serie-c/")
+
+    def test_nao_lista_serie_publicada_sem_episodios(self):
+        Serie.objects.create(slug="serie-vazia", titulo="Série Vazia", publicado=True)
+        resposta = self.client.get(reverse("core:home"))
+        self.assertNotContains(resposta, "Série Vazia")
+
+    def test_nao_lista_serie_com_post_nao_publicado(self):
+        serie = Serie.objects.create(
+            slug="serie-rascunho", titulo="Série Rascunho", publicado=True
+        )
+        Episodio.objects.create(
+            serie=serie,
+            slug="e1",
+            numero=1,
+            post=_post("rascunho", publicado=False),
+            publicado=True,
+        )
+        resposta = self.client.get(reverse("core:home"))
+        self.assertNotContains(resposta, "Série Rascunho")
+
+    def test_nao_lista_serie_com_episodio_nao_publicado(self):
+        serie = Serie.objects.create(
+            slug="serie-em-breve", titulo="Série Em Breve", publicado=True
+        )
+        Episodio.objects.create(
+            serie=serie, slug="e1", numero=1, post=_post("em-breve"), publicado=False
+        )
+        resposta = self.client.get(reverse("core:home"))
+        self.assertNotContains(resposta, "Série Em Breve")
+
+    def test_museu_lista_serie_sem_episodios_com_grafo(self):
+        serie = Serie.objects.create(
+            slug="sala-vazia", titulo="Sala Vazia", publicado=True
+        )
+        GrafoMuseu.objects.create(
+            serie=serie,
+            dados={
+                "serie": serie.slug,
+                "blocos": [
+                    {
+                        "id": 1,
+                        "numero": 1,
+                        "tipo": "texto",
+                        "polo": "neutro",
+                        "profundidade": 0,
+                        "titulo": "Peça fictícia",
+                        "texto": "Texto fictício.",
+                        "escolhas": [
+                            {"tipo": "seguir", "rotulo": "Continuar", "destino": 1}
+                        ],
+                    }
+                ],
+            },
+        )
+        resposta = self.client.get(reverse("core:museu"))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn(serie, resposta.context["series"])
+        self.assertEqual(resposta.context["dados"]["series"][0]["slug"], serie.slug)
 
     def test_conta_apenas_episodios_publicados(self):
         hub = _post("hub-d")
