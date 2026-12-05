@@ -109,6 +109,12 @@ class Artigo(models.Model):
         help_text="Marque se o texto é ficção (série ou história), não notícia: "
         "a página e os cartões mostram o selo FICÇÃO.",
     )
+    demonstracao = models.BooleanField(
+        "demonstração",
+        default=False,
+        help_text="Conteúdo fictício do demo: mostra o aviso e nunca leva o selo "
+        "Verificado.",
+    )
     imagem_url = models.URLField(
         "URL da imagem",
         blank=True,
@@ -155,6 +161,8 @@ class Artigo(models.Model):
         """
         if self.ficcao:
             return ["É ficção: não leva o selo Verificado."]
+        if self.demonstracao:
+            return ["É conteúdo de demonstração: não leva o selo Verificado."]
         fontes = list(self.fontes.all())
         if not fontes:
             return ["Não tem fontes."]

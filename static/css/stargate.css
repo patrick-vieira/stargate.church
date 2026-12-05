@@ -101,9 +101,9 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 .sg-selo{display:inline-flex;align-items:center;gap:.4rem;font:600 .875rem/1 var(--sg-sans);color:var(--sg-t-saude);background:#DDF1E7;padding:.4rem .7rem;border-radius:var(--sg-pill)}
 .sg-selo svg{width:15px;height:15px}
 /* selo FICÇÃO: par tinta/creme invertido de cada estilo, contraste AA garantido */
-.sg-selo.sg-selo--ficcao{background:var(--sg-tinta);color:var(--sg-creme);font-weight:700;letter-spacing:.08em;margin:0 .6rem .4rem 0;vertical-align:middle}
-.sg-ficcao-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:0 0 1rem}
-.sg-ficcao-aviso .sg-selo--ficcao{margin:0}
+.sg-selo.sg-selo--ficcao,.sg-selo.sg-selo--demo{background:var(--sg-tinta);color:var(--sg-creme);font-weight:700;letter-spacing:.08em;margin:0 .6rem .4rem 0;vertical-align:middle}
+.sg-ficcao-aviso,.sg-demo-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:0 0 1rem}
+.sg-ficcao-aviso .sg-selo--ficcao,.sg-demo-aviso .sg-selo--demo{margin:0}
 
 /* ARTIGO */
 .sg-art-hero{padding-block:var(--sg-s7) var(--sg-s5);max-width:1200px}

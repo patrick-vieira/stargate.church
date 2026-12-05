@@ -377,9 +377,9 @@ class FixtureDemoTests(TestCase):
         destaque = Artigo.objects.get(destaque=True, estado="publicado")
         resposta = self.client.get(destaque.get_absolute_url())
         self.assertEqual(resposta.status_code, 200)
-        # As fontes da demo são fictícias e não têm data: sem selo, mas listadas.
+        # As fontes fictícias da demo não são confiáveis: sem selo nem listagem.
         self.assertNotContains(resposta, "Verificado · 3 fontes")
-        self.assertContains(resposta, "<h2>Fontes</h2>", html=True)
+        self.assertNotContains(resposta, "<h2>Fontes</h2>", html=True)
         self.assertContains(resposta, '<h2 id="a1">O que mudou</h2>', html=True)
         self.assertContains(resposta, "<blockquote>")
         self.assertEqual(len(resposta.context["indice"]), 4)
