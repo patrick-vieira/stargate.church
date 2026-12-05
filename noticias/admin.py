@@ -57,7 +57,7 @@ class ArtigoAdmin(admin.ModelAdmin):
         "criado_em",
         "publicado_em",
     )
-    list_filter = ("estado", "destaque", "ficcao", "temas")
+    list_filter = ("estado", "destaque", "ficcao", "demonstracao", "temas")
     search_fields = ("titulo", "slug", "resumo")
     prepopulated_fields = {"slug": ("titulo",)}
     filter_horizontal = ("temas", "fontes")

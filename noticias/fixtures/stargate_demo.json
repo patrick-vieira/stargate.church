@@ -141,7 +141,7 @@
   "fields": {
    "nome": "Painel de Energia Aberta, relatório anual 2026",
    "url": "https://exemplo.org/fontes/painel-energia-aberta",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Custo da energia solar caiu cerca de 89% em dez anos"
   }
  },
@@ -151,7 +151,7 @@
   "fields": {
    "nome": "Agência de Redes Inteligentes, boletim 41",
    "url": "https://exemplo.org/fontes/agencia-redes-inteligentes",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Baterias de sódio abastecem bairros inteiros"
   }
  },
@@ -161,7 +161,7 @@
   "fields": {
    "nome": "Observatório de Políticas Energéticas",
    "url": "https://exemplo.org/fontes/observatorio-politicas-energeticas",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Licenças em meses nos países que simplificaram a regra"
   }
  },
@@ -171,7 +171,7 @@
   "fields": {
    "nome": "Consórcio Línguas Vivas, relatório técnico",
    "url": "https://exemplo.org/fontes/consorcio-linguas-vivas",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Modelo aberto reconhece dialetos com poucas gravações"
   }
  },
@@ -181,7 +181,7 @@
   "fields": {
    "nome": "Arquivo Comunitário de Vozes",
    "url": "https://exemplo.org/fontes/arquivo-comunitario-vozes",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Gravações comunitárias foram cedidas com consentimento dos falantes"
   }
  },
@@ -191,7 +191,7 @@
   "fields": {
    "nome": "Instituto Pulmão Aberto, estudo piloto",
    "url": "https://exemplo.org/fontes/instituto-pulmao-aberto",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Triagem por voz reduziu em um terço o tempo até o diagnóstico"
   }
  },
@@ -201,7 +201,7 @@
   "fields": {
    "nome": "Observatório de Saúde Global, 2026",
    "url": "https://exemplo.org/fontes/observatorio-saude-global",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Vacinas novas evitaram 1 em cada 3 casos de doença infantil desde 2015"
   }
  },
@@ -211,7 +211,7 @@
   "fields": {
    "nome": "Observatório Espacial Aberto, primeira leva de dados",
    "url": "https://exemplo.org/fontes/observatorio-espacial-aberto",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Atmosferas com vapor de água em planetas do tamanho da Terra"
   }
  },
@@ -221,7 +221,7 @@
   "fields": {
    "nome": "Rede de Recifes do Atlântico, monitoramento",
    "url": "https://exemplo.org/fontes/rede-recifes-atlantico",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Cobertura de coral chegou a 60% em recifes restaurados em três anos"
   }
  },
@@ -231,7 +231,7 @@
   "fields": {
    "nome": "Laboratório de Baterias do Nordeste",
    "url": "https://exemplo.org/fontes/laboratorio-baterias-nordeste",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Baterias de sódio custam cerca da metade das de lítio"
   }
  },
@@ -241,7 +241,7 @@
   "fields": {
    "nome": "Rede Aprender Juntos, avaliação de seis meses",
    "url": "https://exemplo.org/fontes/rede-aprender-juntos",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Alunos com tutor de IA e professor dobraram o ritmo de leitura"
   }
  },
@@ -251,7 +251,7 @@
   "fields": {
    "nome": "Centro de Vacinas Aberto, relatório da fase 3",
    "url": "https://exemplo.org/fontes/centro-vacinas-aberto",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Vacina de RNA mensageiro entrou na fase final de testes"
   }
  },
@@ -261,7 +261,7 @@
   "fields": {
    "nome": "Rede de Cidades Verdes, medições de temperatura",
    "url": "https://exemplo.org/fontes/rede-cidades-verdes",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Miniflorestas urbanas baixam a temperatura em até 4 °C"
   }
  },
@@ -271,7 +271,7 @@
   "fields": {
    "nome": "Programa Lunar Cooperativo, relatório de missão",
    "url": "https://exemplo.org/fontes/programa-lunar-cooperativo",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Protótipo gerou células solares a partir de regolito"
   }
  },
@@ -281,7 +281,7 @@
   "fields": {
    "nome": "Consórcio de Fusão Aberta, comunicado",
    "url": "https://exemplo.org/fontes/consorcio-fusao-aberta",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Plasma ficou estável por mais de 10 minutos em teste internacional"
   }
  },
@@ -291,7 +291,7 @@
   "fields": {
    "nome": "Relatório Terra Viva 2026",
    "url": "https://exemplo.org/fontes/relatorio-terra-viva",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Área de floresta protegida cresceu 12% em cinco anos"
   }
  },
@@ -301,7 +301,7 @@
   "fields": {
    "nome": "Rede de Bibliotecas Abertas, levantamento",
    "url": "https://exemplo.org/fontes/rede-bibliotecas-abertas",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Bibliotecas públicas já abrigam laboratórios de fabricação digital"
   }
  },
@@ -311,7 +311,7 @@
   "fields": {
    "nome": "Associação de Transporte Limpo, censo de frotas",
    "url": "https://exemplo.org/fontes/associacao-transporte-limpo",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Frotas elétricas operam em cem cidades de médio porte"
   }
  },
@@ -321,7 +321,7 @@
   "fields": {
    "nome": "Painel de Baterias Experimentais",
    "url": "https://exemplo.org/fontes/painel-baterias-experimentais",
-   "confiavel": true,
+   "confiavel": false,
    "descricao": "Química de sódio ainda precisa de testes de longa duração"
   }
  },
@@ -350,7 +350,8 @@
    "porque_boa_noticia": "<p><b>Energia barata é acesso a tudo o resto:</b> refrigeração para vacinas, escolas iluminadas, indústria limpa.</p><p style=\"margin:0\">E, desta vez, o que é bom para o clima também é bom para o bolso.</p>",
    "publicado_em": "2026-10-18T08:00:00-03:00",
    "criado_em": "2026-10-18T08:00:00-03:00",
-   "atualizado_em": "2026-10-18T08:00:00-03:00"
+   "atualizado_em": "2026-10-18T08:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -376,7 +377,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-17T09:00:00-03:00",
    "criado_em": "2026-10-17T09:00:00-03:00",
-   "atualizado_em": "2026-10-17T09:00:00-03:00"
+   "atualizado_em": "2026-10-17T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -402,7 +404,8 @@
    "porque_boa_noticia": "<p><b>Diagnóstico mais cedo é tratamento mais simples:</b> quando a doença é achada no início, o cuidado costuma ser mais leve e mais barato.</p>",
    "publicado_em": "2026-10-16T09:00:00-03:00",
    "criado_em": "2026-10-16T09:00:00-03:00",
-   "atualizado_em": "2026-10-16T09:00:00-03:00"
+   "atualizado_em": "2026-10-16T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -428,7 +431,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-15T09:00:00-03:00",
    "criado_em": "2026-10-15T09:00:00-03:00",
-   "atualizado_em": "2026-10-15T09:00:00-03:00"
+   "atualizado_em": "2026-10-15T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -454,7 +458,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-14T09:00:00-03:00",
    "criado_em": "2026-10-14T09:00:00-03:00",
-   "atualizado_em": "2026-10-14T09:00:00-03:00"
+   "atualizado_em": "2026-10-14T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -480,7 +485,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-13T09:00:00-03:00",
    "criado_em": "2026-10-13T09:00:00-03:00",
-   "atualizado_em": "2026-10-13T09:00:00-03:00"
+   "atualizado_em": "2026-10-13T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -506,7 +512,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-12T09:00:00-03:00",
    "criado_em": "2026-10-12T09:00:00-03:00",
-   "atualizado_em": "2026-10-12T09:00:00-03:00"
+   "atualizado_em": "2026-10-12T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -532,7 +539,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-11T09:00:00-03:00",
    "criado_em": "2026-10-11T09:00:00-03:00",
-   "atualizado_em": "2026-10-11T09:00:00-03:00"
+   "atualizado_em": "2026-10-11T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -558,7 +566,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-10T09:00:00-03:00",
    "criado_em": "2026-10-10T09:00:00-03:00",
-   "atualizado_em": "2026-10-10T09:00:00-03:00"
+   "atualizado_em": "2026-10-10T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -584,7 +593,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-09T09:00:00-03:00",
    "criado_em": "2026-10-09T09:00:00-03:00",
-   "atualizado_em": "2026-10-09T09:00:00-03:00"
+   "atualizado_em": "2026-10-09T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -610,7 +620,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-08T09:00:00-03:00",
    "criado_em": "2026-10-08T09:00:00-03:00",
-   "atualizado_em": "2026-10-08T09:00:00-03:00"
+   "atualizado_em": "2026-10-08T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -636,7 +647,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-07T09:00:00-03:00",
    "criado_em": "2026-10-07T09:00:00-03:00",
-   "atualizado_em": "2026-10-07T09:00:00-03:00"
+   "atualizado_em": "2026-10-07T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -662,7 +674,8 @@
    "porque_boa_noticia": "",
    "publicado_em": "2026-10-06T09:00:00-03:00",
    "criado_em": "2026-10-06T09:00:00-03:00",
-   "atualizado_em": "2026-10-06T09:00:00-03:00"
+   "atualizado_em": "2026-10-06T09:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
@@ -688,7 +701,8 @@
    "porque_boa_noticia": "",
    "publicado_em": null,
    "criado_em": "2026-10-18T07:00:00-03:00",
-   "atualizado_em": "2026-10-18T07:00:00-03:00"
+   "atualizado_em": "2026-10-18T07:00:00-03:00",
+   "demonstracao": true
   }
  },
  {
