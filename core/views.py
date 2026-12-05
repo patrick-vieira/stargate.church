@@ -1,6 +1,6 @@
 import json
 
-from django.db.models import Prefetch
+from django.db.models import Exists, OuterRef, Prefetch
 from django.http import Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
@@ -45,7 +45,9 @@ ERA_NARRADOR = {
 def home(request):
     """Portal das séries (STAR-58); as notícias vivem em /noticias/."""
     episodios = Episodio.objects.filter(publicado=True, post__publicado=True)
-    series = Serie.objects.filter(publicado=True).select_related("hub")
+    series = Serie.objects.filter(
+        Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
+    ).select_related("hub")
     series = series.prefetch_related(
         Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
     )
