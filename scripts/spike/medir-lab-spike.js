@@ -3,7 +3,7 @@
 //   ex.: node medir-lab-spike.js http://127.0.0.1:8291 /tmp/prints-star19 /tmp/prints-star19/medicao.json
 // Mede a 1920, a 390 e em modo reduzido (1440). Em cada uma regista o estado do Rive (ViewModel)
 // ANTES e DEPOIS do scroll; sai com código 1 se o estado não mudar, se houver scroll horizontal
-// ou se os bytes transferidos a 390 (CDP encodedDataLength, comprimidos) passarem 1,5 MB.
+// ou se a cena 3D não arrancar ou se os bytes transferidos a 390 (CDP encodedDataLength, comprimidos) passarem 1,5 MB.
 // Para medir a compressão, sirva os estáticos com o WhiteNoise (collectstatic + runserver --nostatic).
 // Requer playwright-core (ou playwright) resolúvel e um Chromium; PLAYWRIGHT_CHROMIUM=<caminho> opcional.
 // O palco tem de estar numa porta livre (nunca 8170). Saída: JSON em stdout.
@@ -83,7 +83,7 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined,
-    args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
+    args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
   });
   const falhas = [];
   const out = { url: URL_, data: new Date().toISOString(), nota_fps: "swiftshader = GL por software; num portátil real os fps serão maiores. Repetir com GPU se possível." };
@@ -115,6 +115,7 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
     r.rive = { antes, depois, mudou: !!(antes && depois && antes.valor !== depois.valor) };
     r.scroll_fim = await page.evaluate(() => ({ scrollY: Math.round(scrollY), max: document.documentElement.scrollHeight - innerHeight }));
     if (!r.rive.mudou) falhas.push(`${nome}: estado do Rive não mudou (${JSON.stringify(r.rive)})`);
+    if (!r.estado || r.estado.tres !== true) falhas.push(`${nome}: cena 3D não arrancou (WebGL indisponível)`);
     if (!r.sem_scroll_horizontal) falhas.push(`${nome}: scrollWidth ${r.scrollWidth} > innerWidth ${r.innerWidth}`);
     r.peso_transferido = bytes.total; // sessão inteira (carga + diferidos + scroll)
     if (cfg.w === 390 && bytes.total > LIMITE_390) falhas.push(`${nome}: ${bytes.total} bytes transferidos > ${LIMITE_390} (1,5 MB)`);
