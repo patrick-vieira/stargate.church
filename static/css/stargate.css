@@ -200,6 +200,7 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 /* STAR-11 v2: conta do leitor (classe própria; a newsletter não muda) */
 .sg-conta__sair{display:inline;margin:0}
 .sg-conta--menu{display:none}
+.sg-comentario{margin-block:var(--sg-s5);padding-block:var(--sg-s4);border-block-end:1px solid var(--sg-linha);overflow-wrap:anywhere}
 .sg-cartao-conta{max-width:440px;margin-inline:auto;padding:var(--sg-s6);background:#fff;border:1px solid var(--sg-linha);border-radius:var(--sg-r2);box-sizing:border-box}
 .sg-cartao-conta h1{font-family:var(--sg-serif);font-size:2.25rem;line-height:var(--sg-lh-titulo);margin:.6rem 0 .8rem}
 .sg-form--conta{flex-direction:column;gap:var(--sg-s4);margin:var(--sg-s5) 0}

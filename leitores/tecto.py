@@ -1,4 +1,4 @@
-"""Tecto diário por utilizador e tipo (conversa, comentário, voto)."""
+"""Tecto diário por utilizador e tipo (comentário, voto)."""
 
 from functools import wraps
 
@@ -12,8 +12,6 @@ from .models import UsoDiario
 
 
 def limite(tipo: str) -> int:
-    if tipo == UsoDiario.CONVERSA:
-        return settings.STARGATE_TECTO_CONVERSA
     if tipo == UsoDiario.COMENTARIO:
         return settings.STARGATE_TECTO_COMENTARIO
     if tipo == UsoDiario.VOTO:

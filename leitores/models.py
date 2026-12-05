@@ -5,10 +5,9 @@ from django.db import models
 class UsoDiario(models.Model):
     """Quanto um utilizador já gastou, num dia, de cada tipo de uso com tecto."""
 
-    CONVERSA = "conversa"
     COMENTARIO = "comentario"
     VOTO = "voto"
-    TIPOS = [(CONVERSA, "Conversa"), (COMENTARIO, "Comentário"), (VOTO, "Voto")]
+    TIPOS = [(COMENTARIO, "Comentário"), (VOTO, "Voto")]
 
     utilizador = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="usos_diarios"

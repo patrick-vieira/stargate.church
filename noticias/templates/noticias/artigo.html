@@ -19,7 +19,12 @@
 {% for fonte in fontes %}<tr><td>{{ fonte.descricao|default:fonte.nome }}</td><td><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.nome }}</a> · <time datetime="{{ fonte.data|date:'Y-m-d' }}">{{ fonte.data|date:"j b. Y" }}</time></td><td><span class="sg-selo">verificado</span></td></tr>
 {% endfor %}</tbody></table>
 <p class="sg-meta" style="margin:1rem 0 0">Verificado antes da publicação, em {{ artigo.publicado_em|date:"j \d\e F \d\e Y"|lower }}. Cada afirmação liga à fonte aberta e datada.</p></section>{% endif %}
-<section class="sg-sec" id="comentarios" style="padding-inline:0"><div class="sg-cartao-conta sg-cartao-conta--larga" data-luz="nevoa" id="cartao-comentario"><span class="sg-sobrolho">Conversa</span><h2>Comente esta {% if artigo.ficcao %}história{% else %}reportagem{% endif %}</h2>
+<section class="sg-sec" id="comentarios" style="padding-inline:0">
+<div class="sg-sec__cab"><h2>Comentários</h2></div>
+{% for comentario in comentarios_publicados %}
+<article class="sg-comentario"><p class="sg-meta"><b>{{ comentario.nome }}</b> · <time datetime="{{ comentario.criado_em|date:'Y-m-d' }}">{{ comentario.criado_em|date:"j \d\e F \d\e Y" }}</time></p><p>{{ comentario.texto|linebreaksbr }}</p></article>
+{% empty %}<p class="sg-meta">Ainda não há comentários publicados.</p>{% endfor %}
+<div class="sg-cartao-conta sg-cartao-conta--larga" data-luz="nevoa" id="cartao-comentario"><span class="sg-sobrolho">Conversa</span><h2>Comente esta {% if artigo.ficcao %}história{% else %}reportagem{% endif %}</h2>
 {% if messages %}<div class="sg-avisos" id="avisos-comentario" role="status" tabindex="-1">{% for m in messages %}<p class="sg-aviso{% if m.level_tag == 'error' %} sg-erro{% endif %}"{% if m.level_tag == 'error' %} role="alert"{% endif %}>{{ m }}</p>{% endfor %}</div>
 <script>(function(){var a=document.getElementById("avisos-comentario");if(a){a.scrollIntoView({block:"center"});a.focus({preventScroll:true})}})()</script>{% endif %}
 {% if user.is_authenticated %}<p class="sg-meta">Seu comentário passa por uma revisão antes de aparecer. Pode apagá-lo quando quiser em <a href="{% url 'leitores:conta' %}#comentarios">A sua conta</a>.</p>
