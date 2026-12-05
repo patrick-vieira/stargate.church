@@ -22,7 +22,11 @@ class HomeTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'lang="pt-BR"')
         texto = resposta.content.decode()
-        self.assertRegex(texto, r"<span>[a-zç\-]+, \d{1,2} de [a-zç]+ de \d{4}</span>")
+        self.assertRegex(
+            texto,
+            r"<span>[a-záâãàéêíóôõúç\-]+, \d{1,2} de "
+            r"[a-záâãàéêíóôõúç]+ de \d{4}</span>",
+        )
         self.assertNotRegex(texto, r"<span>[A-Z][a-z\-]+, \d")
 
     def test_so_publicados_aparecem(self):
