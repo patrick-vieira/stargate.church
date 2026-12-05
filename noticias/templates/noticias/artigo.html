@@ -22,7 +22,7 @@
 <section class="sg-sec" id="comentarios" style="padding-inline:0">
 <div class="sg-sec__cab"><h2>Comentários</h2></div>
 {% for comentario in comentarios_publicados %}
-<article class="sg-comentario"><p class="sg-meta"><b>{{ comentario.nome }}</b> · <time datetime="{{ comentario.criado_em|date:'Y-m-d' }}">{{ comentario.criado_em|date:"j \d\e F \d\e Y" }}</time></p><p>{{ comentario.texto|linebreaksbr }}</p></article>
+<article class="sg-comentario"><p class="sg-meta"><b>{{ comentario.nome }}</b> · <time datetime="{{ comentario.criado_em|date:'Y-m-d' }}">{{ comentario.criado_em|date:"j \d\e F \d\e Y"|lower }}</time></p><p>{{ comentario.texto|linebreaksbr }}</p></article>
 {% empty %}<p class="sg-meta">Ainda não há comentários publicados.</p>{% endfor %}
 <div class="sg-cartao-conta sg-cartao-conta--larga" data-luz="nevoa" id="cartao-comentario"><span class="sg-sobrolho">Conversa</span><h2>Comente esta {% if artigo.ficcao %}história{% else %}reportagem{% endif %}</h2>
 {% if messages %}<div class="sg-avisos" id="avisos-comentario" role="status" tabindex="-1">{% for m in messages %}<p class="sg-aviso{% if m.level_tag == 'error' %} sg-erro{% endif %}"{% if m.level_tag == 'error' %} role="alert"{% endif %}>{{ m }}</p>{% endfor %}</div>
