@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.template import Context, Template
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from leitores.models import UsoDiario
 from noticias.forms import ComentarioForm
@@ -155,3 +158,71 @@ class ComentarioAdminTests(TestCase):
         self.client.post(url, {"action": "ocultar", "_selected_action": [c.pk]})
         c.refresh_from_db()
         self.assertEqual(c.estado, Comentario.Estado.OCULTO)
+
+
+class ComentariosPublicadosTests(TestCase):
+    def setUp(self):
+        self.artigo = criar_artigo()
+        self.user = User.objects.create_user(EMAIL, EMAIL, SENHA)
+
+    def criar_comentario(self, texto, estado, artigo=None):
+        return Comentario.objects.create(
+            artigo=artigo or self.artigo,
+            autor=self.user,
+            nome="Leitora fictícia",
+            texto=texto,
+            estado=estado,
+        )
+
+    def test_so_publicados_do_artigo_visiveis_inclusive_ao_autor(self):
+        for texto, estado in [
+            ("Primeiro publicado", Comentario.Estado.PUBLICADO),
+            ("Segundo publicado", Comentario.Estado.PUBLICADO),
+            ("Texto pendente privado", Comentario.Estado.PENDENTE),
+            ("Texto oculto privado", Comentario.Estado.OCULTO),
+        ]:
+            self.criar_comentario(texto, estado)
+        self.criar_comentario(
+            "Comentário de outro artigo",
+            Comentario.Estado.PUBLICADO,
+            criar_artigo(),
+        )
+        for autenticado in [False, True]:
+            with self.subTest(autenticado=autenticado):
+                if autenticado:
+                    self.client.force_login(self.user)
+                res = self.client.get(self.artigo.get_absolute_url())
+                self.assertContains(res, "Primeiro publicado")
+                self.assertContains(res, "Segundo publicado")
+                self.assertNotContains(res, "Texto pendente privado")
+                self.assertNotContains(res, "Texto oculto privado")
+                self.assertNotContains(res, "Comentário de outro artigo")
+
+    def test_ordem_crescente_por_data(self):
+        recente = self.criar_comentario("Mais recente", Comentario.Estado.PUBLICADO)
+        antigo = self.criar_comentario("Mais antigo", Comentario.Estado.PUBLICADO)
+        Comentario.objects.filter(pk=antigo.pk).update(
+            criado_em=recente.criado_em - timedelta(days=1)
+        )
+        res = self.client.get(self.artigo.get_absolute_url())
+        self.assertEqual(list(res.context["comentarios_publicados"]), [antigo, recente])
+        html = res.content.decode()
+        self.assertLess(html.index("Mais antigo"), html.index("Mais recente"))
+        data = timezone.localtime(recente.criado_em).strftime("%Y-%m-%d")
+        self.assertContains(res, f'<time datetime="{data}">')
+
+    def test_texto_e_nome_escapados_e_quebras_preservadas(self):
+        comentario = self.criar_comentario(
+            "<script>alert(1)</script>\nOutra linha", Comentario.Estado.PUBLICADO
+        )
+        comentario.nome = "<b>Nome</b>"
+        comentario.save(update_fields=["nome"])
+        res = self.client.get(self.artigo.get_absolute_url())
+        self.assertContains(res, "&lt;script&gt;alert(1)&lt;/script&gt;<br>Outra linha")
+        self.assertContains(res, "&lt;b&gt;Nome&lt;/b&gt;")
+        self.assertNotContains(res, "<script>alert(1)</script>")
+
+    def test_sem_publicados(self):
+        self.criar_comentario("Ainda pendente", Comentario.Estado.PENDENTE)
+        res = self.client.get(self.artigo.get_absolute_url())
+        self.assertContains(res, "Ainda não há comentários publicados.")

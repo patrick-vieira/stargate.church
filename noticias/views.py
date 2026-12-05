@@ -50,6 +50,9 @@ def _render_artigo(request, publicado, form, status=200):
         "capitular": servicos.capitular_cabe(publicado.corpo),
         "fontes": fontes,
         "relacionados": servicos.relacionados(publicado),
+        "comentarios_publicados": Comentario.objects.filter(
+            artigo=publicado, estado=Comentario.Estado.PUBLICADO
+        ).order_by("criado_em"),
         "form_comentario": form,
         "comentarios_teto": teto,
         "comentarios_restantes": tecto.restante(request.user, UsoDiario.COMENTARIO),
