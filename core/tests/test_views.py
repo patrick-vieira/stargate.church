@@ -1,3 +1,6 @@
+import os
+from unittest import mock
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -145,3 +148,36 @@ class SaudeTests(TestCase):
         resposta = self.client.get("/saude/")
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.json(), {"status": "ok"})
+
+
+class VersaoTests(TestCase):
+    @mock.patch.dict(os.environ, {"BUILD_SHA": "abc123"})
+    def test_versao_responde_200_com_build_sha_sem_login(self):
+        resposta = self.client.get(reverse("core:versao"))
+        self.assertFalse(resposta.wsgi_request.user.is_authenticated)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.json(), {"build_sha": "abc123"})
+
+    @mock.patch.dict(os.environ, {}, clear=True)
+    def test_sem_variavel_responde_desconhecido(self):
+        resposta = self.client.get(reverse("core:versao"))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.json(), {"build_sha": "desconhecido"})
+
+    def test_remove_espacos_e_trata_valores_vazios(self):
+        for valor, esperado in (
+            (" abc123 \n", "abc123"),
+            ("", "desconhecido"),
+            (" \n", "desconhecido"),
+        ):
+            with (
+                self.subTest(valor=valor),
+                mock.patch.dict(os.environ, {"BUILD_SHA": valor}),
+            ):
+                resposta = self.client.get(reverse("core:versao"))
+                self.assertEqual(resposta.json(), {"build_sha": esperado})
+
+    @mock.patch.dict(os.environ, {"BUILD_SHA": "abc123"})
+    def test_post_responde_405(self):
+        resposta = self.client.post(reverse("core:versao"))
+        self.assertEqual(resposta.status_code, 405)

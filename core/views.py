@@ -1,4 +1,5 @@
 import json
+import os
 
 from django.db.models import Exists, OuterRef, Prefetch
 from django.http import Http404, HttpResponse, JsonResponse
@@ -62,6 +63,13 @@ def series(request):
 
 def saude(request):
     return JsonResponse({"status": "ok"})
+
+
+@require_GET
+def versao(request):
+    return JsonResponse(
+        {"build_sha": os.environ.get("BUILD_SHA", "").strip() or "desconhecido"}
+    )
 
 
 def robots(request):

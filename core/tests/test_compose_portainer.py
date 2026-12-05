@@ -28,6 +28,12 @@ class ComposePortainerTests(SimpleTestCase):
     def test_tres_servicos(self):
         self.assertEqual(set(self.servicos), {"db", "migrate", "web"})
 
+    def test_build_sha_do_ambiente_partilhado_usa_tag(self):
+        ambiente = self.texto.split("x-stargate-env: &stargate-env\n", 1)[1].split(
+            "\nservices:\n", 1
+        )[0]
+        self.assertRegex(ambiente, r"(?m)^  BUILD_SHA: \$\{TAG\}$")
+
     def test_imagem_do_harbor_no_web_e_no_migrate(self):
         for nome in ("web", "migrate"):
             self.assertIn(f"image: {IMAGEM}:?", self.servicos[nome], nome)

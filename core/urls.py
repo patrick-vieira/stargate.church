@@ -24,4 +24,5 @@ urlpatterns = [
     path("series/<slug:serie>/<slug:episodio>/", views.episodio, name="episodio"),
     path("placar/voto/", views.placar_voto, name="placar_voto"),
     path("saude/", views.saude, name="saude"),
+    path("versao/", views.versao, name="versao"),
 ]
