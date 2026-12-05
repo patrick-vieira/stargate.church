@@ -68,7 +68,7 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined,
-    args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
+    args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
   });
   const falhas = [];
   const out = { url: URL_, data: new Date().toISOString(), limite_peso_inicial_bytes: LIMITE_BYTES, nota_fps: "swiftshader = GL por software; num portátil real os fps serão maiores. Repetir com GPU se possível." };

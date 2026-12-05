@@ -1,6 +1,6 @@
 const { chromium } = require('/home/patrck/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/home/patrck/.cache/ms-playwright/chromium-1161/chrome-linux/chrome', args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ executablePath: '/home/patrck/.cache/ms-playwright/chromium-1161/chrome-linux/chrome', args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist'] });
   for (const [w,h] of [[1920,1080],[390,844]]) {
     const p = await b.newPage({viewport:{width:w,height:h}});
     p.on('pageerror', e => console.log('ERR', w, e.message));
