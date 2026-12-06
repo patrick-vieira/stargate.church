@@ -5,6 +5,10 @@ COPY requirements.txt .
 RUN pip install --prefix=/install -r requirements.txt
 
 FROM python:3.13-slim
+# SHA completo do commit, passado pelo pipeline (--build-arg EON_BUILD_SHA=<sha40>); exposto em /versao/.
+ARG EON_BUILD_SHA=""
+LABEL org.opencontainers.image.revision=$EON_BUILD_SHA
+ENV EON_BUILD_SHA=$EON_BUILD_SHA
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DJANGO_SETTINGS_MODULE=config.settings.prod

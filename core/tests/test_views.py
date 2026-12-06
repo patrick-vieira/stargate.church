@@ -151,7 +151,7 @@ class SaudeTests(TestCase):
 
 
 class VersaoTests(TestCase):
-    @mock.patch.dict(os.environ, {"BUILD_SHA": "abc123"})
+    @mock.patch.dict(os.environ, {"BUILD_SHA": "abc123"}, clear=True)
     def test_versao_responde_200_com_build_sha_sem_login(self):
         resposta = self.client.get(reverse("core:versao"))
         self.assertFalse(resposta.wsgi_request.user.is_authenticated)
@@ -164,6 +164,28 @@ class VersaoTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.json(), {"build_sha": "desconhecido"})
 
+    @mock.patch.dict(
+        os.environ,
+        {"EON_BUILD_SHA": " " + "a" * 40 + " \n", "BUILD_SHA": "abc123"},
+        clear=True,
+    )
+    def test_sha_completo_da_imagem_tem_prioridade(self):
+        resposta = self.client.get(reverse("core:versao"))
+        self.assertEqual(resposta.json(), {"build_sha": "a" * 40})
+
+    def test_sha_da_imagem_vazio_usa_fallback(self):
+        for valor in ("", " \n"):
+            with (
+                self.subTest(valor=valor),
+                mock.patch.dict(
+                    os.environ,
+                    {"EON_BUILD_SHA": valor, "BUILD_SHA": " abc123 \n"},
+                    clear=True,
+                ),
+            ):
+                resposta = self.client.get(reverse("core:versao"))
+                self.assertEqual(resposta.json(), {"build_sha": "abc123"})
+
     def test_remove_espacos_e_trata_valores_vazios(self):
         for valor, esperado in (
             (" abc123 \n", "abc123"),
@@ -172,12 +194,12 @@ class VersaoTests(TestCase):
         ):
             with (
                 self.subTest(valor=valor),
-                mock.patch.dict(os.environ, {"BUILD_SHA": valor}),
+                mock.patch.dict(os.environ, {"BUILD_SHA": valor}, clear=True),
             ):
                 resposta = self.client.get(reverse("core:versao"))
                 self.assertEqual(resposta.json(), {"build_sha": esperado})
 
-    @mock.patch.dict(os.environ, {"BUILD_SHA": "abc123"})
+    @mock.patch.dict(os.environ, {"BUILD_SHA": "abc123"}, clear=True)
     def test_post_responde_405(self):
         resposta = self.client.post(reverse("core:versao"))
         self.assertEqual(resposta.status_code, 405)
