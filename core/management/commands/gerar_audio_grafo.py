@@ -1,4 +1,4 @@
-"""Gera e publica o áudio dos blocos, com retomada por conteúdo."""
+"""Narração pelo EasyON, sem modelo no código (STAR-92); sons só da cache."""
 
 import hashlib
 import json
@@ -6,12 +6,13 @@ import os
 import re
 import tempfile
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import urljoin
 
 import httpx
 from django.core.management.base import BaseCommand, CommandError
 
 from core.servicos import imagetools
+from noticias.easyon import ClienteEasyON, EasyONIndisponivel
 
 
 def duracao_mp3(caminho):
@@ -78,15 +79,16 @@ def ler_json(caminho):
 
 
 class Command(BaseCommand):
-    help = "Gera narrações e sons de um grafo e grava um manifesto de UUIDs."
+    help = "Narra um grafo pelo EasyON, reaproveita sons e grava o manifesto."
 
     def add_arguments(self, parser):
         parser.add_argument("--grafo", required=True, type=Path)
         parser.add_argument("--saida", required=True, type=Path)
-        parser.add_argument("--chaves", type=Path)
-        parser.add_argument("--voz")
+        parser.add_argument("--agente", help="Slug do agente do EasyON que narra.")
         parser.add_argument("--max-narracoes", type=int, default=0)
-        parser.add_argument("--max-sons", type=int, default=0)
+        parser.add_argument(
+            "--max-sons", type=int, default=0, help="Só cache; o EasyON não gera sons."
+        )
         parser.add_argument("--max-caracteres", type=int, default=0)
         parser.add_argument("--seco", action="store_true")
 
@@ -94,7 +96,7 @@ class Command(BaseCommand):
         try:
             self.executar(op)
         except (OSError, ValueError, imagetools.ImageToolsErro) as exc:
-            # Nunca reproduzir respostas, URLs ou conteúdo do arquivo de chaves.
+            # Nunca reproduzir respostas, URLs ou conteúdo das credenciais.
             raise CommandError(
                 f"Configuração ou arquivo inválido ({type(exc).__name__})."
             ) from None
@@ -127,24 +129,14 @@ class Command(BaseCommand):
         cache_path = saida.with_name(saida.name + ".cache.json")
         cache = ler_json(cache_path) if cache_path.exists() else {}
         manifesto = {}
-        chave = base = None
+        cliente = None
         if not op["seco"]:
-            if not op["chaves"] or not op["voz"]:
-                raise ValueError("Informe --chaves e --voz.")
-            cred = ler_json(op["chaves"])
-            chave, base = cred.get("api_key"), cred.get("base_url")
-            if not isinstance(chave, str) or not chave.strip():
-                raise ValueError("Chave ausente.")
-            if not isinstance(base, str) or not base.startswith(
-                ("https://", "http://")
-            ):
-                raise ValueError("Base inválida.")
-            base = base.rstrip("/")
-            if base.endswith("/v1"):
-                base = base[:-3]
+            if not op["agente"]:
+                raise ValueError("Informe --agente.")
+            cliente = ClienteEasyON()
             imagetools.configuracao()
         tentativas = dict.fromkeys(limites, 0)
-        gerados = acertos = erros = planejados = caracteres = 0
+        gerados = acertos = erros = planejados = caracteres = sons_saltados = 0
         pasta = saida.with_name(saida.name + ".audios")
         for bloco in blocos:
             item = dict.fromkeys(
@@ -159,7 +151,9 @@ class Command(BaseCommand):
                 sha = hashlib.sha256(texto.encode("utf-8")).hexdigest()
                 item[tipo + "_sha"] = sha
                 # O hash é do texto; o contexto impede reutilizar outra voz ou tipo.
-                contexto = f"{serie}:{tipo}:{op['voz'] if tipo == 'narracao' else '4s'}"
+                contexto = (
+                    f"{serie}:{tipo}:{op['agente'] if tipo == 'narracao' else '4s'}"
+                )
                 entradas = cache.setdefault(contexto, {})
                 salvo = entradas.get(sha, {})
                 if salvo.get("uuid"):
@@ -167,6 +161,9 @@ class Command(BaseCommand):
                     if tipo == "narracao":
                         item["duracao"] = salvo.get("duracao")
                     acertos += 1
+                    continue
+                if tipo == "som":
+                    sons_saltados += 1
                     continue
                 if (
                     tentativas[tipo] >= limites[tipo]
@@ -183,23 +180,9 @@ class Command(BaseCommand):
                 )
                 try:
                     if not arquivo.exists():
-                        endpoint = (
-                            "text-to-speech/" + quote(op["voz"], safe="")
-                            if tipo == "narracao"
-                            else "sound-generation"
-                        )
-                        corpo = {"text": texto}
-                        corpo.update(
-                            {"model_id": "eleven_multilingual_v2"}
-                            if tipo == "narracao"
-                            else {"duration_seconds": 4}
-                        )
-                        resp = httpx.post(
-                            f"{base}/v1/{endpoint}",
-                            headers={"xi-api-key": chave},
-                            json=corpo,
-                            timeout=120,
-                        )
+                        resposta = cliente.gerar_audio(op["agente"], texto)
+                        url = urljoin(cliente.url + "/", resposta["url"])
+                        resp = httpx.get(url, timeout=120)
                         resp.raise_for_status()
                         if not resp.content:
                             raise ValueError("Áudio vazio.")
@@ -215,7 +198,12 @@ class Command(BaseCommand):
                     gravar_json(cache_path, cache)
                     item[tipo + "_uuid"] = uuid
                     gerados += 1
-                except (httpx.HTTPError, imagetools.ImageToolsErro, ValueError) as exc:
+                except (
+                    httpx.HTTPError,
+                    imagetools.ImageToolsErro,
+                    ValueError,
+                    EasyONIndisponivel,
+                ) as exc:
                     erros += 1
                     self.stderr.write(
                         f"Bloco {bloco['id']}, {tipo}: falha ({type(exc).__name__})."
@@ -226,5 +214,6 @@ class Command(BaseCommand):
             gravar_json(saida, manifesto)
         self.stdout.write(
             f"Resumo: {gerados} publicados; {acertos} em cache; "
-            f"{erros} erros; {planejados} planejados (seco); {caracteres} caracteres."
+            f"{sons_saltados} sons_saltados; {erros} erros; "
+            f"{planejados} planejados (seco); {caracteres} caracteres."
         )

@@ -125,6 +125,8 @@ opt-in deliberado (STAR-30/31), aceites.
 
 ## Testes e Qualidade
 
+Nenhum id de modelo de IA no código: o áudio pede-se ao EasyON (STAR-92); um teste barra ids de modelo.
+
 O projeto possui comandos dedicados para assegurar a qualidade do código:
 
 - **Executar os testes (utiliza SQLite em memória):**
