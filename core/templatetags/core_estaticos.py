@@ -10,9 +10,12 @@ e o browser resolve todos os imports (estáticos e dinâmicos) pela mesma.
 
 import functools
 import json
+import re
+from pathlib import Path, PureWindowsPath
 
 from django import template
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.utils.safestring import mark_safe
 
@@ -48,3 +51,34 @@ def mapa_modulos(*pastas, **especificadores):
     texto = json.dumps(mapa(*pastas, **especificadores), ensure_ascii=False)
     texto = texto.replace("</", "<\\/")
     return mark_safe(f'<script type="importmap">{texto}</script>')
+
+
+def _ler_js(caminho):
+    arquivo = finders.find(caminho)
+    if not arquivo:
+        raise FileNotFoundError(f"JavaScript estático não encontrado: {caminho}")
+    return re.sub(
+        r"</script",
+        lambda trecho: "<\\/" + trecho.group()[2:],
+        Path(arquivo).read_text(encoding="utf-8"),
+        flags=re.IGNORECASE,
+    )
+
+
+@functools.lru_cache(maxsize=128)
+def _js_em_cache(caminho):
+    return _ler_js(caminho)
+
+
+@register.simple_tag
+def js_inline(caminho):
+    """Inclui um JS local síncrono; em produção, lê uma vez por processo."""
+    if (
+        ".." in caminho
+        or Path(caminho).is_absolute()
+        or PureWindowsPath(caminho).is_absolute()
+        or not caminho.endswith(".js")
+    ):
+        raise ValueError("O caminho deve ser relativo, sem .. e terminar em .js.")
+    conteudo = _ler_js(caminho) if settings.DEBUG else _js_em_cache(caminho)
+    return mark_safe(f"<script>{conteudo}</script>")

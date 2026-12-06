@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static core_estaticos %}<!doctype html>
 <html lang="pt-BR" data-clima="padrao">
 <head>
 <meta charset="utf-8">
@@ -56,7 +56,7 @@ h1 em{font-style:italic;color:var(--coral)}
 </style>
 <link rel="preload" href="{% static 'fonts/fraunces/fraunces-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'css/transicao.css' %}">
-<script src="{% static 'js/transicao.js' %}"></script>
+{% js_inline "js/transicao.js" %}
 </head>
 <body>
 <div class="espaco" aria-hidden="true"></div>

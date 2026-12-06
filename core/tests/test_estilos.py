@@ -18,12 +18,22 @@ class EstilosTests(TestCase):
         self.assertIn("Cookie", resposta["Vary"])
 
     def test_viagem_apenas_na_noite_estrelada(self):
+        js = (
+            Path(__file__).resolve().parents[2] / "static/js/viagem-estrelas.js"
+        ).read_text()
         for estilo in ("0", "3", "5"):
             for rota in ("/", "/noticias/", reverse("leitores:entrar")):
                 with self.subTest(estilo=estilo, rota=rota):
                     resposta = self.client.get(rota, {"estilo": estilo})
                     self.assertEqual(resposta.context["estilo_base"], estilo)
-                    for arquivo in ("css/viagem-estrelas.css", "js/viagem-estrelas.js"):
+                    self.assertNotRegex(
+                        resposta.content.decode(),
+                        r'src=["\'][^"\']*js/viagem-estrelas\.js',
+                    )
+                    for arquivo in (
+                        "css/viagem-estrelas.css",
+                        f"<script>{js}</script>",
+                    ):
                         if estilo == "3":
                             self.assertContains(resposta, arquivo)
                         else:
