@@ -10,6 +10,9 @@ const path = require("path");
 let chromium;
 try { ({ chromium } = require("playwright-core")); } catch (e) { ({ chromium } = require("playwright")); }
 
+// STAR-95: libs pesadas = runtime vendorizado (three, Rive js/wasm) e ficheiros .riv; os invólucros em js/imersivo/efeitos/ são leves
+const PESADOS = /\/lab\/vendor\/|\.wasm$|\.riv$/;
+
 const LIMITE_BYTES = 1.5 * 1024 * 1024;
 const base = (process.argv[2] || "").replace(/\/$/, "");
 const prints = process.argv[3] || "prints";
@@ -91,7 +94,7 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
       erros_iniciais: [...erros],
     };
     r.sem_scroll_horizontal = r.scrollWidth <= r.innerWidth;
-    r.pesados_no_carregamento = Object.keys(bytes.porUrl).filter((u) => /three|rive|\.wasm/.test(u));
+    r.pesados_no_carregamento = Object.keys(bytes.porUrl).filter((u) => PESADOS.test(u));
     if (!cfg.reduzido) r.fps = await fps(page);
     await rolarFim(page);
     r.estado_final = await lerEstado(page);
@@ -106,7 +109,7 @@ async function rolarTopo(page) { await page.evaluate(() => scrollTo(0, 0)); awai
       if (cfg.reduzido && !r.estado_final.reduzido) falhas.push(`${nome}: reduzido não detetado`);
     }
     if (cfg.reduzido) {
-      const pesados = Object.keys(bytes.porUrl).filter((u) => /three|rive|\.wasm/.test(u));
+      const pesados = Object.keys(bytes.porUrl).filter((u) => PESADOS.test(u));
       if (pesados.length) falhas.push(`${nome}: libs pesadas carregadas em movimento reduzido: ${pesados.join(", ")}`);
     } else if (r.pesados_no_carregamento.length) {
       falhas.push(`${nome}: libs pesadas no 1.º carregamento: ${r.pesados_no_carregamento.join(", ")}`);
