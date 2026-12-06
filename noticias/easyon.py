@@ -4,13 +4,13 @@ O contrato é PROVISÓRIO (a API E2/E3 ainda não existe) e vive só aqui:
   GET  agentes/                -> [{"slug", "nome", "voz"}, ...]
   POST agentes/<slug>/audio/   -> {"url": ..., "cache": bool}   (corpo {"texto": ...})
 A chave lê-se de um ficheiro em modo 600 e nunca aparece em logs nem em repr.
+O transporte usa httpx (STAR-93), sem User-Agent de navegador.
 """
 
-import json
 import stat
-import urllib.request
 from pathlib import Path
 
+import httpx
 from django.conf import settings
 
 TIMEOUT = 5
@@ -38,11 +38,13 @@ def _ler_chave(caminho):
     return chave
 
 
-def _transporte_urllib(metodo, url, cabecalhos, corpo, timeout):
-    dados = None if corpo is None else json.dumps(corpo).encode()
-    pedido = urllib.request.Request(url, data=dados, headers=cabecalhos, method=metodo)
-    with urllib.request.urlopen(pedido, timeout=timeout) as resposta:  # noqa: S310
-        return json.loads(resposta.read().decode())
+def _transporte_httpx(metodo, url, cabecalhos, corpo, timeout):
+    argumentos = {} if corpo is None else {"json": corpo}
+    resposta = httpx.request(
+        metodo, url, headers=cabecalhos, timeout=timeout, **argumentos
+    )
+    resposta.raise_for_status()
+    return resposta.json()
 
 
 class ClienteEasyON:
@@ -53,7 +55,7 @@ class ClienteEasyON:
             if chave_ficheiro is not None
             else settings.EASYON_API_KEY_FILE
         )
-        self._transporte = transporte or _transporte_urllib
+        self._transporte = transporte or _transporte_httpx
 
     def __repr__(self):
         return f"<ClienteEasyON url={self.url!r}>"
@@ -66,6 +68,7 @@ class ClienteEasyON:
             "Authorization": f"Bearer {chave}",
             "Accept": "application/json",
             "Content-Type": "application/json",
+            "User-Agent": "stargate.church (+https://stargate.church)",
         }
         try:
             return self._transporte(

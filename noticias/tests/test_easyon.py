@@ -2,6 +2,7 @@ import os
 import tempfile
 from unittest import mock
 
+import httpx
 from django.test import SimpleTestCase
 
 from noticias.easyon import ClienteEasyON, EasyONIndisponivel
@@ -143,13 +144,69 @@ class ClienteTests(SimpleTestCase):
         with self.assertRaisesMessage(EasyONIndisponivel, "Indisponível de propósito"):
             self.cliente(falso).agentes()
 
-    @mock.patch("urllib.request.urlopen")
-    def test_transporte_urllib(self, mock_urlopen):
+    @mock.patch("noticias.easyon.httpx.request")
+    def test_transporte_httpx_post(self, mock_request):
         mock_resposta = mock.Mock()
-        mock_resposta.read.return_value = b'{"url": "https://cdn.test/x.mp3"}'
-        mock_urlopen.return_value.__enter__.return_value = mock_resposta
+        mock_resposta.json.return_value = {"url": "https://cdn.test/x.mp3"}
+        mock_request.return_value = mock_resposta
 
         cliente = ClienteEasyON("https://easyon.test/api/", self.chave())
         resposta = cliente.gerar_audio("slug", "texto")
         self.assertEqual(resposta, {"url": "https://cdn.test/x.mp3"})
-        mock_urlopen.assert_called_once()
+        mock_request.assert_called_once_with(
+            "POST",
+            "https://easyon.test/api/agentes/slug/audio/",
+            headers={
+                "Authorization": f"Bearer {SEGREDO}",
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "User-Agent": "stargate.church (+https://stargate.church)",
+            },
+            json={"texto": "texto"},
+            timeout=5,
+        )
+        mock_resposta.raise_for_status.assert_called_once_with()
+        mock_resposta.json.assert_called_once_with()
+
+    @mock.patch("noticias.easyon.httpx.request")
+    def test_transporte_httpx_get_sem_json(self, mock_request):
+        mock_request.return_value.json.return_value = []
+        cliente = ClienteEasyON("https://easyon.test/api/", self.chave())
+
+        self.assertEqual(cliente.agentes(), [])
+
+        mock_request.assert_called_once_with(
+            "GET",
+            "https://easyon.test/api/agentes/",
+            headers={
+                "Authorization": f"Bearer {SEGREDO}",
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "User-Agent": "stargate.church (+https://stargate.church)",
+            },
+            timeout=5,
+        )
+        mock_request.return_value.raise_for_status.assert_called_once_with()
+
+    @mock.patch("noticias.easyon.httpx.request")
+    def test_transporte_httpx_403_nao_vaza_chave(self, mock_request):
+        cliente = ClienteEasyON("https://easyon.test/api/", self.chave())
+        mock_request.return_value = httpx.Response(
+            403,
+            request=httpx.Request(
+                "GET",
+                "https://easyon.test/api/agentes/",
+                headers={"Authorization": f"Bearer {SEGREDO}"},
+            ),
+            text=f"error code: 1010; Bearer {SEGREDO}",
+        )
+
+        with self.assertRaises(EasyONIndisponivel) as ctx:
+            cliente.agentes()
+
+        self.assertEqual(str(ctx.exception), "EasyON indisponível (HTTPStatusError).")
+        self.assertNotIn(SEGREDO, str(ctx.exception))
+        self.assertNotIn(SEGREDO, repr(ctx.exception))
+        self.assertNotIn(SEGREDO, repr(cliente))
+        self.assertIsNone(ctx.exception.__cause__)
+        self.assertTrue(ctx.exception.__suppress_context__)
