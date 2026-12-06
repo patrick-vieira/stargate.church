@@ -1,2 +1,7 @@
+{% load static %}
 {# STAR-39: camadas IA decorativas (static/css/camadas-ia.css + static/js/camadas-ia.js). ci = pasta em static/img; fundo/meio/frente = 1 para incluir. #}
+{% if meio %}{% with pasta='img/'|add:ci %}
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(max-width: 899px)" href="{% static pasta|add:'/meio-960.avif' %}">
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(min-width: 900px)" href="{% static pasta|add:'/meio-1920.avif' %}">
+{% endwith %}{% endif %}
 <div class="ci" data-ci="{{ ci }}" aria-hidden="true">{% if fundo %}<div class="ci-c ci-fundo"></div>{% endif %}{% if meio %}<div class="ci-c ci-meio"></div>{% endif %}{% if frente %}<div class="ci-c ci-frente"></div>{% endif %}</div>
