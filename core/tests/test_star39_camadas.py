@@ -4,7 +4,8 @@ O render do Django não aplica CSS; os testes provam o contrato no HTML, no CSS 
 1. cada imersivo (menos o placar, sem imagens por régua de design) inclui as
    camadas, decorativas;
 2. todas as imagens referenciadas existem em static/, em AVIF e WebP, 960 e 1920;
-3. meio/frente só são pedidos depois do 1.º quadro (html.ci-on);
+3. o meio dos posts carrega com a página; a frente e os objetos do meio do hub
+   só são pedidos depois do 1.º quadro (html.ci-on);
 4. com prefers-reduced-motion, pausa ou modo estático os transforms das camadas
    são anulados;
 5. a 390 px a frente tem display:none;
@@ -116,11 +117,14 @@ class CamadasCssTests(TestCase):
                         self.assertEqual(media, "@media (max-width:899px)")
                 self.assertNotIn("fundo-780", css)
 
-    def test_meio_e_frente_so_depois_do_primeiro_quadro(self):
+    def test_meio_dos_posts_sem_portao_e_frente_e_hub_apos_primeiro_quadro(self):
         for sel, corpo, _ in self.regras:
-            if re.search(r"/(meio|frente)[-a-z0-9]*-\d+\.", corpo):
+            if re.search(r"/(frente-\d+|meio-e\d+-\d+)\.", corpo):
                 with self.subTest(sel=sel):
                     self.assertTrue(sel.startswith(".ci-on "))
+            elif re.search(r"/meio-\d+\.", corpo):
+                with self.subTest(sel=sel):
+                    self.assertFalse(sel.startswith(".ci-on "))
         self.assertIn('classList.add("ci-on")', JS.read_text())
 
     def test_movimento_reduzido_anula_os_transforms(self):
