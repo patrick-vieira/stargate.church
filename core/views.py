@@ -68,7 +68,11 @@ def saude(request):
 @require_GET
 def versao(request):
     return JsonResponse(
-        {"build_sha": os.environ.get("BUILD_SHA", "").strip() or "desconhecido"}
+        {
+            "build_sha": os.environ.get("EON_BUILD_SHA", "").strip()
+            or os.environ.get("BUILD_SHA", "").strip()
+            or "desconhecido"
+        }
     )
 
 
