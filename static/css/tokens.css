@@ -17,7 +17,7 @@
   --sg-t-futuro:#B3321A; --sg-t-ia:#4947B5; --sg-t-energia:#955000;
   --sg-t-saude:#17704E; --sg-t-espaco:#5B3EB0; --sg-t-clima:#1D649E;
   /* tipografia */
-  --sg-serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sg-serif:'Fraunces','Fraunces Reserva','Fraunces Reserva Noto',Georgia,'Times New Roman',serif;
   --sg-sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --sg-fs-micro:.8125rem; --sg-fs-base:1.125rem; --sg-fs-lede:1.375rem;
   --sg-fs-h3:1.5rem; --sg-fs-h2:2.25rem; --sg-fs-h1:clamp(2.4rem,4.6vw,4.75rem); --sg-fs-hero:clamp(2.6rem,5.4vw,6rem);

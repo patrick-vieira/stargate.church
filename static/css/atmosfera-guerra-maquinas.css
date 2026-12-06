@@ -55,7 +55,7 @@
 
 /* hero */
 .ag-hero{min-height:88vh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:30px;align-items:center;padding:60px 0 50px;width:min(1180px,100% - 40px);margin-inline:auto}
-.ag-raiz .ag-hero h1{font-size:clamp(44px,7.6vw,124px);letter-spacing:-.02em;max-width:9ch}
+.ag-raiz .ag-hero h1{font-size:clamp(44px,7.6vw,124px);letter-spacing:-.02em;max-width:6.075em/* 9ch da Fraunces 600: fixo para a reserva não mudar as quebras (STAR-101) */}
 .ag-raiz .ag-hero h1 em{color:var(--alerta)}
 .ag-hero .ag-lead{max-width:44ch;margin:24px 0 0;color:var(--txt);background:rgba(7,9,13,.9);padding:8px 0}
 .ag-rolar{margin-top:28px;font:600 12px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ard)}
@@ -147,7 +147,7 @@
 .ag-campo.ag-chk input{width:22px;height:22px;accent-color:var(--alerta);margin:0}
 .ag-registro{margin:16px 0 0;font:600 14px/1.5 var(--mono);color:var(--txt);min-height:3em}
 .ag-fecho{position:relative;z-index:3;padding:50px 0 120px;text-align:center}
-.ag-fecho p{background:rgba(7,9,13,.92);display:inline-block;padding:14px 20px;margin:0 0 14px;font:18px/1.5 var(--serif);max-width:60ch}
+.ag-fecho p{background:rgba(7,9,13,.92);display:inline-block;padding:14px 20px;margin:0 0 14px;font:18px/1.5 var(--serif);max-width:35.4em/* 60ch da Fraunces 400: fixo para a reserva não mudar as quebras (STAR-101) */}
 .ag-fecho a{font:700 17px/1.3 var(--sans);display:inline-block;padding:12px 14px;margin:2px 0;background:rgba(7,9,13,.92);border-radius:8px}
 .sg-rodape{margin-top:0}
 .ag-fecho p.ag-fontes{display:block;margin:30px auto 0;max-width:70ch;font:12px/1.6 var(--mono);color:var(--ard);background:rgba(7,9,13,.9);padding:8px 12px}
