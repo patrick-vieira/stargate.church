@@ -31,7 +31,11 @@ class TransicaoTests(TestCase):
         self.assertContains(r, 'id="temas" aria-label="Temas"')
         self.assertContains(r, "css/transicao.css")
         html = r.content.decode()
-        self.assertIn('js/transicao.js"></script>', html)  # síncrono, sem defer
+        head = html.split("</head>", 1)[0]
+        js = (RAIZ / "static/js/transicao.js").read_text()
+        self.assertIn(f"<script>{js}</script>", head)
+        self.assertIn("pageswap", head)
+        self.assertNotRegex(html, r'src=["\'][^"\']*js/transicao\.js')
 
     def test_viagem_nao_reativa_as_transicoes_com_semvt(self):
         # O transicao.js desliga com @view-transition{navigation:none}; uma regra
