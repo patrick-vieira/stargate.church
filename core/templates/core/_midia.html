@@ -1,6 +1,6 @@
 {% load static %}{% if midia %}
 <section class="md-midia" aria-label="{{ midia.titulo }}: vídeo e narração" data-midia>
-<link rel="stylesheet" href="{% static 'css/midia.css' %}">
+{% if css_critico %}<link rel="stylesheet" href="{% static 'css/midia.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/midia.css' %}"></noscript>{% else %}<link rel="stylesheet" href="{% static 'css/midia.css' %}">{% endif %}
 <h2 class="md-sobrolho">Ver e ouvir</h2>
 {% if midia.video_url or midia.video %}
 <video controls preload="none" playsinline{% if midia.poster %} poster="{{ midia.poster.url }}"{% endif %}>

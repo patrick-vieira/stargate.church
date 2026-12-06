@@ -99,11 +99,11 @@
 .im-palco:has([data-efeito="linha-tempo:decadas"])::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60% 40% at 70% 20%,rgba(var(--luz-rgb),.22),transparent 70%),radial-gradient(circle,rgba(var(--luz-rgb),.35) 1px,transparent 1.6px) 0 0/30px 30px}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-ato{z-index:1}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-texto{background:rgba(var(--bg-rgb),.96);border-left:3px solid rgb(var(--luz-rgb));padding:1.25rem 1.5rem;transition:background-color .8s,border-color .8s}
-.im-palco:has([data-efeito="linha-tempo:decadas"]) .im-texto h2{font-family:var(--sg-serif,'Fraunces',Georgia,serif);font-weight:600;font-size:clamp(1.8rem,4vw,3rem);line-height:1.1;margin:0 0 .75rem;color:#EDE6D3}
+.im-palco:has([data-efeito="linha-tempo:decadas"]) .im-texto h2{font-family:var(--sg-serif,'Fraunces','Fraunces Reserva','Fraunces Reserva Noto',Georgia,serif);font-weight:600;font-size:clamp(1.8rem,4vw,3rem);line-height:1.1;margin:0 0 .75rem;color:#EDE6D3}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-texto p{margin:0;color:#EDE6D3}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-cena:not(.im-trilho){background:var(--papel);padding:1rem;color:var(--tinta)}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-estacao{background:var(--papel);color:var(--tinta);border:0;border-top:6px solid rgb(var(--luz-rgb))}
-.im-palco:has([data-efeito="linha-tempo:decadas"]) .im-estacao-titulo{font-family:var(--sg-serif,'Fraunces',Georgia,serif);font-weight:600;color:var(--tinta)}
+.im-palco:has([data-efeito="linha-tempo:decadas"]) .im-estacao-titulo{font-family:var(--sg-serif,'Fraunces','Fraunces Reserva','Fraunces Reserva Noto',Georgia,serif);font-weight:600;color:var(--tinta)}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-estacao a{color:#8F2412}
 .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-decada{color:#8F2412}
 .js .im-palco:has([data-efeito="linha-tempo:decadas"]) .im-trilho--ativo .im-estacao{opacity:.8}
@@ -111,7 +111,7 @@
 /* «Pausar» vive no fluxo do ato, no canto da cena: nunca sobre a navbar fixa (1920 e 390). */
 .im-pausa{position:relative;display:block;margin:.75rem var(--sg-gutter,1rem) 0 auto;z-index:2;font:600 .8rem/1 ui-monospace,Menlo,monospace;color:#EDE6D3;background:rgba(var(--bg-rgb,42,32,20),.95);border:1px solid rgb(var(--luz-rgb,230,196,143));border-radius:99px;padding:.6rem .9rem;min-height:2.5rem;min-width:2.5rem;cursor:pointer}
 /* Título do hub em Fraunces 600, como os h2 dos atos. */
-.im-titulo-hub{font-family:var(--sg-serif,'Fraunces',Georgia,serif);font-weight:600}
+.im-titulo-hub{font-family:var(--sg-serif,'Fraunces','Fraunces Reserva','Fraunces Reserva Noto',Georgia,serif);font-weight:600}
 /* Estações sem destino: «em breve», sem aspecto de link. */
 .im-breve{justify-self:start;font:600 .75rem/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;color:#5A4E42;border:1px dashed #5A4E42;border-radius:99px;padding:.3rem .6rem}
 .im-estacao--breve .im-estacao-titulo{color:#4A3F35}
@@ -146,7 +146,7 @@ html:not(.js) .im-chip{border-color:transparent;background:none;padding-left:0;c
 .im-previa figcaption{font-size:.9rem;margin-top:.5rem}
 .im-grelha{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;grid-template-columns:1fr;gap:.75rem;min-width:0}
 .im-post{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .6rem;min-width:0;min-height:2.75rem;box-sizing:border-box;padding:.75rem;border:1px solid var(--tinta,#1F1A17);background:#fff;overflow-wrap:anywhere}
-.im-post-num{font:600 1.25rem/1 var(--sg-serif,'Fraunces',Georgia,serif);color:#B3321A}
+.im-post-num{font:600 1.25rem/1 var(--sg-serif,'Fraunces','Fraunces Reserva','Fraunces Reserva Noto',Georgia,serif);color:#B3321A}
 .im-post-titulo{font-weight:600;color:var(--tinta,#1F1A17)}
 .im-post a.im-post-titulo{color:#B3321A;display:inline-block;min-height:2.25rem;line-height:2.25rem}
 .im-post--breve{background:transparent;border-style:dashed}

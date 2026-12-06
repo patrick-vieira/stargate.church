@@ -1,12 +1,22 @@
 {% extends "noticias/base.html" %}
 {% load static core_estaticos %}
+{% block css_cabeca %}{% fontes_preload "leis-robos-livros" %}
+{% css_inline "css/critico/leis-robos-livros.css" %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>
+{% endblock %}
+
 {% block clima %}padrao{% endblock %}
 {% block fundo_vt %}<style>html{background:#F1E8D4;--vt-fundo:#F1E8D4}body{background:#F1E8D4}</style>{% endblock %}
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
 {% block conteudo %}
-{% include "core/_narrador.html" %}
+{% include "core/_narrador.html" with css_critico=True %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:leis-robos-livros" %}
 <div class="lr-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
+{% estado_inicial "lr" linear=True %}
 <div class="lr-mesa" aria-hidden="true">{% include "core/_camadas_ia.html" with ci="leis-robos-livros" fundo=1 meio=1 frente=1 %}<div class="lr-lamp" id="lr-lamp"></div></div>
 
 <div class="lr-topo">
@@ -129,8 +139,8 @@
 {% endblock %}
 {% block newsletter %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'css/atmosfera-leis-robos-livros.css' %}">
-<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<link rel="stylesheet" href="{% static 'css/atmosfera-leis-robos-livros.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/atmosfera-leis-robos-livros.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}"></noscript>
 <script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. Nada é guardado nem enviado. #}

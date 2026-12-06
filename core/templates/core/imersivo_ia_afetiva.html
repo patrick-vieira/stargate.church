@@ -1,10 +1,20 @@
 {% extends "noticias/base.html" %}
 {% load static core_estaticos %}
+{% block css_cabeca %}{% fontes_preload "ia-afetiva" %}
+{% css_inline "css/critico/ia-afetiva.css" %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>
+{% endblock %}
+
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
 {% block conteudo %}
-{% include "core/_narrador.html" %}
+{% include "core/_narrador.html" with css_critico=True %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:ia-afetiva" %}
 <div class="aa-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
+{% estado_inicial "aa" %}
 <div class="aa-cidade ci-com-camadas" id="aa-cidade" aria-hidden="true">
   {% include "core/_camadas_ia.html" with ci="ia-afetiva" fundo=1 %}
   <canvas class="aa-cam" id="aa-cidade-cv"></canvas>
@@ -22,7 +32,7 @@
       <p class="aa-rolar" aria-hidden="true"><span>Role: a janela acende</span><span>A conversa se escreve</span></p>
     </div>
   </section>
-{% include "core/_midia.html" %}
+{% include "core/_midia.html" with css_critico=True %}
 
   <section class="aa-ato1" id="aa-ato1" aria-labelledby="aa-t-ato1">
     <div class="aa-cena">
@@ -117,8 +127,8 @@
 {% endblock %}
 {% block newsletter %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'css/atmosfera-ia-afetiva.css' %}">
-<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<link rel="stylesheet" href="{% static 'css/atmosfera-ia-afetiva.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/atmosfera-ia-afetiva.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}"></noscript>
 <script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {% mapa_modulos "js/imersivo" %}

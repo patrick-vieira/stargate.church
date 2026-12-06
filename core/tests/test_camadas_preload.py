@@ -24,7 +24,7 @@ class Preloads(HTMLParser):
 
 class ContratoPreload:
     def conferir_preloads(self, html):
-        links = Preloads(html).links
+        links = [link for link in Preloads(html).links if link.get("as") == "image"]
         self.assertEqual(len(links), 2)
         for link, media, largura in zip(
             links,

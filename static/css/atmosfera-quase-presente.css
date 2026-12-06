@@ -52,7 +52,7 @@
 .qp-veu .qp-fonte,.qp-fonte{font:13px/1.5 var(--mono);color:var(--suave);margin:0}
 
 .qp-hero{min-height:100vh;display:flex;align-items:center;padding:60px 0 70px;width:min(1180px,100% - 40px);margin-inline:auto}
-.qp-hero h1{font-size:clamp(44px,8vw,116px);letter-spacing:-.02em;max-width:9ch}
+.qp-hero h1{font-size:clamp(44px,8vw,116px);letter-spacing:-.02em;max-width:6.075em/* 9ch da Fraunces 600: fixo para a reserva não mudar as quebras (STAR-101) */}
 .qp-hero h1 em{color:var(--ciano)}
 .qp-hero .qp-lead{max-width:48ch;margin:24px 0 0;padding:16px 20px}
 .qp-rolar{margin-top:26px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
@@ -140,7 +140,7 @@
 
 .qp-ato{padding:90px 0;overflow-x:clip}
 .qp-fecho{position:relative;z-index:3;padding:50px 0 130px;text-align:center}
-.qp-fecho p{display:inline-block;padding:14px 20px;margin:0 0 14px;font:19px/1.5 var(--serif);max-width:60ch}
+.qp-fecho p{display:inline-block;padding:14px 20px;margin:0 0 14px;font:19px/1.5 var(--serif);max-width:35.4em/* 60ch da Fraunces 400: fixo para a reserva não mudar as quebras (STAR-101) */}
 .qp-fecho a,.qp-prox{font:700 17px/1.3 var(--sans);display:inline-block;padding:12px 14px;margin:2px 0;background:rgba(13,18,32,.95);border-radius:8px}
 .qp-fecho p.qp-fontes{display:block;margin:26px auto 0;max-width:72ch;font:12px/1.6 var(--mono);color:#CBD5E6;padding:8px 12px}
 .qp-fontes::before,.qp-fontes::after{display:none}

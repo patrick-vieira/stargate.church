@@ -729,7 +729,11 @@ class AtmosferaMaquinaFriaTests(TestCase):
         self.assertContains(r, "Interrupção humana: não configurada.")
         self.assertContains(r, 'id="am-corredor"')
         self.assertContains(r, 'id="am-g-valor"')
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
         self.assertNotContains(r, "cdn.")
 
     def test_fonte_fraunces_e_licenca_em_static(self):
@@ -810,7 +814,11 @@ class AtmosferaGuerraMaquinasTests(TestCase):
         self.assertContains(r, "Interromper o sistema")
         self.assertContains(r, "Ficção · 2")
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
 
     def test_maquina_fria_continua_no_seu_template(self):
         from django.core.management import call_command
@@ -881,7 +889,11 @@ class AtmosferaSerHumanoTests(TestCase):
         self.assertContains(r, "Ficção · 3")
         self.assertContains(r, "Em todos os casos, direitos de pessoas reais")
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
 
     def test_rodape_sem_temas_nao_mostra_o_titulo_temas(self):
         r = self.client.get(reverse("core:imersivo", args=["o-que-e-ser-humano"]))
@@ -962,7 +974,11 @@ class AtmosferaEscolhasTests(TestCase):
         self.assertContains(r, "Limpar caminho")
         self.assertContains(r, "Salvar meu caminho neste aparelho")
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
 
     def test_sem_gravacao_no_servidor(self):
         r = self.client.get(reverse("core:imersivo", args=["escolhas-da-maquina"]))
@@ -1036,7 +1052,11 @@ class AtmosferaPlacarTests(TestCase):
         self.assertContains(r, "Se aproximaram")
         self.assertNotContains(r, "Aproximaram-se")
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
         self.assertNotContains(r, "simulad")
         self.assertNotContains(r, "<img")
 
@@ -1152,7 +1172,11 @@ class AtmosferaIaAfetivaTests(TestCase):
         self.assertContains(r, "Comparação entre a ficção e os assistentes de 2026")
         self.assertContains(r, "som (em breve)")
         self.assertContains(r, "diálogo inventado")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
         self.assertNotContains(r, "cdn.")
         self.assertNotContains(r, "http://")
 
@@ -1237,7 +1261,11 @@ class AtmosferaLeisRobosLivrosTests(TestCase):
         self.assertContains(r, "pausar movimento")
         self.assertContains(r, reverse("core:imersivo", args=["escolhas-da-maquina"]))
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
         self.assertNotContains(r, "http://")
 
     def test_narrador_na_era_0_de_1920(self):
@@ -1329,7 +1357,11 @@ class AtmosferaQuasePresenteTests(TestCase):
         self.assertContains(r, 'href="/series/ia-na-ficcao/">← Voltar ao hub da série')
         self.assertNotContains(r, "nesta onda")
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
         self.assertNotContains(r, "http://")
 
     def test_sem_gravacao_no_servidor(self):
@@ -1344,7 +1376,13 @@ class AtmosferaQuasePresenteTests(TestCase):
         self.assertNotIn("|safe", html)
         self.assertNotIn("mark_safe", html)
         self.assertNotIn("javascript:", html)
-        self.assertNotRegex(html, r"\son[a-z]+\s*=")
+        # O único handler permitido é o carregamento assíncrono das folhas.
+        sem_css_onload = re.sub(
+            r'(<link rel="stylesheet"[^>]* media="print") onload="this.media=\'all\'"',
+            r"\1",
+            html,
+        )
+        self.assertNotRegex(sem_css_onload, r"\son[a-z]+\s*=")
 
     def test_css_escopado_e_reduzido(self):
         css = (self._raiz() / "static/css/atmosfera-quase-presente.css").read_text()

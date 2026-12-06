@@ -1,13 +1,23 @@
 {% extends "noticias/base.html" %}
 {% load static core_estaticos %}
+{% block css_cabeca %}{% fontes_preload "placar" %}
+{% css_inline "css/critico/placar.css" %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>
+{% endblock %}
+
 {% block clima %}padrao{% endblock %}
 {% block fundo_vt %}<style>html{background:#F6F1E6;--vt-fundo:#F6F1E6}body{background:#F6F1E6}</style>{% endblock %}
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
 {% block conteudo %}
-{% include "core/_narrador.html" %}
+{% include "core/_narrador.html" with css_critico=True %}
 <style>.nr-narrador{--nr-base:76px}@media (max-width:600px){.nr-narrador{--nr-base:72px}}</style>
 {% for ato in atos %}{% if ato.efeito == "atmosfera:placar" %}
 <div class="pl-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
+{% estado_inicial "pl" %}
 
 <div class="pl-topo" id="pl-topo">
   <a href="{% url 'core:home' %}"><span class="pl-longo">A IA na ficção · 8</span><span class="pl-curto">Ficção · 8</span></a>
@@ -23,7 +33,7 @@
       <p class="pl-rolar" aria-hidden="true">Role: a luz sobe e o mapa assenta</p>
     </div>
   </section>
-  <div class="pl-noite">{% include "core/_midia.html" %}</div>
+  <div class="pl-noite">{% include "core/_midia.html" with css_critico=True %}</div>
   <div class="pl-alvorada" aria-hidden="true"></div>
 
   <div class="pl-miolo pl-corpo">
@@ -149,7 +159,7 @@
 {% endblock %}
 {% block newsletter %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'css/atmosfera-placar.css' %}">
+<link rel="stylesheet" href="{% static 'css/atmosfera-placar.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/atmosfera-placar.css' %}"></noscript>
 <script>document.documentElement.classList.add("js")</script>
 {# Sem biblioteca: SVG gerado pelo JS a partir do json_script. A única rede é o POST do voto. #}
 {% mapa_modulos "js/imersivo" %}

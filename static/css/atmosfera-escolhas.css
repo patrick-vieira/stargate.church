@@ -43,7 +43,7 @@
 .em-veu .em-fonte,.em-fonte{font:13px/1.5 var(--mono);color:var(--suave);margin:0}
 
 .em-hero{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;padding:60px 0 60px;width:min(1180px,100% - 40px);margin-inline:auto}
-.em-hero h1{font-size:clamp(44px,8vw,116px);letter-spacing:-.02em;max-width:8ch}
+.em-hero h1{font-size:clamp(44px,8vw,116px);letter-spacing:-.02em;max-width:5.4em/* 8ch da Fraunces 600: fixo para a reserva não mudar as quebras (STAR-101) */}
 .em-hero h1 em{color:var(--menta)}
 .em-hero .em-lead{max-width:46ch;margin:24px 0 0;padding:16px 20px}
 .em-rolar{margin-top:26px;font:600 12px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#CFCBE6}
@@ -135,7 +135,7 @@
 .em-finais .em-rasc{display:inline-block;padding:6px 10px;background:rgba(13,16,34,.95);border-radius:8px;color:#CFCBE6}
 
 .em-fecho{position:relative;z-index:3;padding:50px 0 130px;text-align:center}
-.em-fecho p{display:inline-block;padding:14px 20px;margin:0 0 14px;font:19px/1.5 var(--serif);max-width:60ch}
+.em-fecho p{display:inline-block;padding:14px 20px;margin:0 0 14px;font:19px/1.5 var(--serif);max-width:35.4em/* 60ch da Fraunces 400: fixo para a reserva não mudar as quebras (STAR-101) */}
 .em-fecho a,.em-prox{font:700 17px/1.3 var(--sans);display:inline-block;padding:12px 14px;margin:2px 0;background:rgba(13,16,34,.95);border-radius:8px}
 .em-fecho p.em-fontes{display:block;margin:26px auto 0;max-width:72ch;font:12px/1.6 var(--mono);color:#CFCBE6;padding:8px 12px}
 

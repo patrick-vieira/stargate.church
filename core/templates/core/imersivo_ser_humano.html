@@ -1,10 +1,20 @@
 {% extends "noticias/base.html" %}
 {% load static core_estaticos %}
+{% block css_cabeca %}{% fontes_preload "ser-humano" %}
+{% css_inline "css/critico/ser-humano.css" %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>
+{% endblock %}
+
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
 {% block conteudo %}
-{% include "core/_narrador.html" %}
+{% include "core/_narrador.html" with css_critico=True %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:ser-humano" %}
 <div class="sh-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
+{% estado_inicial "sh" %}
 <div class="sh-sala" id="sh-sala" aria-hidden="true">
   <div class="sh-arte"></div>
   <div class="sh-sil" style="left:58%;width:15vw;height:62vh;--v:.5"></div>
@@ -30,7 +40,7 @@
       <p class="sh-rolar" aria-hidden="true"><span>Mova o cursor: o vidro reflete</span><span class="sh-ponto"> · </span><span>role: os painéis deslizam</span></p>
     </div>
   </section>
-{% include "core/_midia.html" %}
+{% include "core/_midia.html" with css_critico=True %}
 
   <section class="sh-ato" id="sh-ato1" aria-labelledby="sh-t-ato1">
     <div class="sh-miolo sh-duas">
@@ -117,8 +127,8 @@
 {% endblock %}
 {% block newsletter %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'css/atmosfera-ser-humano.css' %}">
-<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<link rel="stylesheet" href="{% static 'css/atmosfera-ser-humano.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/atmosfera-ser-humano.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}"></noscript>
 <script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: o efeito é CSS e JS próprio. #}
