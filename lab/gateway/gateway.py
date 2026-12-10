@@ -256,6 +256,7 @@ def fixed_transport(credential_loader):
             headers={
                 "Authorization": "Bearer " + credential_loader(provider),
                 "Content-Type": "application/json",
+                "User-Agent": "easyon-lab/pesq-42",
             },
         )
         try:
