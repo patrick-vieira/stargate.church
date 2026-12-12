@@ -1,0 +1,1 @@
+{% if fontes %}<ul class="vd-fonte" aria-label="Fontes deste trecho">{% for fonte in fontes %}<li><a href="{{ fonte.url }}" rel="noopener noreferrer">{{ fonte.titulo }}</a> · {{ fonte.data }}. {{ fonte.nota }}</li>{% endfor %}</ul>{% endif %}

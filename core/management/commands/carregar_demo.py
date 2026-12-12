@@ -1,4 +1,4 @@
-"""Carrega o conteúdo de demonstração: notícias e a série «A IA na ficção» (0–9).
+"""Carrega o conteúdo de demonstração: notícias e a série «A IA na ficção» (0–8).
 
 Uso: manage.py carregar_demo [--settings=...]
 
@@ -25,7 +25,6 @@ FIXTURES = [
     "placar_post",
     "ia_afetiva",
     "imersivo_hub",
-    "maquinas_vida",
     "serie_ia_na_ficcao",
 ]
 

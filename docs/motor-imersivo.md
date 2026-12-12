@@ -186,32 +186,51 @@ Imagens IA originais (Codex), por post, em 3 camadas: `fundo` (cena 16:9), `meio
 - **Prédios antigos**: com as camadas, `.ci-com-camadas` no contentor esconde a cidade desenhada do post 4 (canvas `.aa-cam`) e a do post 7 (`.qp-cam`), que ficavam por cima da cena pintada. No post 4 a `.aa-janela` fica invisível mas segue como fonte da luz quente nos cartões; «a janela acende» passa ao fundo pintado, que aquece com o scroll (opacidade fixa em movimento reduzido).
 - **Peso medido** (runserver, sem compressão): 1.º carregamento a 390 px entre 284 e 332 KB por página (antes: 254–297 KB). Testes: `core/tests/test_star39_camadas.py`.
 
-## Máquinas e a vida (`atmosfera:vida`, STAR-98)
+## Três candidatas em rascunho (`atmosfera:vida`, STAR-98)
 
-Post 9 da série «A IA na ficção», slug `maquinas-e-a-vida`. Fixture
-`maquinas_vida.json`: post 45 e ato 451; episódio 10 (número 9) em
-`serie_ia_na_ficcao.json`. PKs conferidas nas fixtures anteriores. O comando
-`carregar_demo` e o pré-deploy carregam o post antes da série; nenhuma carga
-em banco vivo faz parte da entrega. Migration 0018 acrescenta somente a choice
-`Ato.Efeito.ATMOSFERA_VIDA`, sem nova coluna; nenhum parâmetro é aceito.
+Adendo editorial de 11/12: a seleção anterior foi superada. As três propostas
+completas ficam DRAFT para escolha posterior, sem publicação automática:
 
-Template `imersivo_vida.html`, CSS `atmosfera-vida.css`, módulo
-`atmosfera-vida.js`. Cena SVG original de vaso/muda/bancada, sem imagens de
-obras, vídeos ou bibliotecas novas. Hero, três atos, fontes datadas e fecho
-saem completos no HTML. A cena é estática; o módulo apenas registra o efeito
-no diagnóstico do motor, sem loop ou animação para pausar. O narrador existente
-mantém seu SVG e carrega Rive apenas depois da carga e da primeira interação;
-movimento reduzido não carrega seu runtime.
+1. `maquinas-e-a-vida` — Máquinas que ajudam a vida a continuar.
+2. `uma-pergunta-antes-da-ordem` — Uma pergunta antes de uma ordem.
+3. `aprender-a-viver-junto` — Aprender a viver junto.
 
-Quatro radios nativos (`Todos`, `Reparar`, `Cooperar`, `Escutar`) filtram somente
-os três cartões de leitura, por `:has()` escopado em `.vd-mapa`. Atos e fontes
-não somem. Sem suporte a `:has()` os controles ficam ocultos e os três cartões
-visíveis; sem JS tudo permanece legível. Nenhuma preferência é armazenada.
+`core/candidatos.py` tem whitelist explícita dos três JSONs e das três cenas.
+Não aceita caminho de request, banco ou JSON como template arbitrário. Todos os
+parágrafos são texto comum via autoescape; JSON não é marcado safe. Uma única
+choice `Ato.Efeito.ATMOSFERA_VIDA` (migration 0018, só choice/sem coluna) e um
+único template `imersivo_vida.html` servem as três páginas. Fontes datadas ficam
+junto aos trechos que sustentam. Não há rota especial de preview.
 
-No hub, a nona estação fica em fluxo após a faixa com as oito coordenadas
-originais. Usa a categoria global existente `cuida`, sem novos chips globais.
-Sua URL vem da lista já filtrada de episódios/post publicados; um rascunho
-mostra «Em breve». O filtro CSS do hub também alcança esse cartão, mas a
-cronologia animada mantém suas cinco eras e oito coordenadas anteriores.
-O texto explica que a nova estação segue a faixa. Conferência visual e peso
-real de rede são posteriores, com Hagoromo: testes estruturais não os medem.
+A fixture separada `candidatas_star98.json` contém posts 45/46/47 e atos
+451/461/471, todos os posts `publicado: false`, sem episódios associados.
+Ela NÃO entra em `carregar_demo` nem no pré-deploy. Carregar duas vezes as três
+não duplica registros nem publica. A fixture antiga de opção única foi retirada;
+a série pública e o hub permanecem com oito posts e sem anúncio da nona estação.
+Nenhuma fixture foi aplicada ao banco vivo nesta entrega.
+
+Texto, cena SVG original e quatro chips locais estão completos. Os chips
+`Todos` + três caminhos da candidata filtram só três cartões por :has(); nunca
+ocultam atos/fontes. Sem suporte, todos os cartões aparecem e controles ficam
+ocultos. Sem JS, todo texto continua presente. As cenas são estáticas, sem loop
+ou animação prometida. O narrador preexistente só carrega Rive após load e a
+primeira interação; movimento reduzido retorna antes do runtime.
+
+Exportar os três MD dos mesmos dados da página (sem banco e sem publicar):
+`python scripts/exportar_candidatas_star98.py <pasta-local-de-saida>`.
+Os MD são artefatos de revisão individual, identificados DRAFT, sem URL pública
+de episódio habilitada. PNG de cena por rasterização offline é ilustrativo,
+não screenshot nem validação do layout responsivo.
+
+**Ativação futura, não executada:** após escolha explícita, revisar somente a
+candidata escolhida, vinculá-la a um único episódio número 9 pelo fluxo editorial
+normal e aprovar a publicação do post/episódio. A integração do cartão/categoria
+do hub pertence àquela decisão; não se criam três episódios número 9 nem se
+ativa nada ao carregar os rascunhos. Os testes habilitam cada candidata só na
+base SQLite descartável e provam o render completo e a elegibilidade normal.
+
+Padrão atual: rotas das candidatas retornam 404; sem descoberta no portal, hub,
+museu, notícias ou sitemap. O projeto não possui feed público; URLs de feed/rss/
+atom inexistentes seguem 404. Nenhum gerador CSS crítico ou token foi alterado.
+Peso inicial é estimativa estática; rede real, FPS/LCP/CLS e visual em 390/1920 ficam
+para a validação autorizada posteriormente. As candidatas usam CSS bloqueante.

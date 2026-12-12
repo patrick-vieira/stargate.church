@@ -7,7 +7,7 @@ from core.management.commands.carregar_demo import FIXTURES
 from core.models import Episodio, PostImersivo, Serie
 from noticias.models import Artigo
 
-# Slugs dos episódios 0–9 (os mesmos do scripts/predeploy_star67.py).
+# Slugs dos episódios 0–8 (os mesmos do scripts/predeploy_star67.py).
 EPISODIOS = [
     "a-serie",
     "a-maquina-fria",
@@ -18,7 +18,6 @@ EPISODIOS = [
     "escolhas-da-maquina",
     "o-quase-presente",
     "o-placar",
-    "maquinas-e-a-vida",
 ]
 
 
@@ -46,12 +45,12 @@ class CarregarDemoTests(TestCase):
     def test_idempotente(self):
         self.assertEqual(self._contar(), self.contagens)
 
-    def test_uma_serie_dez_episodios(self):
+    def test_uma_serie_nove_episodios(self):
         self.assertEqual(Serie.objects.count(), 1)
-        self.assertEqual(Episodio.objects.count(), 10)
+        self.assertEqual(Episodio.objects.count(), 9)
         serie = Serie.objects.get(slug="ia-na-ficcao")
         self.assertEqual(
-            list(serie.episodios.values_list("numero", flat=True)), list(range(10))
+            list(serie.episodios.values_list("numero", flat=True)), list(range(9))
         )
         self.assertTrue(Artigo.objects.exists())
 

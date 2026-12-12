@@ -1,0 +1,120 @@
+{
+  "titulo": "Aprender a viver junto",
+  "slug": "aprender-a-viver-junto",
+  "subtitulo": "Uma ilha imaginária para pensar a ajuda que começa pela atenção ao lugar.",
+  "nota": "Leitura editorial de uma obra de ficção. As perguntas, os princípios e as cenas desta página são propostas originais do Stargate; não descrevem capacidades demonstradas da inteligência artificial atual.",
+  "cartoes": [
+    {
+      "rotulo": "Observar",
+      "titulo": "Conhecer antes de mudar",
+      "obra": "The Wild Robot",
+      "ano": 2024,
+      "ato": "observar"
+    },
+    {
+      "rotulo": "Cooperar",
+      "titulo": "Participar da ajuda",
+      "obra": "The Wild Robot",
+      "ano": 2024,
+      "ato": "cooperar"
+    },
+    {
+      "rotulo": "Conviver",
+      "titulo": "Poder rever o combinado",
+      "obra": "The Wild Robot",
+      "ano": 2024,
+      "ato": "conviver"
+    }
+  ],
+  "cena": {
+    "descricao": "Ilha abstrata original vista de cima: três pedras, três percursos de água e uma clareira com margem aberta. Geometria própria, sem Roz, animais, personagens, cenários, enquadramentos ou símbolos reconhecíveis das obras. Paleta de azul de chuva, areia clara e luz dourada discreta. Não reproduzir a estética pictórica ou composição de uma cena do filme.",
+    "legenda": "Ilha e caminhos de água: ilustração geométrica original do Stargate, criada como metáfora editorial. Não é cena da obra nem simulação científica.",
+    "template": "core/cenas/ilha.svg"
+  },
+  "fontes_hero": [
+    {
+      "titulo": "DreamWorks — The Wild Robot, página oficial do filme",
+      "url": "https://www.dreamworks.com/movies/the-wild-robot",
+      "data": "2024",
+      "nota": "Ano da obra informado na página, sem data editorial explícita; consulta em 11/12/2026. Confirma roteiro/direção e adaptação."
+    },
+    {
+      "titulo": "Hachette / Little, Brown — The Wild Robot, Peter Brown",
+      "url": "https://www.hachettebookgroup.com/titles/peter-brown/the-wild-robot/9780316381994/",
+      "data": "2016-04-05",
+      "nota": "Data da edição do livro, não data editorial da página. Confirma autoria e publicação; consulta em 11/12/2026."
+    }
+  ],
+  "numero": 3,
+  "periodo": "2016–2024",
+  "lead": "Uma ilha imaginária para pensar a ajuda que começa pela atenção ao lugar.",
+  "hero_titulo": "Antes de intervir, reconhecer o lugar",
+  "hero": [
+    "Uma ferramenta pode chegar pronta, mas o lugar aonde ela chega já tem uma história. Há ritmos, caminhos, necessidades e formas de convivência que não nasceram com ela. Antes de perguntar o que a tecnologia consegue fazer, vale perguntar a que vida ela vai se juntar.",
+    "The Wild Robot, filme de 2024 escrito e dirigido por Chris Sanders, adapta o livro de Peter Brown publicado em 2016. Partimos dessa ficção para propor três gestos: observar antes de agir, cooperar sem ocupar todo o espaço e deixar aberta a possibilidade de mudança."
+  ],
+  "fecho_titulo": "Uma ajuda que deixe espaço",
+  "fecho": [
+    "Observar, cooperar, conviver. A contribuição desta história para a nossa conversa está nas perguntas que ela permite fazer, não numa previsão sobre máquinas que sentirão como personagens.",
+    "Podemos imaginar um futuro em que a tecnologia tenha um papel útil sem ocupar o centro de toda relação. Para isso, este ensaio propõe atenção ao contexto, participação de quem recebe a ajuda e liberdade para rever o combinado. A promessa positiva é essa abertura: construir ferramentas que deixem mais espaço para a vida de quem as usa."
+  ],
+  "atos": [
+    {
+      "id": "observar",
+      "titulo": "Observar: o lugar não começa na nossa chegada",
+      "paragrafos": [
+        "Na sinopse oficial do filme, Roz chega a uma ilha depois de um naufrágio e precisa se adaptar ao ambiente. Esse ponto de partida nos interessa porque muda a ordem da pergunta: o desafio começa pelo que existe ao redor, antes de qualquer plano de ajuda.",
+        "Nossa leitura editorial é simples: chegar com uma solução não dispensa conhecer o problema. Uma rotina que parece lenta pode reservar tempo para uma conversa importante. Um caminho que parece irregular pode ser o que permite a alguém passar. O que uma ferramenta deixa de perceber também precisa entrar na decisão sobre seu uso.",
+        "Na ilha imaginária desta página, a água já encontra seus caminhos entre três pedras. O primeiro gesto é acompanhar esse percurso. Não há medidor de eficiência nem nota para a paisagem: há espaço para reparar no que já funciona."
+      ],
+      "pergunta": "O que você precisaria conhecer sobre um lugar antes de propor uma mudança nele?",
+      "principio": "compreender o contexto e ouvir quem será afetado vêm antes de escolher a intervenção.",
+      "fontes": [
+        {
+          "titulo": "Universal Pictures Home Entertainment — The Wild Robot Press Release",
+          "url": "https://www.universalpicturesathome.com/press-release/the-wild-robot-press-release",
+          "data": "2024-10-14",
+          "nota": "Comunicado oficial datado: adaptação, naufrágio, relações com os animais e direção de Chris Sanders."
+        }
+      ]
+    },
+    {
+      "id": "cooperar",
+      "titulo": "Cooperar: ajudar sem tomar o lugar de todos",
+      "paragrafos": [
+        "O comunicado do estúdio descreve a formação de vínculos entre Roz e os animais da ilha, incluindo o cuidado com um filhote de ganso órfão. São relações construídas pela narrativa, não evidências sobre o que robôs reais sentem ou compreendem.",
+        "A pergunta que trazemos desse encontro é sobre participação. Se uma ajuda muda a vida de outras pessoas, elas devem ter lugar para dizer do que precisam, o que valorizam e o que preferem manter. A promessa de poupar trabalho pode ser boa; ainda assim, quem recebe a ajuda precisa poder influenciar seus limites.",
+        "Nesta cena original, nenhum caminho da água substitui os outros. Três percursos chegam a uma área comum e continuam reconhecíveis. A imagem não pretende simular um ecossistema. Ela oferece uma forma de conversar sobre cooperação: contribuir para algo compartilhado sem apagar quem já participa."
+      ],
+      "pergunta": "Quem precisa participar da decisão para que uma ajuda seja também uma escolha de quem a recebe?",
+      "principio": "ajuda deve ampliar a participação e preservar a possibilidade de recusa.",
+      "fontes": [
+        {
+          "titulo": "Universal Pictures Home Entertainment — The Wild Robot Press Release",
+          "url": "https://www.universalpicturesathome.com/press-release/the-wild-robot-press-release",
+          "data": "2024-10-14",
+          "nota": "Comunicado oficial datado: adaptação, naufrágio, relações com os animais e direção de Chris Sanders."
+        }
+      ]
+    },
+    {
+      "id": "conviver",
+      "titulo": "Conviver: deixar espaço para rever o combinado",
+      "paragrafos": [
+        "O livro que deu origem à adaptação foi publicado por Little, Brown Books for Young Readers em 5 de abril de 2016. A passagem entre livro e filme nos lembra, por si só, que uma ideia pode ganhar outras formas. Aqui, usamos essa abertura para fazer nossa terceira pergunta, sem atribuí-la ao autor ou ao diretor.",
+        "Como seria uma convivência em que o primeiro acordo não se torna uma obrigação para sempre? Talvez uma ferramenta útil num momento deixe de ser necessária em outro. Talvez precise mudar de função, de ritmo ou de lugar. Nossa proposta editorial é tratar essa revisão como parte do cuidado: combinar, observar o efeito e manter aberta uma saída compreensível.",
+        "Na ilha desenhada para este ensaio, a margem permanece aberta. Não há portão que se feche quando a água chega, nem prêmio para quem escolhe um percurso. A clareira oferece espaço para que o leitor imagine outro arranjo. Conviver também pode significar saber quando recuar."
+      ],
+      "pergunta": "O que precisaria continuar reversível para que você se sentisse livre numa relação com uma ferramenta?",
+      "principio": "avaliar a ajuda inclui poder ajustá-la, interrompê-la ou escolher outro caminho.",
+      "fontes": [
+        {
+          "titulo": "Hachette / Little, Brown — The Wild Robot, Peter Brown",
+          "url": "https://www.hachettebookgroup.com/titles/peter-brown/the-wild-robot/9780316381994/",
+          "data": "2016-04-05",
+          "nota": "Data da edição do livro, não data editorial da página. Confirma autoria e publicação; consulta em 11/12/2026."
+        }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,6 @@ FIXTURES = [
     "quase_presente",
     "leis_robos_livros",
     "placar_post",
-    "maquinas_vida",
     "serie_ia_na_ficcao",
 ]
 
@@ -21,10 +20,10 @@ FIXTURES = [
 class SerieFixtureTests(TestCase):
     fixtures = FIXTURES
 
-    def test_episodios_0_a_9(self):
+    def test_episodios_0_a_8(self):
         serie = Serie.objects.get(slug="ia-na-ficcao")
         self.assertEqual(
-            list(serie.episodios.values_list("numero", flat=True)), list(range(10))
+            list(serie.episodios.values_list("numero", flat=True)), list(range(9))
         )
 
     def test_episodio_zero_e_o_hub(self):
@@ -82,7 +81,7 @@ class RotasTests(TestCase):
 
     def test_hub_sobrolho_e_h1_da_serie(self):
         r = self.client.get("/series/ia-na-ficcao/")
-        self.assertContains(r, "Série · 9 posts · 1920 → 2026")
+        self.assertContains(r, "Série · 8 posts · 1920 → 2026")
         self.assertNotContains(r, "Post imersivo")
         self.assertContains(r, '<h1 class="im-titulo-hub">')
 

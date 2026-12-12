@@ -4,25 +4,25 @@ import json
 import posixpath
 import re
 from collections import Counter
+from html import unescape
 from html.parser import HTMLParser
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.test import TestCase
+from django.utils.html import strip_tags
 
+from core import candidatos
 from core.management.commands.carregar_demo import FIXTURES
 from core.models import Ato, Episodio, PostImersivo, Serie
+from scripts.exportar_candidatas_star98 import markdown
 
-SLUG = "maquinas-e-a-vida"
-URL = f"/series/ia-na-ficcao/{SLUG}/"
-FONTES = {
-    "https://movies.disney.com/wall-e",
-    "https://us.macmillan.com/books/9781250236210/apsalmforthewildbuilt/",
-    "https://www.universalpicturesathome.com/press-release/the-wild-robot-press-release",
-    "https://us.macmillan.com/series/monkrobot",
-}
+SLUGS = tuple(candidatos.CANDIDATOS)
 
 
 class Elementos(HTMLParser):
@@ -77,162 +77,261 @@ def inventario(html):
     }
 
 
-class VidaTests(TestCase):
-    fixtures = FIXTURES
+class CandidatasTests(TestCase):
+    fixtures = [*FIXTURES, "candidatas_star98"]
 
-    def setUp(self):
-        self.resposta = self.client.get(URL)
-        self.html = self.resposta.content.decode()
-        self.parser = Elementos()
-        self.parser.feed(self.html)
-
-    def test_episodio_nove_e_rota_do_motor(self):
-        self.assertEqual(self.resposta.status_code, 200)
-        self.assertTemplateUsed(self.resposta, "core/imersivo_vida.html")
-        episodio = Episodio.objects.get(slug=SLUG)
-        self.assertEqual(episodio.numero, 9)
-        self.assertEqual(episodio.post.slug, SLUG)
-        self.assertContains(self.resposta, 'data-efeito="atmosfera:vida"')
-        self.assertRedirects(
-            self.client.get(f"/imersivo/{SLUG}/"), URL, status_code=301
+    def habilitar_so_no_teste(self, slug):
+        PostImersivo.objects.filter(slug__in=SLUGS).update(publicado=False)
+        Episodio.objects.filter(numero=9).delete()
+        post = PostImersivo.objects.get(slug=slug)
+        post.publicado = True
+        post.save(update_fields=["publicado"])
+        return Episodio.objects.create(
+            serie=Serie.objects.get(slug="ia-na-ficcao"),
+            numero=9,
+            slug=slug,
+            titulo=post.titulo,
+            post=post,
+            publicado=True,
         )
 
-    def test_publicacao_de_post_episodio_e_serie_e_respeitada(self):
-        for modelo, filtro in (
-            (PostImersivo, {"slug": SLUG}),
-            (Episodio, {"slug": SLUG}),
-            (Serie, {"slug": "ia-na-ficcao"}),
-        ):
-            with self.subTest(modelo=modelo):
-                modelo.objects.filter(**filtro).update(publicado=False)
-                self.assertEqual(self.client.get(URL).status_code, 404)
-                if modelo is Serie:
-                    hub = self.client.get("/series/ia-na-ficcao/")
-                    self.assertEqual(hub.status_code, 404)
-                    self.assertNotContains(hub, f'href="{URL}"', status_code=404)
-                modelo.objects.filter(**filtro).update(publicado=True)
+    def test_fixture_tem_tres_posts_draft_sem_episodios(self):
+        self.assertEqual(PostImersivo.objects.filter(slug__in=SLUGS).count(), 3)
+        self.assertFalse(PostImersivo.publicados().filter(slug__in=SLUGS).exists())
+        self.assertFalse(Episodio.objects.filter(post__slug__in=SLUGS).exists())
+        self.assertNotIn("candidatas_star98", FIXTURES)
+        self.assertEqual(Episodio.objects.count(), 9)  # hub zero + oito públicos
+        for slug in SLUGS:
+            ato = Ato.objects.get(post__slug=slug)
+            ato.full_clean()
+            self.assertEqual(ato.efeito, "atmosfera:vida")
+            self.assertEqual(ato.reduzido, "estatico")
 
-    def test_tres_atos_e_fontes_completos_no_html(self):
-        for texto in (
-            "O que vale a pena fazer crescer?",
-            "Reparar",
-            "Cooperar",
-            "Escutar",
-            "WALL·E",
-            "Andrew Stanton",
-            "2008",
-            "The Wild Robot",
-            "Chris Sanders",
-            "2024",
-            "A Psalm for the Wild-Built",
-            "Becky Chambers",
-            "2021",
-            "Não é uma descrição das capacidades atuais da IA.",
-            "A ajuda deve deixar espaço",
-            "Princípio editorial proposto",
-            "Voltar ao índice da série",
-            "Revisitar O placar",
-        ):
-            self.assertContains(self.resposta, texto)
-        links = {a.get("href") for tag, a in self.parser.elementos if tag == "a"}
-        self.assertLessEqual(FONTES, links)
-        self.assertIn("/series/ia-na-ficcao/", links)
-        self.assertIn("/series/ia-na-ficcao/o-placar/", links)
-        self.assertEqual(self.html.count('class="vd-ato"'), 3)
-
-    def test_chips_nativos_e_cartoes_com_destinos_unicos(self):
-        radios = [
-            a
-            for tag, a in self.parser.elementos
-            if tag == "input" and a.get("type") == "radio"
-        ]
-        self.assertEqual(len(radios), 4)
-        self.assertEqual({a["name"] for a in radios}, {"vd-caminho"})
-        self.assertEqual([a["id"] for a in radios if "checked" in a], ["vd-todos"])
-        labels = {
-            a["for"]
-            for tag, a in self.parser.elementos
-            if tag == "label" and "for" in a
-        }
-        self.assertLessEqual({a["id"] for a in radios}, labels)
-        ids = [a["id"] for _, a in self.parser.elementos if "id" in a]
-        self.assertEqual(len(ids), len(set(ids)))
-        cartoes = [
-            a
-            for tag, a in self.parser.elementos
-            if tag == "article" and "data-caminho" in a
-        ]
+    def test_carga_das_tres_e_idempotente_sem_publicar(self):
+        ids = list(
+            PostImersivo.objects.filter(slug__in=SLUGS).values_list("pk", flat=True)
+        )
+        call_command("loaddata", "candidatas_star98", verbosity=0, stdout=StringIO())
         self.assertEqual(
-            Counter(a["data-caminho"] for a in cartoes),
-            Counter(["reparar", "cooperar", "escutar"]),
+            list(
+                PostImersivo.objects.filter(slug__in=SLUGS).values_list("pk", flat=True)
+            ),
+            ids,
         )
-        for tag, attrs in self.parser.elementos:
-            if tag == "a" and attrs.get("href", "").startswith("#"):
-                self.assertIn(attrs["href"][1:], ids)
-        self.assertNotIn("aria-live=", self.html)
+        self.assertFalse(PostImersivo.publicados().filter(slug__in=SLUGS).exists())
+        self.assertFalse(Episodio.objects.filter(post__slug__in=SLUGS).exists())
+
+    def test_padrao_404_sem_descoberta_publica(self):
+        for slug in SLUGS:
+            with self.subTest(slug=slug):
+                self.assertEqual(self.client.get(f"/imersivo/{slug}/").status_code, 404)
+                self.assertEqual(
+                    self.client.get(f"/series/ia-na-ficcao/{slug}/").status_code, 404
+                )
+        for url in (
+            "/",
+            "/series/ia-na-ficcao/",
+            "/noticias/",
+            "/museu/",
+            "/sitemap.xml",
+        ):
+            resposta = self.client.get(url)
+            self.assertEqual(resposta.status_code, 200)
+            for slug in SLUGS:
+                dados = candidatos.obter(slug)
+                self.assertNotContains(resposta, dados["titulo"])
+                self.assertNotContains(resposta, slug)
+        hub = self.client.get("/series/ia-na-ficcao/")
+        self.assertContains(hub, "Série · 8 posts")
+        self.assertContains(hub, 'data-post="', count=8)
+        for url in ("/feed/", "/rss/", "/atom/"):
+            self.assertEqual(
+                self.client.get(url).status_code, 404
+            )  # não há feed no projeto
+
+    def test_cada_candidata_renderiza_pronta_so_na_base_descartavel(self):
+        for slug in SLUGS:
+            with self.subTest(slug=slug):
+                ep = self.habilitar_so_no_teste(slug)
+                resposta = self.client.get(ep.get_absolute_url())
+                self.assertEqual(resposta.status_code, 200)
+                self.assertTemplateUsed(resposta, "core/imersivo_vida.html")
+                self.assertRedirects(
+                    self.client.get(f"/imersivo/{slug}/"),
+                    ep.get_absolute_url(),
+                    status_code=301,
+                )
+                texto = unescape(strip_tags(resposta.content.decode()))
+                dados = candidatos.obter(slug)
+                for trecho in [
+                    dados["titulo"],
+                    dados["lead"],
+                    dados["nota"],
+                    *dados["hero"],
+                    *dados["fecho"],
+                ]:
+                    self.assertIn(trecho, texto)
+                for ato in dados["atos"]:
+                    for trecho in [
+                        ato["titulo"],
+                        ato["pergunta"],
+                        ato["principio"],
+                        *ato["paragrafos"],
+                    ]:
+                        self.assertIn(trecho, texto)
+                self.assertContains(resposta, 'class="vd-ato"', count=3)
+                self.assertContains(resposta, "Princípio editorial proposto", count=3)
+                self.assertContains(resposta, 'data-reduzido="estatico"')
+
+    def test_publicacao_de_post_episodio_e_serie_continua_exigida(self):
+        for slug in SLUGS:
+            ep = self.habilitar_so_no_teste(slug)
+            for modelo, filtro in (
+                (PostImersivo, {"slug": slug}),
+                (Episodio, {"pk": ep.pk}),
+                (Serie, {"pk": ep.serie_id}),
+            ):
+                with self.subTest(slug=slug, modelo=modelo):
+                    modelo.objects.filter(**filtro).update(publicado=False)
+                    self.assertEqual(
+                        self.client.get(ep.get_absolute_url()).status_code, 404
+                    )
+                    modelo.objects.filter(**filtro).update(publicado=True)
+
+    def test_fontes_cartoes_chips_e_ancoras_de_cada_proposta(self):
+        for slug in SLUGS:
+            with self.subTest(slug=slug):
+                ep = self.habilitar_so_no_teste(slug)
+                html = self.client.get(ep.get_absolute_url()).content.decode()
+                parser = Elementos()
+                parser.feed(html)
+                radios = [
+                    a
+                    for tag, a in parser.elementos
+                    if tag == "input" and a.get("type") == "radio"
+                ]
+                self.assertEqual(len(radios), 4)
+                self.assertEqual({a["name"] for a in radios}, {"vd-caminho"})
+                self.assertEqual(
+                    [a["id"] for a in radios if "checked" in a], ["vd-todos"]
+                )
+                labels = {
+                    a["for"]
+                    for tag, a in parser.elementos
+                    if tag == "label" and "for" in a
+                }
+                self.assertLessEqual({a["id"] for a in radios}, labels)
+                ids = [a["id"] for _, a in parser.elementos if "id" in a]
+                self.assertEqual(len(ids), len(set(ids)))
+                cartoes = [
+                    a
+                    for tag, a in parser.elementos
+                    if tag == "article" and "data-caminho" in a
+                ]
+                self.assertEqual(
+                    Counter(a["data-caminho"] for a in cartoes),
+                    Counter(["1", "2", "3"]),
+                )
+                links = {a["href"] for tag, a in parser.elementos if tag == "a"}
+                dados = candidatos.obter(slug)
+                fontes = [
+                    *dados.get("fontes_hero", []),
+                    *[f for ato in dados["atos"] for f in ato["fontes"]],
+                ]
+                self.assertTrue(fontes)
+                for fonte in fontes:
+                    self.assertIn(fonte["url"], links)
+                    self.assertTrue(fonte["data"])
+                for href in links:
+                    if href.startswith("#"):
+                        self.assertIn(href[1:], ids)
+                self.assertNotIn("aria-live=", html)
 
     def test_filtro_css_tem_fallback_e_so_esconde_cartoes(self):
         css = (Path(settings.BASE_DIR) / "static/css/atmosfera-vida.css").read_text()
         self.assertIn(".vd-chips{display:none", css)
         self.assertIn("@supports selector(:has(*))", css)
-        for caminho in ("reparar", "cooperar", "escutar"):
+        for indice in range(1, 4):
             self.assertIn(
-                f".vd-mapa:has(#vd-{caminho}:checked) "
-                f".vd-cartao:not([data-caminho={caminho}])",
+                f".vd-mapa:has(#vd-escolha-{indice}:checked) "
+                f'.vd-cartao:not([data-caminho="{indice}"])',
                 css,
             )
         ocultos = re.findall(r"([^{}]+)\{[^{}]*display:none[^{}]*\}", css)
-        self.assertEqual(len(ocultos), 2)  # controles sem suporte e cartões filtrados
+        self.assertEqual(len(ocultos), 2)
         self.assertTrue(
             all(
                 "vd-ato" not in seletor and "vd-fonte" not in seletor
                 for seletor in ocultos
             )
         )
-
-    def test_cena_estatica_reduced_motion_e_sem_download_externo(self):
-        self.assertContains(self.resposta, "Cena original do Stargate.")
-        self.assertContains(self.resposta, 'data-reduzido="estatico"')
-        css = (Path(settings.BASE_DIR) / "static/css/atmosfera-vida.css").read_text()
         self.assertIn("@media(prefers-reduced-motion:reduce)", css)
         self.assertNotIn("@keyframes", css)
         self.assertNotIn("position:sticky", css)
-        for tag, attrs in self.parser.elementos:
-            if tag in {"script", "img", "audio", "video", "iframe"}:
-                self.assertFalse(urlsplit(attrs.get("src", "")).scheme)
-        self.assertNotIn("autoplay", self.html)
-        modulo = (
-            Path(settings.BASE_DIR) / "static/js/imersivo/efeitos/atmosfera-vida.js"
-        ).read_text()
-        self.assertIn('registar("atmosfera:vida"', modulo)
-        self.assertIn("if (reduzido) return", modulo)
-        self.assertNotIn("requestAnimationFrame", modulo)
+
+    def test_whitelist_nao_abre_caminho_arbitrario(self):
+        with patch("pathlib.Path.read_text") as ler:
+            for slug in ("../segredo", "/outro/caminho", "nao-candidato"):
+                self.assertIsNone(candidatos.obter(slug))
+            ler.assert_not_called()
+        post = PostImersivo.objects.create(
+            slug="nao-candidato", titulo="Outro", publicado=True
+        )
+        Ato.objects.create(post=post, ordem=1, titulo="Outro", efeito="atmosfera:vida")
+        self.assertEqual(self.client.get(f"/imersivo/{post.slug}/").status_code, 404)
+
+    def test_json_editorial_nao_e_tratado_como_html_seguro(self):
+        ep = self.habilitar_so_no_teste(SLUGS[0])
+        dados = {
+            **candidatos.obter(SLUGS[0]),
+            "hero": ['<script>alert("exemplo")</script>'],
+        }
+        with patch("core.candidatos.obter", return_value=dados):
+            resposta = self.client.get(ep.get_absolute_url())
+        self.assertContains(resposta, "&lt;script&gt;")
+        self.assertNotContains(resposta, '<script>alert("exemplo")</script>')
+
+    def test_markdown_exporta_o_mesmo_conteudo_integral(self):
+        for slug in SLUGS:
+            dados = candidatos.obter(slug)
+            texto = markdown(dados)
+            self.assertIn("**DRAFT", texto)
+            self.assertIn("Não publicado", texto)
+            for trecho in [dados["titulo"], *dados["hero"], *dados["fecho"]]:
+                self.assertIn(trecho, texto)
+            for ato in dados["atos"]:
+                for trecho in ato["paragrafos"]:
+                    self.assertIn(trecho, texto)
+                self.assertIn(ato["pergunta"], texto)
+                for fonte in ato["fontes"]:
+                    self.assertIn(fonte["url"], texto)
+            self.assertNotIn(f"/series/ia-na-ficcao/{slug}/", texto)
 
     def test_parametros_desconhecidos_reprovam(self):
-        ato = Ato.objects.get(post__slug=SLUG)
-        ato.full_clean()
-        ato.parametros = {"fixar": True}
-        with self.assertRaises(ValidationError):
-            ato.full_clean()
+        for slug in SLUGS:
+            ato = Ato.objects.get(post__slug=slug)
+            ato.parametros = {"fixar": True}
+            with self.assertRaises(ValidationError):
+                ato.full_clean()
 
-    def test_hub_cuida_e_link_somente_para_publicado(self):
-        resposta = self.client.get("/series/ia-na-ficcao/")
-        self.assertContains(resposta, 'data-post="9" data-temas="cuida"')
-        self.assertContains(resposta, f'href="{URL}"')
-        for modelo in (PostImersivo, Episodio):
-            with self.subTest(modelo=modelo):
-                modelo.objects.filter(slug=SLUG).update(publicado=False)
-                self.assertNotContains(
-                    self.client.get("/series/ia-na-ficcao/"), f'href="{URL}"'
+    def test_recursos_estaticos_de_cada_candidata_abaixo_1_5_mb(self):
+        for slug in SLUGS:
+            with self.subTest(slug=slug):
+                ep = self.habilitar_so_no_teste(slug)
+                html = self.client.get(ep.get_absolute_url()).content.decode()
+                parser = Elementos()
+                parser.feed(html)
+                for tag, attrs in parser.elementos:
+                    if tag in {"script", "img", "audio", "video", "iframe"}:
+                        self.assertFalse(urlsplit(attrs.get("src", "")).scheme)
+                self.assertNotIn("autoplay", html)
+                recursos = inventario(html)
+                self.assertLessEqual(recursos["total"], 1_500_000)
+                self.assertIn("css/atmosfera-vida.css", recursos["arquivos"])
+                self.assertNotIn("lab/vendor/rive-2.35.0.wasm", recursos["arquivos"])
+                print(
+                    "STAR-98 "
+                    + slug
+                    + " inventário estático: "
+                    + json.dumps(recursos, ensure_ascii=False)
                 )
-                modelo.objects.filter(slug=SLUG).update(publicado=True)
-
-    def test_orcamento_estatico_conservador_abaixo_1_5_mb(self):
-        recursos = inventario(self.html)
-        self.assertLessEqual(recursos["total"], 1_500_000)
-        self.assertIn("css/atmosfera-vida.css", recursos["arquivos"])
-        self.assertNotIn("lab/vendor/rive-2.35.0.wasm", recursos["arquivos"])
-        print(
-            "STAR-98 inventário estático (não é rede): "
-            + json.dumps(recursos, ensure_ascii=False)
-        )

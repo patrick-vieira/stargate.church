@@ -13,7 +13,6 @@ FIXTURES = [
     "quase_presente",
     "leis_robos_livros",
     "placar_post",
-    "maquinas_vida",
     "serie_ia_na_ficcao",
 ]
 

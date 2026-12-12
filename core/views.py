@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from leitores.tecto import exige_tecto
 
-from . import placar, seo
+from . import candidatos, placar, seo
 from .imersivo import libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
 
@@ -167,10 +167,13 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
             contexto.update(_contexto_placar(request))
         if a.efeito == Ato.Efeito.ATMOSFERA_HUB:
             # Cartões «Entrar →» só para posts publicados; os outros dizem «Em breve».
-            contexto["vida_url"] = urls.get("maquinas-e-a-vida")
             contexto["publicados"] = set(
                 PostImersivo.publicados().values_list("slug", flat=True)
             )
+        if a.efeito == Ato.Efeito.ATMOSFERA_VIDA:
+            contexto["candidato"] = candidatos.obter(post.slug)
+            if contexto["candidato"] is None:
+                raise Http404
         if a.efeito in TEMPLATES_ATMOSFERA:
             return render(request, TEMPLATES_ATMOSFERA[a.efeito], contexto)
     return render(request, "core/imersivo.html", contexto)

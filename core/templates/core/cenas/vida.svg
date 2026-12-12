@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" role="img" aria-labelledby="vd-cena-t vd-cena-d">
+          <title id="vd-cena-t">Uma muda na bancada de manutenção</title>
+          <desc id="vd-cena-d">Uma planta em vaso de cerâmica, três ferramentas geométricas e caminhos de água sob a luz da manhã. Cena original do Stargate.</desc>
+          <rect width="720" height="320" rx="24" fill="#E6EFF0"/>
+          <circle cx="610" cy="65" r="42" fill="#F4D68E"/>
+          <path d="M0 245H720V320H0Z" fill="#DFC6A7"/>
+          <path d="M0 270H720M140 245V320M580 245V320" stroke="#95765E" stroke-width="4"/>
+          <path d="M310 210H410L395 266H325Z" fill="#B3321A"/>
+          <path d="M360 210V143" stroke="#315F48" stroke-width="7"/>
+          <path d="M360 172Q312 169 322 135Q361 133 360 172M360 155Q395 119 411 144Q404 177 360 180" fill="#52765E"/>
+          <g fill="none" stroke="#2E5E8C" stroke-width="7" stroke-linecap="round">
+            <path d="M130 225L195 200M140 190L155 224M215 225L240 200L255 225M455 218H505M480 200V233"/>
+          </g>
+          <g fill="none" stroke="#70979D" stroke-width="3">
+            <path d="M60 130Q155 135 170 165T310 205M200 80Q260 110 270 150T325 203M560 110Q500 130 480 165T410 205"/>
+          </g>
+        </svg>

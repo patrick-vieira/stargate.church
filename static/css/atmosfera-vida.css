@@ -25,9 +25,9 @@
 .vd-chips input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .vd-chips label{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:2px solid #315F48;border-radius:99px;cursor:pointer;line-height:1.4}
 .vd-chips input:checked+label{background:#315F48;color:#fff}
-.vd-mapa:has(#vd-reparar:checked) .vd-cartao:not([data-caminho=reparar]),
-.vd-mapa:has(#vd-cooperar:checked) .vd-cartao:not([data-caminho=cooperar]),
-.vd-mapa:has(#vd-escutar:checked) .vd-cartao:not([data-caminho=escutar]){display:none}
+.vd-mapa:has(#vd-escolha-1:checked) .vd-cartao:not([data-caminho="1"]),
+.vd-mapa:has(#vd-escolha-2:checked) .vd-cartao:not([data-caminho="2"]),
+.vd-mapa:has(#vd-escolha-3:checked) .vd-cartao:not([data-caminho="3"]){display:none}
 }
 @media(max-width:599px){.vd-raiz{padding-inline:16px}.vd-cartoes{grid-template-columns:1fr}.vd-cartao,.vd-principio{padding:20px}.vd-raiz h1{font-size:2.5rem}}
 @media(prefers-reduced-motion:reduce){.vd-raiz *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

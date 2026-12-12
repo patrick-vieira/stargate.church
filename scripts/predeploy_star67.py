@@ -25,7 +25,6 @@ FIXTURES = [
     "placar_post",
     "ia_afetiva",
     "imersivo_hub",
-    "maquinas_vida",
     "serie_ia_na_ficcao",
 ]
 
@@ -40,7 +39,6 @@ EPISODIOS = [
     "escolhas-da-maquina",
     "o-quase-presente",
     "o-placar",
-    "maquinas-e-a-vida",
 ]
 
 

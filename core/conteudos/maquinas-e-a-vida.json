@@ -1,0 +1,104 @@
+{
+  "numero": 1,
+  "titulo": "Máquinas que ajudam a vida a continuar",
+  "slug": "maquinas-e-a-vida",
+  "subtitulo": "Três histórias sobre reparar, cooperar e escutar",
+  "periodo": "2008–2024",
+  "lead": "Três histórias para pensar o que uma tecnologia pode devolver ao mundo: cuidado, espaço e novas possibilidades.",
+  "hero_titulo": "O que vale a pena fazer crescer?",
+  "hero": [
+    "Nem toda história sobre inteligência artificial termina numa disputa pelo controle. Algumas nos convidam a observar o que pode continuar vivo, encontrar companhia ou ganhar espaço para escolher. Vamos atravessar três obras de ficção e fazer uma pergunta simples: o que uma máquina poderia ajudar a cuidar?"
+  ],
+  "nota": "Leitura editorial de obras de ficção. Não é uma descrição das capacidades atuais da IA.",
+  "atos": [
+    {
+      "id": "reparar",
+      "titulo": "Uma tarefa também pode abrir possibilidades",
+      "paragrafos": [
+        "WALL·E, filme de Andrew Stanton lançado em 2008, acompanha um robô de limpeza que encontra EVE e um novo propósito. A curiosidade transforma a tarefa em encontro. Nossa leitura é um convite a perguntar o que uma tecnologia ajuda a preservar — e quem decide o destino dessa ajuda."
+      ],
+      "pergunta": "Que espaço você gostaria de recuperar no seu cotidiano?",
+      "principio": "Uma ferramenta útil deve permitir compreender sua tarefa e interrompê-la.",
+      "fontes": [
+        {
+          "titulo": "WALL·E · Andrew Stanton · Disney",
+          "url": "https://movies.disney.com/wall-e",
+          "data": "27/06/2008 (obra); página sem data editorial",
+          "nota": "Consulta em 11/12/2026."
+        }
+      ]
+    },
+    {
+      "id": "cooperar",
+      "titulo": "Aprender começa pelo ambiente",
+      "paragrafos": [
+        "Em The Wild Robot, filme de Chris Sanders de 2024, Roz chega a uma ilha e precisa adaptar-se. O comunicado do estúdio destaca os vínculos que ela constrói com os animais. A obra inspira nossa segunda pergunta: antes de ajudar, estamos ouvindo quem já vive aqui?"
+      ],
+      "pergunta": "Quem precisaria participar da decisão antes de uma ferramenta entrar na sua comunidade?",
+      "principio": "Boa intenção não dispensa contexto, participação e limites.",
+      "fontes": [
+        {
+          "titulo": "The Wild Robot · Chris Sanders · Universal Pictures Home Entertainment",
+          "url": "https://www.universalpicturesathome.com/press-release/the-wild-robot-press-release",
+          "data": "14/10/2024",
+          "nota": "Comunicado oficial; consulta em 11/12/2026."
+        }
+      ]
+    },
+    {
+      "id": "escutar",
+      "titulo": "Nem toda necessidade pede mais produção",
+      "paragrafos": [
+        "A Psalm for the Wild-Built, de Becky Chambers, publicado em 2021, integra a série Monk & Robot. A apresentação oficial da série descreve robôs que se afastaram para as florestas. Nossa leitura desloca a pergunta: que tipo de vida queremos tornar possível com a tecnologia?"
+      ],
+      "pergunta": "Uma ajuda seria melhor se liberasse tempo para quê?",
+      "principio": "Escolher não usar também pode ser uma boa decisão.",
+      "fontes": [
+        {
+          "titulo": "A Psalm for the Wild-Built · Becky Chambers · Tordotcom/Macmillan",
+          "url": "https://us.macmillan.com/books/9781250236210/apsalmforthewildbuilt/",
+          "data": "13/07/2021",
+          "nota": "Data da publicação; consulta em 11/12/2026."
+        },
+        {
+          "titulo": "Monk & Robot · Macmillan",
+          "url": "https://us.macmillan.com/series/monkrobot",
+          "data": "Sem data editorial explícita",
+          "nota": "Consulta em 11/12/2026."
+        }
+      ]
+    }
+  ],
+  "fecho_titulo": "A ajuda deve deixar espaço",
+  "fecho": [
+    "Reparar, cooperar, escutar. Três caminhos da ficção para conversar sobre escolhas reais. A promessa mais interessante de uma ferramenta pode estar no espaço que ela abre para a vida continuar — com pessoas capazes de decidir o que querem preservar."
+  ],
+  "cartoes": [
+    {
+      "rotulo": "Reparar",
+      "titulo": "Uma tarefa abre possibilidades",
+      "obra": "WALL·E · Andrew Stanton",
+      "ano": "2008",
+      "ato": "reparar"
+    },
+    {
+      "rotulo": "Cooperar",
+      "titulo": "Aprender com o ambiente",
+      "obra": "The Wild Robot · Chris Sanders",
+      "ano": "2024",
+      "ato": "cooperar"
+    },
+    {
+      "rotulo": "Escutar",
+      "titulo": "Dar espaço para escolher",
+      "obra": "A Psalm for the Wild-Built · Becky Chambers",
+      "ano": "2021",
+      "ato": "escutar"
+    }
+  ],
+  "cena": {
+    "template": "core/cenas/vida.svg",
+    "descricao": "Depois de chuva leve, bancada de manutenção diante do jardim. Vaso cerâmico genérico, muda e três ferramentas geométricas. Luz azul e dourada em composição estática, sem imitar planta na bota, personagens ou cenas das obras.",
+    "legenda": "A muda e a bancada são metáforas editoriais originais do Stargate."
+  }
+}
