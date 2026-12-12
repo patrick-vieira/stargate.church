@@ -13,6 +13,7 @@
 import re
 import shutil
 import subprocess
+from html.parser import HTMLParser
 
 from django.conf import settings
 from django.test import TestCase
@@ -30,16 +31,51 @@ def _niveis(html):
 
 
 class MuseuA11yTests(TestCase):
-    def test_mapa_bt_sem_aria_label_e_com_dica_so_para_leitores(self):
+    def test_mapa_bt_preserva_rotulo_visivel_e_posicao_no_nome(self):
+        class BotaoMapa(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.atributos = {}
+                self.partes = []
+                self.atual = None
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "button":
+                    self.atributos = attrs
+                if tag == "span":
+                    self.atual = attrs.get("id") or attrs.get("class")
+                    if self.atual == "pos":
+                        self.partes.append(("pos", "Bloco 1 · nível 0"))
+
+            def handle_endtag(self, tag):
+                if tag == "span":
+                    self.atual = None
+
+            def handle_data(self, data):
+                if self.atual:
+                    self.partes.append((self.atual, data))
+
         app = (MUSEU / "app.js").read_text()
-        botao = re.search(r'<button[^>]*id="mapa-bt"[^>]*>.*?</button>', app).group(0)
-        self.assertNotIn("aria-label", botao)
-        # o texto visível (#pos) vem primeiro; a dica fica num .so-leitor
-        self.assertRegex(
-            botao,
-            r'<span id="pos"></span><span class="so-leitor">: abrir o mapa grande'
-            r" \(tecla M\)</span>",
+        trecho = re.search(r'<button[^>]*id="mapa-bt"[^>]*>.*?</button>', app)
+        self.assertIsNotNone(trecho)
+        botao = BotaoMapa()
+        botao.feed(trecho.group(0))
+        self.assertNotIn("aria-label", botao.atributos)
+        self.assertNotIn("aria-labelledby", botao.atributos)
+        self.assertEqual(
+            botao.partes,
+            [
+                ("mapa-acao", "Abrir mapa"),
+                ("pos", "Bloco 1 · nível 0"),
+                ("so-leitor", " (tecla M)"),
+            ],
         )
+        nome = " ".join(texto.strip() for _, texto in botao.partes)
+        self.assertTrue(nome.startswith("Abrir mapa"))
+        self.assertIn("Bloco 1 · nível 0", nome)
+        self.assertIn("tecla M", nome)
+        self.assertIn("p.textContent = n ? `Bloco ${n.num} · nível ${n.nivel}`", app)
 
     def test_cartao_texto_rolavel_e_uma_regiao(self):
         app = (MUSEU / "app.js").read_text()
