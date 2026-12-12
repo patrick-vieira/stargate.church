@@ -61,3 +61,21 @@ class CriarContaFormTests(TestCase):
         self.assertEqual(user.username, "leitor@exemplo.com")
         self.assertEqual(user.email, "leitor@exemplo.com")
         self.assertTrue(user.check_password("Uma-senha-forte-91"))
+
+    def test_senha_preserva_espacos_escolhidos(self):
+        senha = "  Uma-senha-forte-91  "
+        form = CriarContaForm(data={"email": "leitor@exemplo.com", "senha": senha})
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["senha"], senha)
+        user = form.guardar()
+        self.assertTrue(user.check_password(senha))
+        self.assertFalse(user.check_password(senha.strip()))
+
+    def test_senha_so_com_espacos_continua_invalida(self):
+        for senha in ("", "   ", " " * 30):
+            with self.subTest(senha=repr(senha)):
+                form = CriarContaForm(
+                    data={"email": "leitor@exemplo.com", "senha": senha}
+                )
+                self.assertFalse(form.is_valid())
+                self.assertIn("senha", form.errors)

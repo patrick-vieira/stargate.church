@@ -20,6 +20,31 @@ class ContaTests(TestCase):
         user = User.objects.get(email="ana@exemplo.com")
         self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
 
+    def test_cadastro_e_login_usam_a_mesma_senha_com_espacos(self):
+        email, senha = "espacos@exemplo.com", "  Uma-senha-forte-91  "
+        resposta = self.client.post(
+            reverse("leitores:criar"), {"email": email, "senha": senha}
+        )
+        self.assertRedirects(
+            resposta, reverse("core:home"), fetch_redirect_response=False
+        )
+        self.client.post(reverse("leitores:sair"))
+        resposta = self.client.post(
+            reverse("leitores:entrar"), {"username": email, "password": senha}
+        )
+        self.assertRedirects(
+            resposta, reverse("core:home"), fetch_redirect_response=False
+        )
+        self.assertIn("_auth_user_id", self.client.session)
+        self.client.post(reverse("leitores:sair"))
+        resposta = self.client.post(
+            reverse("leitores:entrar"),
+            {"username": email, "password": senha.strip()},
+        )
+        self.assertEqual(resposta.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertContains(resposta, "E-mail ou senha incorretos.")
+
     def test_criar_recusa_senha_fraca_e_email_repetido(self):
         r = self.client.post(
             reverse("leitores:criar"), {"email": "a@b.com", "senha": "12345678"}
