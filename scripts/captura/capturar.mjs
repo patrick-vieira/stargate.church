@@ -212,6 +212,9 @@ async function rodar(opts) {
       ? "informada"
       : "checkout local; não comprova versão do servidor",
     escopo: publico ? "público" : "privado",
+    lacunas: publico
+      ? ["Conteúdo de membros não capturado: sem sessão autenticada."]
+      : [],
     limite: opts.limite,
     limite_atingido: false,
     paginas: [],
