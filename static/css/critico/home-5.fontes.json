@@ -1,0 +1,14 @@
+[
+  {
+    "familia": "Archivo Black",
+    "peso": "400",
+    "estilo": "normal",
+    "arquivo": "fonts/archivo-black/archivo-black-latin-normal.woff2"
+  },
+  {
+    "familia": "Space Grotesk",
+    "peso": "500",
+    "estilo": "normal",
+    "arquivo": "fonts/space-grotesk/space-grotesk-latin-normal.woff2"
+  }
+]
