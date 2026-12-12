@@ -95,8 +95,13 @@ class CandidatasTests(TestCase):
             publicado=True,
         )
 
-    def test_fixture_tem_tres_posts_draft_sem_episodios(self):
-        self.assertEqual(PostImersivo.objects.filter(slug__in=SLUGS).count(), 3)
+    def test_fixture_tem_so_a_escolhida_em_rascunho_sem_episodio(self):
+        self.assertEqual(SLUGS, ("maquinas-e-a-vida",))
+        self.assertEqual(PostImersivo.objects.filter(slug__in=SLUGS).count(), 1)
+        for slug in ("uma-pergunta-antes-da-ordem", "aprender-a-viver-junto"):
+            self.assertIsNone(candidatos.obter(slug))
+            self.assertFalse(PostImersivo.objects.filter(slug=slug).exists())
+            self.assertEqual(self.client.get(f"/imersivo/{slug}/").status_code, 404)
         self.assertFalse(PostImersivo.publicados().filter(slug__in=SLUGS).exists())
         self.assertFalse(Episodio.objects.filter(post__slug__in=SLUGS).exists())
         self.assertNotIn("candidatas_star98", FIXTURES)
@@ -107,7 +112,7 @@ class CandidatasTests(TestCase):
             self.assertEqual(ato.efeito, "atmosfera:vida")
             self.assertEqual(ato.reduzido, "estatico")
 
-    def test_carga_das_tres_e_idempotente_sem_publicar(self):
+    def test_carga_da_escolhida_e_idempotente_sem_publicar(self):
         ids = list(
             PostImersivo.objects.filter(slug__in=SLUGS).values_list("pk", flat=True)
         )
@@ -149,7 +154,7 @@ class CandidatasTests(TestCase):
                 self.client.get(url).status_code, 404
             )  # não há feed no projeto
 
-    def test_cada_candidata_renderiza_pronta_so_na_base_descartavel(self):
+    def test_escolhida_renderiza_so_na_base_descartavel(self):
         for slug in SLUGS:
             with self.subTest(slug=slug):
                 ep = self.habilitar_so_no_teste(slug)
@@ -198,7 +203,7 @@ class CandidatasTests(TestCase):
                     )
                     modelo.objects.filter(**filtro).update(publicado=True)
 
-    def test_fontes_cartoes_chips_e_ancoras_de_cada_proposta(self):
+    def test_fontes_cartoes_chips_e_ancoras_da_escolhida(self):
         for slug in SLUGS:
             with self.subTest(slug=slug):
                 ep = self.habilitar_so_no_teste(slug)
@@ -314,7 +319,7 @@ class CandidatasTests(TestCase):
             with self.assertRaises(ValidationError):
                 ato.full_clean()
 
-    def test_recursos_estaticos_de_cada_candidata_abaixo_1_5_mb(self):
+    def test_recursos_estaticos_da_escolhida_abaixo_1_5_mb(self):
         for slug in SLUGS:
             with self.subTest(slug=slug):
                 ep = self.habilitar_so_no_teste(slug)

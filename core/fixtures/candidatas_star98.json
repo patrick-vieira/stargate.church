@@ -20,49 +20,5 @@
       "parametros": {},
       "reduzido": "estatico"
     }
-  },
-  {
-    "model": "core.postimersivo",
-    "pk": 46,
-    "fields": {
-      "slug": "uma-pergunta-antes-da-ordem",
-      "titulo": "Uma pergunta antes de uma ordem",
-      "publicado": false
-    }
-  },
-  {
-    "model": "core.ato",
-    "pk": 461,
-    "fields": {
-      "post": 46,
-      "ordem": 1,
-      "titulo": "Uma pergunta antes de uma ordem",
-      "texto": "E se imaginar um futuro melhor começasse por perguntar de que precisamos, em vez de decidir por nós?",
-      "efeito": "atmosfera:vida",
-      "parametros": {},
-      "reduzido": "estatico"
-    }
-  },
-  {
-    "model": "core.postimersivo",
-    "pk": 47,
-    "fields": {
-      "slug": "aprender-a-viver-junto",
-      "titulo": "Aprender a viver junto",
-      "publicado": false
-    }
-  },
-  {
-    "model": "core.ato",
-    "pk": 471,
-    "fields": {
-      "post": 47,
-      "ordem": 1,
-      "titulo": "Aprender a viver junto",
-      "texto": "Uma ilha imaginária para pensar a ajuda que começa pela atenção ao lugar.",
-      "efeito": "atmosfera:vida",
-      "parametros": {},
-      "reduzido": "estatico"
-    }
   }
 ]

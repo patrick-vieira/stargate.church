@@ -1,4 +1,4 @@
-"""Exporta os três rascunhos locais em Markdown; não usa banco nem publica."""
+"""Exporta o rascunho selecionado em Markdown; não usa banco nem publica."""
 
 import argparse
 import sys
@@ -20,7 +20,7 @@ def markdown(dados):
     linhas = [
         f"# Proposta {dados['numero']} — {dados['titulo']}",
         "",
-        "**DRAFT — rascunho completo para escolha. Não publicado.**",
+        "**DRAFT — rascunho selecionado para revisão. Não publicado.**",
         "Sem endereço público de episódio ou preview habilitado.",
         "",
         f"Slug reservado: `{dados['slug']}`. Obras/período: {dados['periodo']}.",
@@ -90,7 +90,7 @@ def markdown(dados):
             "Dados e fixture de candidato ficam separados da carga pública padrão. "
             "Não há episódio associado, descoberta no hub/sitemap/feed ou "
             "publicação automática. "
-            "A futura ativação exige escolha explícita e vínculo editorial "
+            "A futura ativação exige autorização explícita e vínculo editorial "
             "pelo fluxo normal.",
             "",
             "Proposta pronta como conteúdo e página. Revisão visual e peso "
