@@ -218,6 +218,10 @@ async function rodar(opts) {
     versao_fonte: opts.sha
       ? "informada"
       : "checkout local; não comprova versão do servidor",
+    versao_implantada: opts.sha || null,
+    versao_implantada_evidencia: opts.sha
+      ? "informada pelo operador; não verificada pelo capturador"
+      : "desconhecida; nenhuma evidência de versão implantada fornecida",
     escopo: publico ? "público" : "privado",
     lacunas: publico
       ? ["Conteúdo de membros não capturado: sem sessão autenticada."]
@@ -349,10 +353,20 @@ async function rodar(opts) {
           });
           item.http ??= resposta?.status() ?? null;
           const final = normalizar(page.url(), base, publico);
+          captura.url_final = final;
+          captura.http_final = resposta?.status() ?? null;
+          captura.redirecionamentos = (resposta?.request().redirectChain() || [])
+            .map((req) => ({
+              url: normalizar(req.url(), base, publico),
+              http: req.response()?.status() ?? null,
+            }))
+            .filter((passo) => passo.url);
           const alias = redirecionamento(resposta, final, url);
           if (alias) {
             item.http = alias.status;
             item.redireciona = alias.destino;
+            item.redirecionamentos = captura.redirecionamentos;
+            item.http_final = captura.http_final;
             item.capturas.pop();
             const excedeu = juntar(
               fila,
