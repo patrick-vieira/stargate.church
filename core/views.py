@@ -14,6 +14,7 @@ from leitores.tecto import exige_tecto
 from . import placar, seo
 from .imersivo import libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
+from .servicos.percurso import episodios_disponiveis, percurso
 
 # Efeito de página inteira → template próprio (STAR-41, STAR-42).
 TEMPLATES_ATMOSFERA = {
@@ -45,13 +46,20 @@ ERA_NARRADOR = {
 
 def home(request):
     """Portal das séries (STAR-58); as notícias vivem em /noticias/."""
-    episodios = Episodio.objects.filter(publicado=True, post__publicado=True)
+    episodios = Episodio.objects.filter(
+        publicado=True, post__publicado=True
+    ).select_related("post", "serie")
     series = Serie.objects.filter(
         Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
     ).select_related("hub")
     series = series.prefetch_related(
         Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
     )
+    series = list(series)
+    for serie in series:
+        serie.percurso_publico = episodios_disponiveis(
+            serie, serie.episodios_publicados
+        )
     return render(request, "core/portal.html", {"series": series})
 
 
@@ -125,27 +133,29 @@ def _midia(post, serie, episodio):
 def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     """Post imersivo: atos em dados, efeitos pelo motor JS."""
     atos = list(post.atos.all())
-    urls = {}
-    if serie is not None:
-        episodios = serie.episodios.filter(
-            publicado=True, post__publicado=True
-        ).select_related("serie")
-        urls = {e.slug: e.get_absolute_url() for e in episodios}
+    episodios = (
+        list(serie.episodios.select_related("serie", "post").order_by("numero"))
+        if serie
+        else []
+    )
+    publicos = episodios_disponiveis(serie, episodios) if serie else []
+    urls = {e.slug: e.get_absolute_url() for e in publicos}
     lista = []
     comecar = None
-    if serie is not None:
-        for e in serie.episodios.exclude(numero=0).select_related("post"):
-            url = urls.get(e.slug) if e.post_id else None
-            lista.append(
-                {
-                    "numero": e.numero,
-                    "titulo": e.titulo or (e.post.titulo if e.post_id else e.slug),
-                    "slug": e.slug,
-                    "url": url,
-                }
-            )
-            if e.numero == 1:
-                comecar = url
+    for e in episodios:
+        if e.numero == 0:
+            continue
+        url = urls.get(e.slug) if e.post_id else None
+        lista.append(
+            {
+                "numero": e.numero,
+                "titulo": e.titulo or (e.post.titulo if e.post_id else e.slug),
+                "slug": e.slug,
+                "url": url,
+            }
+        )
+        if e.numero == 1:
+            comecar = url
     for a in atos:
         a.urls_episodios = urls
         a.episodios_serie = lista
@@ -156,6 +166,7 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
         "serie": serie,
         "n_posts": len(lista),
         "episodio": episodio,
+        "percurso": percurso(serie, episodios, episodio) if serie else None,
         "midia": _midia(post, serie, episodio),
         "libs": libs_opcionais(),
         "narrador_era": ERA_NARRADOR.get(post.slug, 6),
