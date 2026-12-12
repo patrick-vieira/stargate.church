@@ -1,0 +1,18 @@
+{% extends "noticias/base.html" %}
+{% block titulo %}Buscar notícias — Stargate{% endblock %}
+{% block conteudo %}
+<section class="sg-sec" id="ultimas"><div class="sg-wrap">
+<div class="sg-sec__cab"><h1>Buscar notícias</h1><a href="{% url 'noticias:home' %}">Voltar às notícias →</a></div>
+<form class="sg-form" method="get" action="{% url 'noticias:busca' %}" novalidate>
+<label for="{{ form_busca.q.id_for_label }}">{{ form_busca.q.label }}</label>{{ form_busca.q }}
+<p class="sg-meta" id="busca-ajuda">Busque uma palavra ou expressão no título ou no resumo. Use até 200 caracteres.</p>
+{% if form_busca.q.errors %}<div id="erro-q" role="alert">{{ form_busca.q.errors }}</div>{% endif %}
+<button class="sg-btn sg-btn--coral" type="submit">Buscar</button></form>
+{% if resultados %}
+<p class="sg-meta">{{ resultados.paginator.count }} resultado{{ resultados.paginator.count|pluralize:"s" }} para “{{ consulta }}”.</p>
+<div class="sg-grade sg-grade--3">{% for artigo in resultados %}{% include "noticias/_card.html" with artigo=artigo prefixo="b" %}{% endfor %}</div>
+{% include "noticias/_paginacao.html" with pagina=resultados %}
+{% elif consulta %}<p>Nenhuma notícia encontrada para “{{ consulta }}”. Tente outra palavra do título ou do resumo.</p>
+{% elif not form_busca.errors %}<p>Digite uma palavra do título ou do resumo para encontrar notícias.</p>{% endif %}
+</div></section>
+{% endblock %}

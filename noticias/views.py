@@ -2,14 +2,15 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core import seo
 from leitores import tecto
 from leitores.models import UsoDiario
 
+from . import busca as busca_servico
 from . import servicos
-from .forms import ComentarioForm
+from .forms import BuscaForm, ComentarioForm
 from .models import Comentario, Tema
 
 
@@ -23,6 +24,25 @@ def home(request):
         "numeros": servicos.numeros_destaque(),
     }
     return render(request, "noticias/home.html", contexto)
+
+
+@require_GET
+def busca(request):
+    form = BuscaForm(request.GET)
+    consulta = ""
+    resultados = None
+    if form.is_valid():
+        consulta = form.cleaned_data["q"]
+        resultados = busca_servico.procurar(consulta, request.GET.get("pagina"))
+    return render(
+        request,
+        "noticias/busca.html",
+        {
+            "form_busca": form,
+            "consulta": consulta,
+            "resultados": resultados,
+        },
+    )
 
 
 def tema(request, slug):
