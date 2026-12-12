@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from leitores.tecto import exige_tecto
 
-from . import placar, seo
+from . import candidatos, placar, seo
 from .imersivo import libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
 
@@ -26,6 +26,7 @@ TEMPLATES_ATMOSFERA = {
     Ato.Efeito.ATMOSFERA_PLACAR: "core/imersivo_placar.html",
     Ato.Efeito.ATMOSFERA_QUASE_PRESENTE: "core/imersivo_quase_presente.html",
     Ato.Efeito.ATMOSFERA_HUB: "core/imersivo_hub.html",
+    Ato.Efeito.ATMOSFERA_VIDA: "core/imersivo_vida.html",
 }
 
 
@@ -169,6 +170,10 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
             contexto["publicados"] = set(
                 PostImersivo.publicados().values_list("slug", flat=True)
             )
+        if a.efeito == Ato.Efeito.ATMOSFERA_VIDA:
+            contexto["candidato"] = candidatos.obter(post.slug)
+            if contexto["candidato"] is None:
+                raise Http404
         if a.efeito in TEMPLATES_ATMOSFERA:
             return render(request, TEMPLATES_ATMOSFERA[a.efeito], contexto)
     return render(request, "core/imersivo.html", contexto)

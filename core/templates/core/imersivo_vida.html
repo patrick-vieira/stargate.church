@@ -1,0 +1,51 @@
+{% extends "noticias/base.html" %}
+{% load static core_estaticos %}
+{% block titulo %}{{ candidato.titulo }} — A IA na ficção — Stargate{% endblock %}
+{% block css_cabeca %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/atmosfera-vida.css' %}">{% endblock %}
+{% block conteudo %}
+{% include "core/_narrador.html" %}
+<div class="vd-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
+  {% for ato in atos %}
+  <div class="vd-conteudo" data-ato data-efeito="{{ ato.efeito }}" data-parametros="{{ ato.parametros_json }}" data-reduzido="{{ ato.reduzido }}">
+    <header class="vd-hero" aria-labelledby="vd-titulo">
+      <p class="vd-sobrolho">A IA na ficção · {{ candidato.periodo }}</p>
+      <h1 id="vd-titulo">{{ candidato.titulo }}</h1>
+      <p class="vd-lead">{{ candidato.lead }}</p>
+      <h2>{{ candidato.hero_titulo }}</h2>
+      {% for paragrafo in candidato.hero %}<p>{{ paragrafo }}</p>{% endfor %}
+      {% include "core/_fontes_candidato.html" with fontes=candidato.fontes_hero %}
+      <p class="vd-nota">{{ candidato.nota }}</p>
+      <figure class="vd-cena">{% include candidato.cena.template %}<figcaption>{{ candidato.cena.legenda }}</figcaption></figure>
+    </header>
+    {% include "core/_midia.html" %}
+    <section class="vd-mapa" aria-labelledby="vd-t-mapa">
+      <h2 id="vd-t-mapa">Escolha um caminho de leitura</h2>
+      <p>Os filtros selecionam os cartões abaixo. Os três atos e suas fontes continuam completos, na sequência.</p>
+      <fieldset class="vd-chips"><legend>Filtrar os cartões por caminho</legend>
+        <input type="radio" name="vd-caminho" id="vd-todos" checked><label for="vd-todos">Todos</label>
+        {% for cartao in candidato.cartoes %}<input type="radio" name="vd-caminho" id="vd-escolha-{{ forloop.counter }}"><label for="vd-escolha-{{ forloop.counter }}">{{ cartao.rotulo }}</label>{% endfor %}
+      </fieldset>
+      <div class="vd-cartoes">{% for cartao in candidato.cartoes %}
+        <article class="vd-cartao" data-caminho="{{ forloop.counter }}"><p>{{ cartao.rotulo }} · {{ cartao.ano }}</p><h3>{{ cartao.titulo }}</h3><p>{{ cartao.obra }}</p><a href="#vd-ato-{{ cartao.ato }}">Ler o ato {{ forloop.counter }}: {{ cartao.rotulo }}</a></article>
+      {% endfor %}</div>
+    </section>
+    {% for trecho in candidato.atos %}
+    <section class="vd-ato" id="vd-ato-{{ trecho.id }}" aria-labelledby="vd-t-{{ trecho.id }}">
+      <p class="vd-sobrolho">Ato {{ forloop.counter }} · {{ candidato.cartoes|length }} caminhos de leitura</p>
+      <h2 id="vd-t-{{ trecho.id }}">{{ trecho.titulo }}</h2>
+      {% for paragrafo in trecho.paragrafos %}<p>{{ paragrafo }}</p>{% endfor %}
+      <p class="vd-pergunta">{{ trecho.pergunta }}</p>
+      <aside class="vd-principio"><h3>Princípio editorial proposto</h3><p>{{ trecho.principio }}</p></aside>
+      {% include "core/_fontes_candidato.html" with fontes=trecho.fontes %}
+    </section>
+    {% endfor %}
+    <footer class="vd-fecho" aria-labelledby="vd-t-fecho"><h2 id="vd-t-fecho">{{ candidato.fecho_titulo }}</h2>
+      {% for paragrafo in candidato.fecho %}<p>{{ paragrafo }}</p>{% endfor %}
+      <p>As perguntas e as cenas desta página são originais do Stargate. As obras citadas são ficção.</p>
+      <p><a href="{% url 'core:serie' 'ia-na-ficcao' %}">Voltar ao índice da série</a> · <a href="{% url 'core:episodio' 'ia-na-ficcao' 'o-placar' %}">Revisitar O placar</a></p>
+    </footer>
+  </div>{% endfor %}
+</div>
+{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block scripts %}{% mapa_modulos "js/imersivo" %}<script type="module" src="{% static 'js/imersivo/motor.js' %}"></script>{% endblock %}

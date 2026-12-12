@@ -185,3 +185,52 @@ Imagens IA originais (Codex), por post, em 3 camadas: `fundo` (cena 16:9), `meio
 - **JS** (`static/js/camadas-ia.js`, sem módulo): põe `html.ci-on` depois do 1.º quadro e escreve `--ci-p` (progresso da página) ao rolar; o meio desce até 4 vh e a frente até 10 vh. Com `prefers-reduced-motion`, «pausar movimento» (`.xx-pausado`) ou modo estático (`.xx-estatico`) não escreve, e o CSS anula os transforms.
 - **Prédios antigos**: com as camadas, `.ci-com-camadas` no contentor esconde a cidade desenhada do post 4 (canvas `.aa-cam`) e a do post 7 (`.qp-cam`), que ficavam por cima da cena pintada. No post 4 a `.aa-janela` fica invisível mas segue como fonte da luz quente nos cartões; «a janela acende» passa ao fundo pintado, que aquece com o scroll (opacidade fixa em movimento reduzido).
 - **Peso medido** (runserver, sem compressão): 1.º carregamento a 390 px entre 284 e 332 KB por página (antes: 254–297 KB). Testes: `core/tests/test_star39_camadas.py`.
+
+## Três candidatas em rascunho (`atmosfera:vida`, STAR-98)
+
+Adendo editorial de 11/12: a seleção anterior foi superada. As três propostas
+completas ficam DRAFT para escolha posterior, sem publicação automática:
+
+1. `maquinas-e-a-vida` — Máquinas que ajudam a vida a continuar.
+2. `uma-pergunta-antes-da-ordem` — Uma pergunta antes de uma ordem.
+3. `aprender-a-viver-junto` — Aprender a viver junto.
+
+`core/candidatos.py` tem whitelist explícita dos três JSONs e das três cenas.
+Não aceita caminho de request, banco ou JSON como template arbitrário. Todos os
+parágrafos são texto comum via autoescape; JSON não é marcado safe. Uma única
+choice `Ato.Efeito.ATMOSFERA_VIDA` (migration 0018, só choice/sem coluna) e um
+único template `imersivo_vida.html` servem as três páginas. Fontes datadas ficam
+junto aos trechos que sustentam. Não há rota especial de preview.
+
+A fixture separada `candidatas_star98.json` contém posts 45/46/47 e atos
+451/461/471, todos os posts `publicado: false`, sem episódios associados.
+Ela NÃO entra em `carregar_demo` nem no pré-deploy. Carregar duas vezes as três
+não duplica registros nem publica. A fixture antiga de opção única foi retirada;
+a série pública e o hub permanecem com oito posts e sem anúncio da nona estação.
+Nenhuma fixture foi aplicada ao banco vivo nesta entrega.
+
+Texto, cena SVG original e quatro chips locais estão completos. Os chips
+`Todos` + três caminhos da candidata filtram só três cartões por :has(); nunca
+ocultam atos/fontes. Sem suporte, todos os cartões aparecem e controles ficam
+ocultos. Sem JS, todo texto continua presente. As cenas são estáticas, sem loop
+ou animação prometida. O narrador preexistente só carrega Rive após load e a
+primeira interação; movimento reduzido retorna antes do runtime.
+
+Exportar os três MD dos mesmos dados da página (sem banco e sem publicar):
+`python scripts/exportar_candidatas_star98.py <pasta-local-de-saida>`.
+Os MD são artefatos de revisão individual, identificados DRAFT, sem URL pública
+de episódio habilitada. PNG de cena por rasterização offline é ilustrativo,
+não screenshot nem validação do layout responsivo.
+
+**Ativação futura, não executada:** após escolha explícita, revisar somente a
+candidata escolhida, vinculá-la a um único episódio número 9 pelo fluxo editorial
+normal e aprovar a publicação do post/episódio. A integração do cartão/categoria
+do hub pertence àquela decisão; não se criam três episódios número 9 nem se
+ativa nada ao carregar os rascunhos. Os testes habilitam cada candidata só na
+base SQLite descartável e provam o render completo e a elegibilidade normal.
+
+Padrão atual: rotas das candidatas retornam 404; sem descoberta no portal, hub,
+museu, notícias ou sitemap. O projeto não possui feed público; URLs de feed/rss/
+atom inexistentes seguem 404. Nenhum gerador CSS crítico ou token foi alterado.
+Peso inicial é estimativa estática; rede real, FPS/LCP/CLS e visual em 390/1920 ficam
+para a validação autorizada posteriormente. As candidatas usam CSS bloqueante.

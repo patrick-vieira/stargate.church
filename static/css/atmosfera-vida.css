@@ -1,0 +1,33 @@
+/* STAR-98: cena original estática; os filtros nunca retiram atos ou fontes. */
+.vd-raiz{background:linear-gradient(150deg,#E6EFF0,#FBF5EA 45%,#F4E6C8);color:var(--ink,#1F1914);overflow-x:clip;min-width:0;padding:clamp(24px,5vw,72px) 20px}
+.vd-conteudo{max-width:1120px;margin-inline:auto;min-width:0}
+.vd-raiz h1{font-family:var(--serif,Fraunces,serif);font-size:clamp(2.5rem,6vw,5rem);line-height:1.08;max-width:18em;text-wrap:balance}
+.vd-raiz h2{font-size:clamp(1.5rem,3vw,2.4rem);line-height:1.25;text-wrap:balance}
+.vd-raiz p,.vd-raiz h3,.vd-raiz a{overflow-wrap:anywhere}
+.vd-raiz a{color:#B3321A;text-underline-offset:.18em}
+.vd-raiz a:focus-visible,.vd-chips input:focus-visible+label{outline:3px solid #1F1914;outline-offset:5px}
+.vd-raiz p{max-width:72em;line-height:1.7}
+.vd-sobrolho{font-weight:600;letter-spacing:.06em}
+.vd-lead,.vd-pergunta{font-size:1.2rem}
+.vd-nota,.vd-fonte,.vd-cena figcaption{font-size:.95rem;line-height:1.6}
+.vd-cena{max-width:720px;margin:2rem auto}
+.vd-cena svg{display:block;width:100%;height:auto;max-width:100%}
+.vd-cena figcaption{margin-block:.75rem}
+.vd-mapa,.vd-ato,.vd-fecho{padding-block:clamp(28px,6vw,72px)}
+.vd-ato{border-top:1px solid #95765E;scroll-margin-top:100px}
+.vd-cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.vd-cartao,.vd-principio{background:#FFFCF5;border:1px solid #95765E;border-radius:16px;padding:24px;min-width:0}
+.vd-principio{margin-block:24px}
+.vd-chips{display:none;border:0;padding:0;margin:24px 0;min-width:0}
+@supports selector(:has(*)){
+.vd-chips{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.vd-chips legend{padding:0;margin-bottom:12px;font-weight:600}
+.vd-chips input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.vd-chips label{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:2px solid #315F48;border-radius:99px;cursor:pointer;line-height:1.4}
+.vd-chips input:checked+label{background:#315F48;color:#fff}
+.vd-mapa:has(#vd-escolha-1:checked) .vd-cartao:not([data-caminho="1"]),
+.vd-mapa:has(#vd-escolha-2:checked) .vd-cartao:not([data-caminho="2"]),
+.vd-mapa:has(#vd-escolha-3:checked) .vd-cartao:not([data-caminho="3"]){display:none}
+}
+@media(max-width:599px){.vd-raiz{padding-inline:16px}.vd-cartoes{grid-template-columns:1fr}.vd-cartao,.vd-principio{padding:20px}.vd-raiz h1{font-size:2.5rem}}
+@media(prefers-reduced-motion:reduce){.vd-raiz *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -20,6 +20,7 @@ EFEITOS_MAQUINA_FRIA = {
     "atmosfera:placar",
     "atmosfera:quase-presente",
     "atmosfera:hub",
+    "atmosfera:vida",
 }
 
 # STAR-39: as camadas IA de cada post (fundo/meio/frente, 960 e 1920, AVIF e WebP)
