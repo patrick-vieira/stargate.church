@@ -28,7 +28,12 @@ PAGES = {
     "escolhas": "escolhas-da-maquina",
     "quase-presente": "o-quase-presente",
     "placar": "o-placar",
+    "hub": None,
 }
+
+
+def route(slug):
+    return f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
 
 
 class HeroHTML(HTMLParser):
@@ -212,7 +217,7 @@ def render_worker(directory):
         client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result = {}
         for name, slug in PAGES.items():
-            response = client.get(f"/series/ia-na-ficcao/{slug}/")
+            response = client.get(route(slug))
             if response.status_code != 200:
                 raise ValueError(f"{name}: HTTP {response.status_code}")
             result[name] = response.content.decode()

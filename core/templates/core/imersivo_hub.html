@@ -1,12 +1,21 @@
 {% extends "noticias/base.html" %}
 {% load static core_estaticos %}
+{% block css_cabeca %}{% fontes_preload "hub" %}
+{% css_inline "css/critico/hub.css" %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>
+{% endblock %}
 {% block clima %}padrao{% endblock %}
 {% block fundo_vt %}<style>html{background:#2A2014;--vt-fundo:#2A2014}body{background:#2A2014}</style>{% endblock %}
 {% block titulo %}{{ post.titulo }} — A IA na ficção — Stargate{% endblock %}
 {% block conteudo %}
-{% include "core/_narrador.html" %}
+{% include "core/_narrador.html" with css_critico=True %}
 {% for ato in atos %}{% if ato.efeito == "atmosfera:hub" %}
 <div class="hb-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
+{% estado_inicial "hb" %}
 <div class="hb-fundo-fixo" aria-hidden="true">{% include "core/_camadas_ia.html" with ci="hub" fundo=1 %}</div>
 <div class="hb-atmos" id="hb-atmos" aria-hidden="true"><!-- névoa, luz por década e grão: camada de FUNDO (na faixa, dentro do palco de fundo, atrás do texto) -->
 <div class="hb-poca" id="hb-poca"></div><canvas class="hb-nevoa" id="hb-nevoa"></canvas><div class="hb-grao" id="hb-grao"></div></div>
@@ -25,7 +34,7 @@
       <p class="hb-rolar" aria-hidden="true">Mova o cursor: a névoa abre &nbsp;·&nbsp; role: a linha do tempo anda</p>
     </div>
   </section>
-{% include "core/_midia.html" %}
+{% include "core/_midia.html" with css_critico=True %}
 
   <section class="hb-ato" id="hb-prologo" aria-labelledby="hb-t-prologo">
     <div class="hb-miolo">
@@ -185,8 +194,8 @@
 {% endblock %}
 {% block newsletter %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'css/atmosfera-hub.css' %}">
-<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}">
+<link rel="stylesheet" href="{% static 'css/atmosfera-hub.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/atmosfera-hub.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/camadas-ia.css' %}"></noscript>
 <script src="{% static 'js/camadas-ia.js' %}" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 {# Tudo local, sem biblioteca: névoa em WebGL próprio (com alternativa 2D), faixa e luz em JS próprio. #}
