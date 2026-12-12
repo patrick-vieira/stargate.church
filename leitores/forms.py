@@ -38,7 +38,9 @@ class CriarContaForm(BaseA11yFormMixin, forms.Form):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        if get_user_model().objects.filter(username__iexact=email).exists():
+        user_model = get_user_model()
+        identidade = user_model.normalize_username(email)
+        if user_model.objects.filter(username__iexact=identidade).exists():
             raise ValidationError("Já existe uma conta com este e-mail.")
         return email
 
