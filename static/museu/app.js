@@ -1,6 +1,7 @@
 // app.js: liga tudo. Lê o JSON embutido, cria o modelo (grafo), escolhe o modo (lúdico/sóbrio), monta o renderizador 2D, o controle,
 // o mapa, o cartão do bloco (texto, narração e escolhas), o som e a transição para os posts.
 import { criarModelo } from './modelo.js';
+import { modoInicial } from './modo.js';
 import { montarControlo } from './controlo.js';
 import { renderSobrio } from './sobrio.js';
 import { el, tituloDom, fontesDom, narracaoDom, producaoDom, producaoAtiva } from './cartao.js';
@@ -127,8 +128,8 @@ function atualizarCartao() {
   if (!n) {
     const s = modelo.saidaEm(pos), onde = modelo.tipoHub === 'atrio' ? 'Átrio' : 'Cruzamento';
     c.className = 'cartao cartao-hub'; c.dataset.polo = '0'; delete c.dataset.nivel;
-    partes.push(el(d, 'p', { class: 'sob', text: onde }), el(d, 'h2', { tabindex: '-1' }, s.fechada ? 'Porta fechada' : tituloDom(d, s.titulo)),
-      el(d, 'p', { text: s.fechada ? 'A próxima série chega em breve.' : s.resumo || '' }));
+    partes.push(el(d, 'p', { class: 'sob', text: 'Você está aqui · ' + onde }), el(d, 'h2', { tabindex: '-1' }, s.fechada ? 'Porta fechada' : tituloDom(d, s.titulo)),
+      el(d, 'p', { text: s.fechada ? 'A próxima série chega em breve.' : s.resumo || 'Escolha uma série e entre no percurso.' }));
     if (!s.fechada && s.passos > 0) {
       const e = el(d, 'button', { type: 'button', class: 'btn acao', id: 'entrar',
         text: `Entrar no corredor (${s.tipo === 'noticias' ? s.passos + (s.passos === 1 ? ' notícia' : ' notícias') : s.grafo ? s.passos + (s.passos === 1 ? ' bloco' : ' blocos') : s.passos + (s.passos === 1 ? ' episódio' : ' episódios')})` });
@@ -261,7 +262,7 @@ function montarHud() {
     '<button type="button" class="btn" data-a="recuar" aria-label="Voltar ao bloco anterior">▼</button>' +
     '<button type="button" class="btn" data-a="virar-d" aria-label="Virar à direita: lado otimista">▶</button></div>' +
         // nome acessível = texto visível (sala atual) + dica só para leitores (WCAG 2.5.3)
-    '<button type="button" class="mapa-peq" id="mapa-bt"><svg aria-hidden="true" focusable="false"></svg><span id="pos"></span><span class="so-leitor">: abrir o mapa grande (tecla M)</span></button></div></div>' +
+    '<button type="button" class="mapa-peq" id="mapa-bt"><svg aria-hidden="true" focusable="false"></svg><span class="mapa-acao">Abrir mapa</span><span id="pos"></span><span class="so-leitor"> (tecla M)</span></button></div></div>' +
     '<dialog id="mapa-grande" aria-labelledby="mg-t"><h2 id="mg-t">Mapa do labirinto</h2><div class="mg-series" role="group" aria-label="Escolher corredor"></div>' +
     '<svg role="group" aria-label="Mapa: escolha um bloco para saltar"></svg><p class="prov" id="mg-leg"></p>' +
     '<p class="mg-leg-eixos prov">Eixos: para a direita, seguir; para baixo, aprofundar; para cima e para a direita, lado otimista; para baixo e para a esquerda, lado sombrio.</p>' +
@@ -343,7 +344,7 @@ document.querySelector('#principal').addEventListener('click', (evento) => {
   });
 });
 const guardado = lerLS('stargate.modo');
-aplicarModo(reduzido ? 'sobrio' : guardado === 'ludico' || guardado === 'sobrio' ? guardado : 'sobrio', false);
+aplicarModo(modoInicial(reduzido, guardado), false);
 
 visita = criarVisita(dados, { modo:() => modo, reduzido, mover(id, guiada) {
   if (modo === 'sobrio') { location.hash = '#n' + id; document.getElementById('n' + id)?.scrollIntoView(); }
