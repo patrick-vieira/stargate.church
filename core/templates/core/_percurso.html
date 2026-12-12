@@ -1,4 +1,9 @@
+{% load static %}
 <nav class="percurso" aria-label="Percurso da série">
+  {% if guia_rive %}<span class="percurso__guia" data-guia-rive aria-hidden="true">
+    <svg viewBox="0 0 96 96" focusable="false"><circle cx="48" cy="48" r="38" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="48" cy="48" r="16" fill="currentColor"/><rect x="30" y="46" width="36" height="4" rx="2" fill="currentColor"/><rect x="30" y="62" width="14" height="4" rx="2" fill="currentColor"/></svg>
+    <canvas width="96" height="96" data-riv-src="{% static 'rive/narrador.riv' %}" data-riv-js="{% static 'lab/vendor/rive-canvas-2.35.0.js' %}" data-riv-wasm="{% static 'lab/vendor/rive-2.35.0.wasm' %}"></canvas>
+  </span>{% endif %}
   <div class="percurso__linha">
     <div class="percurso__contexto"><span>Série</span><a href="{{ serie.get_absolute_url }}">{{ serie.titulo }}</a>{% if episodio and episodio.numero %}<span> · Episódio {{ episodio.numero }}: {{ episodio.titulo|default:post.titulo }}</span>{% endif %}</div>
     <div class="percurso__acoes">

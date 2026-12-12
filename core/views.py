@@ -167,6 +167,9 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
         "n_posts": len(lista),
         "episodio": episodio,
         "percurso": percurso(serie, episodios, episodio) if serie else None,
+        "guia_rive": bool(
+            serie and post.pk == serie.hub_id and post.slug == "ia-na-ficcao"
+        ),
         "midia": _midia(post, serie, episodio),
         "libs": libs_opcionais(),
         "narrador_era": ERA_NARRADOR.get(post.slug, 6),
