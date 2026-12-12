@@ -1,4 +1,12 @@
-{% extends "noticias/base.html" %}{% load static %}{% block titulo %}Séries — Stargate{% endblock %}{% block descricao %}<meta name="description" content="As séries do Stargate: histórias em episódios para ler devagar, com reportagens imersivas sobre o futuro que já começou.">{% endblock %}{% block conteudo %}
+{% extends "noticias/base.html" %}{% load static core_estaticos %}{% block css_cabeca %}{% with nome="home-"|add:estilo_base %}{% fontes_preload nome %}{% with caminho="css/critico/"|add:nome|add:".css" %}{% css_inline caminho %}{% endwith %}{% endwith %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>
+{% endblock %}
+{% block viagem_estrelas %}{% if estilo_base == "3" %}<link rel="stylesheet" href="{% static 'css/viagem-estrelas.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/viagem-estrelas.css' %}"></noscript>{% js_inline "js/viagem-estrelas.js" %}{% endif %}{% endblock %}
+{% block titulo %}Séries — Stargate{% endblock %}{% block descricao %}<meta name="description" content="As séries do Stargate: histórias em episódios para ler devagar, com reportagens imersivas sobre o futuro que já começou.">{% endblock %}{% block conteudo %}
 <div class="luz-ceu" data-luz="ceu" data-fase="tarde"><div class="luz-ceu__fundo" aria-hidden="true"><i data-f="madrugada"></i><i data-f="manha"></i><i data-f="tarde"></i><i data-f="crepusculo"></i><i data-f="noite"></i></div><section class="sg-wrap pg-cab"><span class="sg-sobrolho">Séries</span><h1>As séries do Stargate</h1>
 <p class="sg-lede">Histórias em episódios para ler devagar: cada série reúne reportagens imersivas sobre o futuro que já começou.</p>
 <p style="margin-top:1.6rem"><a class="sg-btn sg-btn--coral" data-luz="botao" href="{% url 'noticias:home' %}">Ver as notícias →</a></p></section></div>
