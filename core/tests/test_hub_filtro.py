@@ -16,6 +16,7 @@ MAPEAMENTO = {
     "7": "ve",
     "4": "sente cuida",
     "8": "manda luta sente cuida ve",
+    "9": "cuida",
 }
 
 
@@ -70,7 +71,7 @@ class HubFiltroTests(TestCase):
             if tag == "article" and "hb-cartao" in attrs.get("class", "").split()
         ]
         estacoes = [c for c in cartoes if "data-post" in c]
-        self.assertEqual(len(estacoes), 8)
+        self.assertEqual(len(estacoes), 9)
         encontrados = set()
         for cartao in estacoes:
             with self.subTest(post=cartao["data-post"]):

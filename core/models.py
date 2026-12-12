@@ -177,6 +177,7 @@ PARAMETROS_POR_EFEITO = {
     "atmosfera:quase-presente": {},
     # Atmosfera do hub (STAR-70): névoa, luz por década e faixa; cartões no template.
     "atmosfera:hub": {},
+    "atmosfera:vida": {},
 }
 
 
@@ -235,6 +236,7 @@ class Ato(models.Model):
         )
         ATMOSFERA_PLACAR = "atmosfera:placar", "Atmosfera «O placar»"
         ATMOSFERA_HUB = "atmosfera:hub", "Atmosfera «Hub»"
+        ATMOSFERA_VIDA = "atmosfera:vida", "Atmosfera «Máquinas e a vida»"
 
     class Reduzido(models.TextChoices):
         ESTATICO = "estatico", "Estático"

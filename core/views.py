@@ -26,6 +26,7 @@ TEMPLATES_ATMOSFERA = {
     Ato.Efeito.ATMOSFERA_PLACAR: "core/imersivo_placar.html",
     Ato.Efeito.ATMOSFERA_QUASE_PRESENTE: "core/imersivo_quase_presente.html",
     Ato.Efeito.ATMOSFERA_HUB: "core/imersivo_hub.html",
+    Ato.Efeito.ATMOSFERA_VIDA: "core/imersivo_vida.html",
 }
 
 
@@ -166,6 +167,7 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
             contexto.update(_contexto_placar(request))
         if a.efeito == Ato.Efeito.ATMOSFERA_HUB:
             # Cartões «Entrar →» só para posts publicados; os outros dizem «Em breve».
+            contexto["vida_url"] = urls.get("maquinas-e-a-vida")
             contexto["publicados"] = set(
                 PostImersivo.publicados().values_list("slug", flat=True)
             )

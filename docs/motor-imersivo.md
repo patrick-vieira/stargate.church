@@ -185,3 +185,33 @@ Imagens IA originais (Codex), por post, em 3 camadas: `fundo` (cena 16:9), `meio
 - **JS** (`static/js/camadas-ia.js`, sem módulo): põe `html.ci-on` depois do 1.º quadro e escreve `--ci-p` (progresso da página) ao rolar; o meio desce até 4 vh e a frente até 10 vh. Com `prefers-reduced-motion`, «pausar movimento» (`.xx-pausado`) ou modo estático (`.xx-estatico`) não escreve, e o CSS anula os transforms.
 - **Prédios antigos**: com as camadas, `.ci-com-camadas` no contentor esconde a cidade desenhada do post 4 (canvas `.aa-cam`) e a do post 7 (`.qp-cam`), que ficavam por cima da cena pintada. No post 4 a `.aa-janela` fica invisível mas segue como fonte da luz quente nos cartões; «a janela acende» passa ao fundo pintado, que aquece com o scroll (opacidade fixa em movimento reduzido).
 - **Peso medido** (runserver, sem compressão): 1.º carregamento a 390 px entre 284 e 332 KB por página (antes: 254–297 KB). Testes: `core/tests/test_star39_camadas.py`.
+
+## Máquinas e a vida (`atmosfera:vida`, STAR-98)
+
+Post 9 da série «A IA na ficção», slug `maquinas-e-a-vida`. Fixture
+`maquinas_vida.json`: post 45 e ato 451; episódio 10 (número 9) em
+`serie_ia_na_ficcao.json`. PKs conferidas nas fixtures anteriores. O comando
+`carregar_demo` e o pré-deploy carregam o post antes da série; nenhuma carga
+em banco vivo faz parte da entrega. Migration 0018 acrescenta somente a choice
+`Ato.Efeito.ATMOSFERA_VIDA`, sem nova coluna; nenhum parâmetro é aceito.
+
+Template `imersivo_vida.html`, CSS `atmosfera-vida.css`, módulo
+`atmosfera-vida.js`. Cena SVG original de vaso/muda/bancada, sem imagens de
+obras, vídeos ou bibliotecas novas. Hero, três atos, fontes datadas e fecho
+saem completos no HTML. A cena é estática; o módulo apenas registra o efeito
+no diagnóstico do motor, sem loop ou animação para pausar. O narrador existente
+mantém seu SVG e carrega Rive apenas depois da carga e da primeira interação;
+movimento reduzido não carrega seu runtime.
+
+Quatro radios nativos (`Todos`, `Reparar`, `Cooperar`, `Escutar`) filtram somente
+os três cartões de leitura, por `:has()` escopado em `.vd-mapa`. Atos e fontes
+não somem. Sem suporte a `:has()` os controles ficam ocultos e os três cartões
+visíveis; sem JS tudo permanece legível. Nenhuma preferência é armazenada.
+
+No hub, a nona estação fica em fluxo após a faixa com as oito coordenadas
+originais. Usa a categoria global existente `cuida`, sem novos chips globais.
+Sua URL vem da lista já filtrada de episódios/post publicados; um rascunho
+mostra «Em breve». O filtro CSS do hub também alcança esse cartão, mas a
+cronologia animada mantém suas cinco eras e oito coordenadas anteriores.
+O texto explica que a nova estação segue a faixa. Conferência visual e peso
+real de rede são posteriores, com Hagoromo: testes estruturais não os medem.

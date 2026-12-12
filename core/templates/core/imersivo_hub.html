@@ -55,7 +55,7 @@
       </fieldset>
       <div class="hb-veu hb-veu--largo">
         <p class="hb-sobrolho">Como ler</p>
-        <p>A faixa abaixo reúne oito estações, uma por capítulo. Cada estação abre o capítulo com título legível e página própria. Na versão estática, as mesmas estações aparecem em lista cronológica, com datas e links.</p>
+        <p>A faixa abaixo reúne oito estações, uma por capítulo inicial; a nona estação, sobre cuidado, vem logo após a faixa. Cada estação abre o capítulo com título legível e página própria. Na versão estática, as mesmas estações aparecem em lista cronológica, com datas e links.</p>
       </div>
     </div>
   </section>
@@ -145,6 +145,18 @@
       </div>
       <div class="hb-hud-faixa" id="hb-hud" aria-hidden="true"><span id="hb-hud-ano">1920 · Papel</span><div class="hb-barra"><i id="hb-hud-barra"></i></div></div>
       <p class="hb-dica-faixa" aria-hidden="true">Role para a faixa andar →</p>
+    </div>
+  </section>
+
+  <section class="hb-ato" id="hb-vida" aria-labelledby="hb-t-vida">
+    <div class="hb-miolo">
+      <article class="hb-cartao hb-lit" data-post="9" data-temas="cuida" style="--c:#2E5E8C">
+        <p class="hb-post">Post 9 · Quem cuida?</p>
+        <h2 id="hb-t-vida">Máquinas que ajudam a vida a continuar</h2>
+        <p class="hb-quando">WALL·E (2008) · A Psalm for the Wild-Built (2021) · The Wild Robot (2024)</p>
+        <p class="hb-res">Reparar, cooperar e escutar: três histórias para pensar o cuidado com o mundo.</p>
+        {% if serie %}{% if vida_url %}<a class="hb-ent" href="{{ vida_url }}">Entrar →</a>{% else %}<span class="hb-breve">Em breve</span>{% endif %}{% else %}{% include "core/_hub_entrar.html" with slug="maquinas-e-a-vida" %}{% endif %}
+      </article>
     </div>
   </section>
 

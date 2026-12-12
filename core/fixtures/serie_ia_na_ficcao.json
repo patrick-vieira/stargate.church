@@ -5,7 +5,7 @@
     "fields": {
       "slug": "ia-na-ficcao",
       "titulo": "A IA na ficção",
-      "resumo": "Da máquina fria dos anos 1960 ao placar do presente: oito estações sobre o que a ficção imaginou da inteligência artificial.",
+      "resumo": "Da máquina fria ao cuidado com a vida: nove estações sobre o que a ficção imaginou da inteligência artificial.",
       "capa": "",
       "ordem": 1,
       "publicado": true,
@@ -20,5 +20,6 @@
   {"model": "core.episodio", "pk": 6, "fields": {"serie": 1, "numero": 5, "slug": "leis-robos-e-livros", "titulo": "Leis, robôs e livros", "post": 7, "publicado": true}},
   {"model": "core.episodio", "pk": 7, "fields": {"serie": 1, "numero": 6, "slug": "escolhas-da-maquina", "titulo": "Escolhas da máquina", "post": 6, "publicado": true}},
   {"model": "core.episodio", "pk": 8, "fields": {"serie": 1, "numero": 7, "slug": "o-quase-presente", "titulo": "O quase-presente", "post": 8, "publicado": true}},
-  {"model": "core.episodio", "pk": 9, "fields": {"serie": 1, "numero": 8, "slug": "o-placar", "titulo": "O placar", "post": 9, "publicado": true}}
+  {"model": "core.episodio", "pk": 9, "fields": {"serie": 1, "numero": 8, "slug": "o-placar", "titulo": "O placar", "post": 9, "publicado": true}},
+  {"model": "core.episodio", "pk": 10, "fields": {"serie": 1, "numero": 9, "slug": "maquinas-e-a-vida", "titulo": "Máquinas que ajudam a vida a continuar", "post": 45, "publicado": true}}
 ]

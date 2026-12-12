@@ -20,6 +20,7 @@ EFEITOS_MAQUINA_FRIA = {
     "atmosfera:placar",
     "atmosfera:quase-presente",
     "atmosfera:hub",
+    "atmosfera:vida",
 }
 
 # STAR-39: as camadas IA de cada post (fundo/meio/frente, 960 e 1920, AVIF e WebP)
@@ -1441,6 +1442,7 @@ class NavegacaoEntrePostsTests(TestCase):
         "quase_presente",
         "leis_robos_livros",
         "placar_post",
+        "maquinas_vida",
         "serie_ia_na_ficcao",
     ]
 
@@ -1508,7 +1510,7 @@ class AtmosferaHubTests(TestCase):
         self.assertContains(r, 'id="hb-faixa"')
         self.assertContains(r, 'id="hb-pausa"')
         self.assertContains(r, "A IA na ficção")
-        self.assertContains(r, 'data-post="', count=8)
+        self.assertContains(r, 'data-post="', count=9)
         self.assertNotContains(r, "cdn.")
         self.assertNotContains(r, "Georgia")
         self.assertNotContains(r, "Preocupar-se")
@@ -1520,13 +1522,13 @@ class AtmosferaHubTests(TestCase):
         url_fria = reverse("core:imersivo", args=["a-maquina-fria"])
         self.assertContains(r, f'<a class="hb-ent" href="{url_fria}">Entrar →</a>')
         self.assertContains(r, 'class="hb-ent"', count=1)
-        self.assertContains(r, 'class="hb-breve">Em breve</span>', count=7)
+        self.assertContains(r, 'class="hb-breve">Em breve</span>', count=8)
         self.assertNotContains(r, "Abrir o placar")
 
     def test_sem_posts_publicados_todos_em_breve(self):
         r = self.client.get(self._url())
         self.assertNotContains(r, 'class="hb-ent"')
-        self.assertContains(r, 'class="hb-breve">Em breve</span>', count=8)
+        self.assertContains(r, 'class="hb-breve">Em breve</span>', count=9)
 
     def test_com_serie_liga_ao_episodio(self):
         from core.models import Episodio, Serie

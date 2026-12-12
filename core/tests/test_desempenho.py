@@ -22,6 +22,7 @@ FIXTURES = [
     "quase_presente",
     "placar_post",
     "ia_afetiva",
+    "maquinas_vida",
     "serie_ia_na_ficcao",
 ]
 
@@ -98,7 +99,7 @@ class OrcamentoConsultasTests(TestCase):
 
     def test_hub_da_serie_sem_n_mais_1(self):
         duplicar_episodios(self.serie)
-        self.assertEqual(self.serie.episodios.count(), 18)
+        self.assertEqual(self.serie.episodios.count(), 20)
         self._consultas(self.serie.get_absolute_url(), CONSULTAS_SERIE)
 
     def test_episodio(self):
