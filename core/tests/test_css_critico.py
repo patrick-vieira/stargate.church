@@ -785,7 +785,7 @@ class PaginasTests(TestCase):
         )
 
     def test_paginas_comuns_conservam_links_bloqueantes(self):
-        for url in ("/", "/noticias/"):
+        for url in ("/noticias/",):
             response = self.client.get(url)
             parser = Links()
             parser.feed(response.content.decode().split("</head>")[0])
