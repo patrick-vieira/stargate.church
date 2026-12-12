@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 from itertools import combinations, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = "/* gerado por scripts/css_critico.py; não editar */\n"
@@ -31,7 +31,18 @@ PAGES = {
     "hub": None,
 }
 
-COMMON_PAGES = {f"home-{style}": f"/?estilo={style}" for style in ("0", "3", "5")}
+STYLES = ("0", "3", "5")
+HOME_PAGES = {f"home-{style}": f"/?estilo={style}" for style in STYLES}
+NEWS_PAGES = {
+    f"{kind}-{style}": (view, args, style)
+    for kind, view, args in (
+        ("noticias", "noticias:home", ()),
+        ("tema", "noticias:tema", ("energia",)),
+        ("artigo", "noticias:artigo", ("prova-css-noticias",)),
+    )
+    for style in STYLES
+}
+COMMON_PAGES = HOME_PAGES | NEWS_PAGES
 
 
 def all_pages():
@@ -39,6 +50,11 @@ def all_pages():
 
 
 def route(slug):
+    if isinstance(slug, tuple):
+        from django.urls import reverse
+
+        view, args, style = slug
+        return reverse(view, args=args) + "?" + urlencode({"estilo": style})
     if slug and slug.startswith("/"):
         return slug
     return f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
@@ -98,6 +114,7 @@ class HeroHTML(HTMLParser):
         if root is None:
             root = next(n for n in self.nodes if n["tag"] == "main")
         hero = self.hero(root)
+        hero["critical_hero"] = True
         chosen = [n for n in self.nodes if n["tag"] in {"html", "body", "main"}]
         chosen.append(root)
         if immersive:
@@ -133,9 +150,20 @@ class HeroHTML(HTMLParser):
 
     def hero(self, fallback):
         hero = next((n for n in self.nodes if n["tag"] == "h1"), None)
-        while hero is not None and hero["tag"] != "section":
-            hero = hero["parent"]
-        return hero or fallback
+        if hero is None:
+            hero = next((n for n in self.nodes if n["tag"] == "h2"), None)
+        return heading_block(hero, fallback)
+
+
+def heading_block(heading, fallback):
+    node = heading
+    while node is not None:
+        if node["tag"] == "section" or any(
+            name.endswith("-hero") for name in node["attrs"].get("class", "").split()
+        ):
+            return node
+        node = node["parent"]
+    return fallback
 
 
 def following_blocks(hero):
@@ -272,7 +300,7 @@ def render_worker(directory):
     ):
         client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result = {}
-        for name, slug in all_pages().items():
+        for name, slug in (PAGES | HOME_PAGES).items():
             response = client.get(route(slug))
             if response.status_code != 200:
                 raise ValueError(f"{name}: HTTP {response.status_code}")
@@ -286,8 +314,11 @@ def render_worker(directory):
         clean_client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result["home-3"].append(clean_client.get("/").content.decode())
         Serie.objects.update(publicado=False)
-        for name, url in COMMON_PAGES.items():
+        for name, url in HOME_PAGES.items():
             result[name].append(client.get(url).content.decode())
+        from scripts.cenarios_css_noticias import renderizar_variantes
+
+        result.update(renderizar_variantes(client, NEWS_PAGES, route))
         print(json.dumps(result))
 
 
@@ -363,7 +394,7 @@ def sources(name):
     """Ordem do documento; o import de tokens precede as regras de stargate."""
     if name in COMMON_PAGES:
         files = ["fontes", "tokens", "stargate", "luz", "transicao", "estilos"]
-        if name == "home-3":
+        if name.rsplit("-", 1)[-1] == "3":
             files.append("viagem-estrelas")
         return tuple("css/" + file + ".css" for file in files)
     files = ["fontes", "tokens", "stargate", "luz", "transicao", "estilos", "narrador"]
@@ -795,19 +826,28 @@ def font_rules(text):
 
 def preload_fonts(name, critical):
     """Deriva faces latin da cascata e herança do hero, sem mapa por post."""
-    h1 = next((n for n in selection(name) if n["tag"] == "h1"), None)
-    if h1 is None:
-        return []
-    hero = h1
-    while hero["tag"] not in {"section", "main"} and hero["parent"] is not None:
-        hero = hero["parent"]
+    nodes = selection(name)
+    if name in NEWS_PAGES:
+        heroes = [node for node in nodes if node.get("critical_hero")]
+    else:
+        h1 = next((n for n in nodes if n["tag"] == "h1"), None)
+        if h1 is None:
+            return []
+        heroes = [heading_block(h1, h1)]
     targets = []
-    for node in descendants(hero, include_self=True):
-        if node["tag"] == "h1" or any(
-            c.endswith(("-lead", "-lede", "-subtitulo", "-sobrolho", "-sub", "-tese"))
-            for c in node["attrs"].get("class", "").split()
-        ):
-            targets.extend(descendants(node, include_self=True))
+    for hero in heroes:
+        for node in descendants(hero, include_self=True):
+            if (
+                node["tag"] == "h1"
+                or (name in NEWS_PAGES and node["tag"] == "h2")
+                or any(
+                    c.endswith(
+                        ("-lead", "-lede", "-subtitulo", "-sobrolho", "-sub", "-tese")
+                    )
+                    for c in node["attrs"].get("class", "").split()
+                )
+            ):
+                targets.extend(descendants(node, include_self=True))
     if name in COMMON_PAGES:
         targets.extend(
             n
