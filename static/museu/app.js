@@ -26,7 +26,7 @@ renderSobrio(dados, $('principal'), producaoAtiva(location));
 let pos = modelo.posicaoInicial();
 const serieSolicitada = new URLSearchParams(location.search).get('serie');
 const visitados = new Set();
-let modo = 'sobrio', pausado = lerLS('stargate.pausa') === '1';
+let modo = null, pausado = lerLS('stargate.pausa') === '1';
 let render = null, desmontaControlo = null, mapaSel = null, hudPronto = false, avisoT = 0;
 const semMov = () => pausado || reduzido;
 
@@ -145,7 +145,7 @@ function atualizarCartao() {
     if (n.audio) ouvir.addEventListener('click', () => som.narrar(n.audio).then((ok) => { if (!ok) aviso('Não foi possível tocar a narração.'); }));
     const nar = narracaoDom(d, n.narracao, 'narracao-txt');
     partes.push(el(d, 'div', { class: 'cartao-topo' }, el(d, 'span', { class: 'num', role: 'img', 'aria-label': `Bloco ${n.num}`, text: n.num }),
-      el(d, 'span', { class: 'sob', text: rotulo }), ouvir, nar && nar.botao));
+      el(d, 'span', { class: 'sob', text: 'Você está aqui · ' + rotulo }), ouvir, nar && nar.botao));
     partes.push(el(d, 'h2', { tabindex: '-1' }, tituloDom(d, n.titulo)));
     if (nar) partes.push(nar.painel);
     const sala = (dados.grafo?.salas || []).find(s => s.id === n.sala);
@@ -343,7 +343,7 @@ document.querySelector('#principal').addEventListener('click', (evento) => {
   });
 });
 const guardado = lerLS('stargate.modo');
-aplicarModo(reduzido ? 'sobrio' : guardado === 'ludico' || guardado === 'sobrio' ? guardado : 'ludico', false);
+aplicarModo(reduzido ? 'sobrio' : guardado === 'ludico' || guardado === 'sobrio' ? guardado : 'sobrio', false);
 
 visita = criarVisita(dados, { modo:() => modo, reduzido, mover(id, guiada) {
   if (modo === 'sobrio') { location.hash = '#n' + id; document.getElementById('n' + id)?.scrollIntoView(); }

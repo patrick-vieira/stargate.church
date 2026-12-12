@@ -235,3 +235,34 @@ html[data-modo=ludico] .hud-baixo{order:3;}
   html[data-modo=ludico] .hud-baixo .mapa-peq{grid-column:2;grid-row:2;width:72px;}
   html[data-modo=ludico] .hud-baixo .ctrl .btn{width:40px;min-width:40px;min-height:40px;}
 }
+
+/* STAR-116: linguagem editorial compartilhada com o portal. */
+body{font-family:var(--sg-sans)}
+h1,h2,h3,.logo{font-family:var(--sg-serif)}
+html[data-modo=sobrio] body{background:var(--sg-creme);color:var(--sg-tinta)}
+html[data-modo=sobrio] header.topo{background:var(--sg-papel);border-color:var(--sg-linha)}
+html[data-modo=sobrio] .wrap{max-width:1180px}
+html[data-modo=sobrio] .hero{padding-block:clamp(3rem,7vw,6rem);max-width:1180px}
+html[data-modo=sobrio] .hero h1{font-size:clamp(2.5rem,6vw,5rem);max-width:15ch;letter-spacing:-.035em;line-height:var(--sg-lh-titulo)}
+html[data-modo=sobrio] .hero p{color:var(--sg-tinta-2);max-width:53ch;line-height:var(--sg-lh-corpo)}
+html[data-modo=sobrio] .hero .hero-nota{font-size:.875rem;color:var(--sg-tinta-3)}
+.sob{font-family:var(--sg-sans);color:var(--sg-coral-ink);letter-spacing:.1em}
+.entrada-acoes{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.6rem 0}
+html[data-modo=sobrio] .entrada-acoes .btn{color:var(--sg-coral-ink);border-color:var(--sg-coral-ink)}
+html[data-modo=sobrio] .entrada-acoes .acao-entrada{background:var(--sg-coral-ink);color:var(--sg-papel)}
+html[data-modo=sobrio] section{border-color:var(--sg-linha)}
+html[data-modo=sobrio] section h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.025em}
+html[data-modo=sobrio] .card,html[data-modo=sobrio] .bloco{background:var(--sg-papel);border-color:var(--sg-linha);border-radius:var(--sg-r2);box-shadow:var(--sg-sombra)}
+html[data-modo=sobrio] .card{padding:clamp(1.2rem,3vw,2rem);margin:1rem 0}
+html[data-modo=sobrio] .bloco{border-left:5px solid var(--sg-coral);padding:clamp(1.2rem,3vw,2.5rem);margin:1.5rem 0}
+html[data-modo=sobrio] .bloco p{max-width:70ch;line-height:var(--sg-lh-corpo)}
+html[data-modo=sobrio] a,html[data-modo=sobrio] .card a,html[data-modo=sobrio] .mapa a{color:var(--sg-coral-ink)}
+html[data-modo=sobrio] .logo,html[data-modo=sobrio] nav.prim a{color:var(--sg-tinta)}
+html[data-modo=sobrio] .eps a,html[data-modo=sobrio] .eps .sem-post{background:var(--sg-creme);border-color:var(--sg-linha);color:var(--sg-tinta)}
+html[data-modo=sobrio] .escolhas a{border-color:var(--sg-coral-ink);color:var(--sg-coral-ink);background:var(--sg-papel)}
+html[data-modo=sobrio] .escolhas a:hover{background:var(--sg-coral-bg)}
+.voltar-mapa{display:inline-flex;align-items:center;min-height:44px;margin-top:1rem;font-weight:700;text-decoration-thickness:1px;text-underline-offset:.2em}
+html[data-modo=ludico] .cartao{border-left-color:var(--sg-coral);border-radius:var(--sg-r2)}
+html[data-modo=ludico] .cartao h2{font-family:var(--sg-serif);font-size:1.5rem}
+html[data-modo=ludico] .cartao .sob{font-family:var(--sg-sans)}
+@media(max-width:640px){html[data-modo=sobrio] .hero h1{font-size:clamp(2.3rem,10vw,3.2rem)}html[data-modo=sobrio] .controlos{flex-wrap:wrap}html[data-modo=sobrio] nav.prim{flex-wrap:wrap;justify-content:flex-start;gap:0 1rem}}
