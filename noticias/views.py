@@ -8,7 +8,7 @@ from core import seo
 from leitores import tecto
 from leitores.models import UsoDiario
 
-from . import servicos
+from . import autoria, servicos
 from .forms import ComentarioForm
 from .models import Comentario, Tema
 
@@ -23,6 +23,13 @@ def home(request):
         "numeros": servicos.numeros_destaque(),
     }
     return render(request, "noticias/home.html", contexto)
+
+
+def autor(request, slug):
+    persona, artigos = autoria.pagina_do_autor(slug, request.GET.get("pagina"))
+    return render(
+        request, "noticias/autor.html", {"autor": persona, "artigos": artigos}
+    )
 
 
 def tema(request, slug):
