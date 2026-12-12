@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.test import TestCase
 
 from leitores.forms import CriarContaForm
@@ -7,6 +9,70 @@ User = get_user_model()
 
 
 class CriarContaFormTests(TestCase):
+    def test_email_no_limite_do_username_e_aceito(self):
+        campo = User._meta.get_field(User.USERNAME_FIELD)
+        email = (
+            "a" * 64 + "@" + "b" * 40 + "." + "c" * (campo.max_length - 110) + ".com"
+        )
+        validate_email(email)
+        form = CriarContaForm(data={"email": email, "senha": "Uma-senha-forte-91"})
+        self.assertTrue(form.is_valid())
+        user = form.guardar()
+        self.assertEqual(len(user.get_username()), campo.max_length)
+
+    def test_email_acima_do_limite_do_username_e_rejeitado(self):
+        campo = User._meta.get_field(User.USERNAME_FIELD)
+        email = (
+            "a" * 64 + "@" + "b" * 40 + "." + "c" * (campo.max_length - 109) + ".com"
+        )
+        validate_email(email)
+        with self.assertRaises(ValidationError):
+            campo.clean(email, User())
+        form = CriarContaForm(data={"email": email, "senha": "Uma-senha-forte-91"})
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["email"],
+            [f"Use um e-mail com no máximo {campo.max_length} caracteres."],
+        )
+
+    def test_limite_verifica_email_depois_da_normalizacao(self):
+        campo = User._meta.get_field(User.USERNAME_FIELD)
+        email = (
+            "İ"
+            + "a" * 63
+            + "@"
+            + "b" * 40
+            + "."
+            + "c" * (campo.max_length - 110)
+            + ".com"
+        )
+        self.assertEqual(len(email), campo.max_length)
+        self.assertEqual(len(email.lower()), campo.max_length + 1)
+        validate_email(email)
+        form = CriarContaForm(data={"email": email, "senha": "Uma-senha-forte-91"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("email", form.errors)
+
+    def test_limite_verifica_expansao_nfkc_do_username(self):
+        campo = User._meta.get_field(User.USERNAME_FIELD)
+        email = (
+            "a" * 64
+            + "@"
+            + "ﬃ"
+            + "b" * 39
+            + "."
+            + "c" * (campo.max_length - 110)
+            + ".com"
+        )
+        validate_email(email)
+        self.assertEqual(len(email.lower()), campo.max_length)
+        self.assertEqual(
+            len(User.normalize_username(email.lower())), campo.max_length + 2
+        )
+        form = CriarContaForm(data={"email": email, "senha": "Uma-senha-forte-91"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("email", form.errors)
+
     def test_email_normalizado(self):
         form = CriarContaForm(
             data={"email": "  Leitor@Exemplo.com  ", "senha": "Uma-senha-forte-91"}
