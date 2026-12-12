@@ -67,6 +67,13 @@ export function permitirRequisicao(req, base, publico, robot) {
     (!query && robot.isAllowed(url, "StargateCaptura"))
   );
 }
+export function redirecionamento(resposta, final, original) {
+  if (final === original) return null;
+  const cadeia = resposta?.request().redirectChain() || [];
+  if (!final || !cadeia.length) return null;
+  const status = cadeia[0].response()?.status();
+  return status >= 300 && status < 400 ? { destino: final, status } : null;
+}
 export function juntar(fila, vistos, links, base, publico, limite) {
   let truncado = false;
   for (const link of links) {
@@ -171,7 +178,7 @@ function htmlIndice(catalogo) {
   const linhas = catalogo.paginas
     .map(
       (p) =>
-        `<section><h2>${escapar(p.url)}</h2><p>HTTP ${p.http ?? "indisponível"} · ${escapar(p.horario)} · ${escapar(p.falha || "OK")}</p>${p.capturas.map((c) => `<p>${escapar(c.viewport)}: ${c.imagem ? `<a href="${escapar(c.imagem)}"><img src="${escapar(c.imagem)}" alt="Captura ${escapar(c.viewport)}"></a>` : "imagem indisponível"} · ${c.video ? `<a href="${escapar(c.video)}">vídeo</a>` : "vídeo indisponível"}</p>`).join("")}</section>`,
+        `<section><h2>${escapar(p.url)}</h2><p>HTTP ${p.http ?? "indisponível"} · ${escapar(p.horario)} · ${escapar(p.redireciona ? `redireciona para ${p.redireciona}` : p.falha || "OK")}</p>${p.capturas.map((c) => `<p>${escapar(c.viewport)}: ${c.imagem ? `<a href="${escapar(c.imagem)}"><img src="${escapar(c.imagem)}" alt="Captura ${escapar(c.viewport)}"></a>` : "imagem indisponível"} · ${c.video ? `<a href="${escapar(c.video)}">vídeo</a>` : "vídeo indisponível"}</p>`).join("")}</section>`,
     )
     .join("");
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Catálogo Stargate</title><style>body{font:16px sans-serif;max-width:70rem;margin:2rem auto}section{break-inside:avoid;border-top:1px solid #bbb;padding:1rem}img{display:block;max-width:100%;height:auto;border:1px solid #bbb}a{color:#164b43}</style><h1>Catálogo Stargate</h1><p>${escapar(catalogo.inicio)} · ${escapar(catalogo.versao || "SHA indisponível")} · ${escapar(catalogo.escopo)}</p>${linhas}</html>`;
@@ -224,7 +231,7 @@ async function rodar(opts) {
   catalogo.limite_atingido = juntar(
     fila,
     vistos,
-    [base + "/", ...(await sitemaps(base, robot, publico))],
+    [opts.url, ...(await sitemaps(base, robot, publico))],
     base,
     publico,
     opts.limite,
@@ -342,6 +349,22 @@ async function rodar(opts) {
           });
           item.http ??= resposta?.status() ?? null;
           const final = normalizar(page.url(), base, publico);
+          const alias = redirecionamento(resposta, final, url);
+          if (alias) {
+            item.http = alias.status;
+            item.redireciona = alias.destino;
+            item.capturas.pop();
+            const excedeu = juntar(
+              fila,
+              vistos,
+              [alias.destino],
+              base,
+              publico,
+              opts.limite,
+            );
+            catalogo.limite_atingido ||= excedeu;
+            break;
+          }
           if (final !== url)
             throw new Error("redirecionamento ou URL final diferente");
           if (!resposta || resposta.status() >= 400)

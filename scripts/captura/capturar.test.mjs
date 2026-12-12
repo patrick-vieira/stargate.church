@@ -140,3 +140,24 @@ test("interceptação impede métodos, efeitos, navegação por query e origem e
     true,
   );
 });
+
+test("registrar alias só para redirecionamento HTTP real", async () => {
+  const { redirecionamento } = await import("./capturar.mjs");
+  const resposta = {
+    request: () => ({
+      redirectChain: () => [{ response: () => ({ status: () => 301 }) }],
+    }),
+  };
+  assert.deepEqual(
+    redirecionamento(resposta, origem + "final/", origem + "alias/"),
+    { destino: origem + "final/", status: 301 },
+  );
+  assert.equal(
+    redirecionamento(resposta, origem + "alias/", origem + "alias/"),
+    null,
+  );
+  assert.equal(
+    redirecionamento(null, origem + "final/", origem + "alias/"),
+    null,
+  );
+});
