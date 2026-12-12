@@ -21,6 +21,60 @@ class ProcessarCorpoTests(TestCase):
         _, indice = servicos.processar_corpo("<h2>Etapa</h2><h2>Etapa</h2>")
         self.assertEqual([i for i, _ in indice], ["etapa", "etapa-2"])
 
+    def test_id_gerado_nao_ocupa_ancora_editorial_posterior(self):
+        html, indice = servicos.processar_corpo(
+            '<h2>Etapa</h2><h2 id="etapa">Outra seção</h2>'
+        )
+        self.assertEqual(indice, [("etapa-2", "Etapa"), ("etapa", "Outra seção")])
+        self.assertEqual(html.count('id="etapa"'), 1)
+
+    def test_ids_editoriais_repetidos_recebem_destinos_distintos(self):
+        html, indice = servicos.processar_corpo(
+            '<h2 id="etapa">Primeira</h2><h2 id="etapa">Segunda</h2>'
+        )
+        self.assertEqual(indice, [("etapa", "Primeira"), ("etapa-2", "Segunda")])
+        self.assertEqual(html.count('id="etapa"'), 1)
+
+    def test_sufixo_nao_ocupa_outro_id_editorial(self):
+        _, indice = servicos.processar_corpo(
+            '<h2 id="etapa">Primeira</h2><h2 id="etapa">Segunda</h2>'
+            '<h2 id="etapa-2">Terceira</h2><h2>Etapa</h2>'
+        )
+        self.assertEqual(
+            [ancora for ancora, _ in indice],
+            ["etapa", "etapa-3", "etapa-2", "etapa-4"],
+        )
+
+    def test_titulos_unicode_e_slug_vazio_continuam_unicos(self):
+        _, indice = servicos.processar_corpo(
+            "<h2>Ação</h2><h2>Ação</h2><h2>中文</h2><h2>☀</h2>"
+            '<h2 id="secao">Seção editorial</h2>'
+        )
+        self.assertEqual(
+            [ancora for ancora, _ in indice],
+            ["acao", "acao-2", "secao-2", "secao-3", "secao"],
+        )
+        self.assertEqual(
+            [texto for _, texto in indice],
+            ["Ação", "Ação", "中文", "☀", "Seção editorial"],
+        )
+
+    def test_id_de_outro_elemento_fica_reservado_para_o_indice(self):
+        html, indice = servicos.processar_corpo(
+            '<p id="etapa">Referência editorial</p><h2>Etapa</h2>'
+            '<h2>Imagem</h2><img id="imagem" src="exemplo.png" />'
+        )
+        self.assertEqual(indice, [("etapa-2", "Etapa"), ("imagem-2", "Imagem")])
+        self.assertEqual(html.count('id="etapa"'), 1)
+        self.assertEqual(html.count('id="imagem"'), 1)
+
+    def test_id_de_paragrafo_posterior_fica_reservado(self):
+        html, indice = servicos.processar_corpo(
+            '<h2>Etapa</h2><p id="etapa">Referência editorial</p>'
+        )
+        self.assertEqual(indice, [("etapa-2", "Etapa")])
+        self.assertEqual(html.count('id="etapa"'), 1)
+
     def test_texto_do_indice_sem_marcacao(self):
         _, indice = servicos.processar_corpo("<h2>Baterias <em>e</em> rede</h2>")
         self.assertEqual(indice[0], ("baterias-e-rede", "Baterias e rede"))

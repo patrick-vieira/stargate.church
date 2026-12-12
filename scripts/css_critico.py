@@ -38,6 +38,12 @@ def all_pages():
     return PAGES | COMMON_PAGES
 
 
+def route(slug):
+    if slug and slug.startswith("/"):
+        return slug
+    return f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
+
+
 class HeroHTML(HTMLParser):
     """Árvore renderizada: raiz, envelope anterior ao conteúdo e seção com h1."""
 
@@ -267,14 +273,7 @@ def render_worker(directory):
         client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result = {}
         for name, slug in all_pages().items():
-            route = (
-                slug
-                if name in COMMON_PAGES
-                else f"/series/ia-na-ficcao/{slug}/"
-                if slug
-                else "/series/ia-na-ficcao/"
-            )
-            response = client.get(route)
+            response = client.get(route(slug))
             if response.status_code != 200:
                 raise ValueError(f"{name}: HTTP {response.status_code}")
             result[name] = (
@@ -287,8 +286,8 @@ def render_worker(directory):
         clean_client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result["home-3"].append(clean_client.get("/").content.decode())
         Serie.objects.update(publicado=False)
-        for name, route in COMMON_PAGES.items():
-            result[name].append(client.get(route).content.decode())
+        for name, url in COMMON_PAGES.items():
+            result[name].append(client.get(url).content.decode())
         print(json.dumps(result))
 
 
