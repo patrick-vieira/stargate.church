@@ -116,14 +116,17 @@ def _tags(html, nome):
 class AtributosCarregamentoTests(TestCase):
     fixtures = FIXTURES
 
-    def test_capa_da_serie_lazy_e_async(self):
-        Serie.objects.filter(slug="ia-na-ficcao").update(capa="img/capa.jpg")
+    def test_capa_da_abertura_carrega_sem_espera_e_outras_capas_sao_lazy(self):
+        duplicar_series()
+        Serie.objects.filter(slug="ia-na-ficcao-copia").update(capa="img/capa.jpg")
         html = self.client.get(reverse("core:home")).content.decode()
         imagens = _tags(html, "img")
-        self.assertTrue(imagens)
-        for img in imagens:
-            self.assertIn('loading="lazy"', img)
-            self.assertIn('decoding="async"', img)
+        principal = next(img for img in imagens if "maquina-fria/fundo-960" in img)
+        secundaria = next(img for img in imagens if "img/capa.jpg" in img)
+        self.assertNotIn('loading="lazy"', principal)
+        self.assertIn('loading="lazy"', secundaria)
+        self.assertIn('decoding="async"', principal)
+        self.assertIn('decoding="async"', secundaria)
 
     def test_videos_do_episodio_sem_preload(self):
         Episodio.objects.filter(serie__slug="ia-na-ficcao", numero=1).update(

@@ -1,11 +1,85 @@
-{% extends "noticias/base.html" %}{% load static %}{% block titulo %}Séries — Stargate{% endblock %}{% block descricao %}<meta name="description" content="As séries do Stargate: histórias em episódios para ler devagar, com reportagens imersivas sobre o futuro que já começou.">{% endblock %}{% block conteudo %}
-<div class="luz-ceu" data-luz="ceu" data-fase="tarde"><div class="luz-ceu__fundo" aria-hidden="true"><i data-f="madrugada"></i><i data-f="manha"></i><i data-f="tarde"></i><i data-f="crepusculo"></i><i data-f="noite"></i></div><section class="sg-wrap pg-cab"><span class="sg-sobrolho">Séries</span><h1>As séries do Stargate</h1>
-<p class="sg-lede">Histórias em episódios para ler devagar: cada série reúne reportagens imersivas sobre o futuro que já começou.</p>
-<p style="margin-top:1.6rem"><a class="sg-btn sg-btn--coral" data-luz="botao" href="{% url 'noticias:home' %}">Ver as notícias →</a></p></section></div>
-<section class="sg-sec" id="series"><div class="sg-wrap"><div class="sg-sec__cab"><h2>Todas as séries</h2><a href="{% url 'noticias:home' %}">Notícias →</a></div>{# trailer: STAR-50 #}
-{% if series %}<div class="sg-grade sg-grade--3">{% for serie in series %}<article class="sg-card">{% if serie.capa %}<img src="{% static serie.capa %}" alt="" role="presentation" loading="lazy" decoding="async" style="max-width:100%;height:auto">{% else %}{% include "noticias/_arte.html" with tema=None prefixo="s" uid=serie.pk classe="sg-art--32" %}{% endif %}
-<span class="sg-sobrolho">Série</span><h3>{{ serie.titulo }}</h3>{% if serie.resumo %}<p>{{ serie.resumo }}</p>{% endif %}
-<p class="sg-meta">{{ serie.episodios_publicados|length }} episódio{{ serie.episodios_publicados|length|pluralize }}</p>
-{% if serie.hub and serie.hub.publicado %}<p><a class="sg-btn" data-luz="botao" href="{{ serie.get_absolute_url }}">Entrar na série →</a></p>{% endif %}</article>{% endfor %}</div>{% else %}<p class="sg-meta">Ainda não há séries publicadas. Volte em breve, ou leia as <a href="{% url 'noticias:home' %}">notícias</a>.</p>{% endif %}
-<p class="sg-meta sg-museu-link" style="margin-top:1.6rem;font-size:.875rem"><a href="{% url 'core:museu' %}">Museu do Stargate →</a></p></div></section>
+{% extends "noticias/base.html" %}
+{% load static %}
+
+{% block titulo %}{% if destaque %}{{ destaque.titulo }}{% else %}Séries{% endif %} — Stargate{% endblock %}
+{% block descricao %}<meta name="description" content="As séries do Stargate: histórias em episódios para ler devagar, com reportagens imersivas sobre o futuro que já começou.">{% endblock %}
+{% block css_cabeca %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+{% block aparencia_topo %}{% endblock %}
+{% block aparencia_fim %}{% include "noticias/_estilos.html" %}{% endblock %}
+
+{% block conteudo %}
+<div class="luz-ceu" data-luz="ceu" data-fase="tarde">
+  <div class="luz-ceu__fundo" aria-hidden="true"><i data-f="madrugada"></i><i data-f="manha"></i><i data-f="tarde"></i><i data-f="crepusculo"></i><i data-f="noite"></i></div>
+  {% if destaque.hub and destaque.hub.publicado %}
+    <section class="sg-wrap landing-abertura{% if primeiro.slug == 'a-maquina-fria' %} landing-abertura--ilustrada{% endif %}" aria-labelledby="landing-titulo">
+      <div>
+        <p class="sg-sobrolho">Série Stargate</p>
+        <h1 id="landing-titulo">{{ destaque.titulo }}</h1>
+        <p class="landing-pergunta">O que a ficção acertou sobre quem dá as ordens às máquinas?</p>
+        <div class="landing-acoes">
+          {% if primeiro %}<a class="sg-btn sg-btn--coral" data-luz="botao" href="{{ primeiro.get_absolute_url }}">Começar por {{ primeiro.titulo|default:"o episódio 1" }}</a>{% endif %}
+          {% if guia %}<a class="sg-btn" data-luz="botao" href="#series">Ver os episódios</a>
+          {% elif not primeiro %}<a class="sg-btn" data-luz="botao" href="{{ destaque.get_absolute_url }}">Ler a série</a>{% endif %}
+        </div>
+        <p class="landing-museu"><a href="{% url 'core:museu' %}">Explorar no Museu</a> <span>Visite o acervo da série.</span></p>
+      </div>
+      {% if primeiro.slug == 'a-maquina-fria' %}
+        <figure class="landing-cena">
+          <picture>
+            <source type="image/avif" srcset="{% static 'img/maquina-fria/fundo-960.avif' %} 960w, {% static 'img/maquina-fria/fundo-1920.avif' %} 1920w" sizes="(min-width: 900px) 47vw, 100vw">
+            <img src="{% static 'img/maquina-fria/fundo-960.webp' %}" srcset="{% static 'img/maquina-fria/fundo-960.webp' %} 960w, {% static 'img/maquina-fria/fundo-1920.webp' %} 1920w" sizes="(min-width: 900px) 47vw, 100vw" width="960" height="540" decoding="async" alt="Uma luz âmbar ilumina a sala de computadores de fita.">
+          </picture>
+          <figcaption>Ilustração do episódio A máquina fria</figcaption>
+        </figure>
+      {% endif %}
+    </section>
+  {% else %}
+    <section class="sg-wrap landing-abertura" aria-labelledby="landing-titulo">
+      <div>
+        <h1 id="landing-titulo">As séries do Stargate</h1>
+        <p class="landing-pergunta">Histórias em episódios sobre o futuro que já começou.</p>
+        <p class="landing-museu"><a href="{% url 'core:museu' %}">Explorar no Museu</a></p>
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+<section class="sg-sec landing-guia" id="series" aria-labelledby="landing-episodios">
+  <div class="sg-wrap">
+    {% if destaque.hub and destaque.hub.publicado %}
+      <h2 id="landing-episodios">Guia de episódios</h2>
+      {% if guia %}
+        <ul class="landing-capitulos">
+          {% for episodio, pergunta in guia %}
+            <li>
+              <span class="sg-sobrolho">Episódio {{ episodio.numero }}</span>
+              <a href="{{ episodio.get_absolute_url }}">{{ episodio.titulo|default:episodio.slug }}</a>
+              {% if pergunta %}<p>{{ pergunta }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <p><a href="{{ destaque.get_absolute_url }}">Ler a série completa</a></p>
+    {% else %}
+      <h2 id="landing-episodios">Séries publicadas</h2>
+    {% endif %}
+
+    {% if series %}
+      {% if destaque %}<h3>Outras séries</h3>{% endif %}
+      <ul class="landing-outras">
+        {% for serie in series %}
+          <li>
+            {% if serie.capa %}<img src="{% static serie.capa %}" alt="" role="presentation" loading="lazy" decoding="async">{% endif %}
+            {% if serie.hub and serie.hub.publicado %}<a href="{{ serie.get_absolute_url }}">{{ serie.titulo }}</a>
+            {% else %}{{ serie.titulo }}{% endif %}
+            {% if serie.resumo %}<p>{{ serie.resumo }}</p>{% endif %}
+            <p class="sg-meta">{{ serie.episodios_publicados|length }} episódio{{ serie.episodios_publicados|length|pluralize }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif not destaque %}
+      <p class="sg-meta">Ainda não há séries publicadas. Volte em breve, ou leia as <a href="{% url 'noticias:home' %}">notícias</a>.</p>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

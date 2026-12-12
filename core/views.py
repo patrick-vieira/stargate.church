@@ -42,6 +42,12 @@ ERA_NARRADOR = {
     "o-placar": 6,
 }
 
+GUIA_PORTAL = {
+    "o-medo-da-guerra-das-maquinas": "Quem pode interromper a decisão?",
+    "a-ia-afetiva": "O que uma máquina pode retribuir?",
+    "escolhas-da-maquina": "Quem define as opções da máquina?",
+}
+
 
 def home(request):
     """Portal das séries (STAR-58); as notícias vivem em /noticias/."""
@@ -52,7 +58,33 @@ def home(request):
     series = series.prefetch_related(
         Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
     )
-    return render(request, "core/portal.html", {"series": series})
+    destaque = next(
+        (
+            serie
+            for serie in series
+            if serie.slug == "ia-na-ficcao" and serie.hub and serie.hub.publicado
+        ),
+        None,
+    )
+    primeiro = None
+    guia = []
+    if destaque:
+        capitulos = [
+            ep for ep in destaque.episodios_publicados if ep.post_id != destaque.hub_id
+        ]
+        primeiro = next((ep for ep in capitulos if ep.numero == 1), None)
+        selecao = [ep for ep in capitulos if ep.slug in GUIA_PORTAL] or capitulos[:3]
+        guia = [(ep, GUIA_PORTAL.get(ep.slug)) for ep in selecao]
+    return render(
+        request,
+        "core/portal.html",
+        {
+            "series": [serie for serie in series if serie != destaque],
+            "destaque": destaque,
+            "primeiro": primeiro,
+            "guia": guia,
+        },
+    )
 
 
 def series(request):

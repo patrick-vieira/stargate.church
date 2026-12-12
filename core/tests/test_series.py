@@ -34,6 +34,38 @@ class SerieFixtureTests(TestCase):
 class RotasTests(TestCase):
     fixtures = FIXTURES
 
+    def test_portal_destaca_episodio_publicado_e_preserva_destinos(self):
+        html = self.client.get(reverse("core:home"))
+        primeiro = reverse("core:episodio", args=["ia-na-ficcao", "a-maquina-fria"])
+        self.assertContains(
+            html, '<h1 id="landing-titulo">A IA na ficção</h1>', html=True
+        )
+        self.assertContains(html, f'href="{primeiro}">Começar por A máquina fria')
+        self.assertContains(html, 'href="#series">Ver os episódios')
+        self.assertContains(html, 'id="series"')
+        self.assertContains(html, 'href="/noticias/">Notícias')
+        texto = html.content.decode()
+        self.assertLess(texto.index("</main>"), texto.index("data-convite-estilo"))
+        self.assertIn('id="assinar"', texto)
+
+    def test_portal_omite_capitulos_nao_publicados_e_nao_troca_o_inicio(self):
+        Episodio.objects.filter(slug="a-maquina-fria").update(publicado=False)
+        PostImersivo.objects.filter(slug="a-ia-afetiva").update(publicado=False)
+        html = self.client.get(reverse("core:home"))
+        self.assertNotContains(html, "Começar por")
+        self.assertNotContains(html, "a-maquina-fria/")
+        self.assertNotContains(html, "a-ia-afetiva/")
+        self.assertContains(html, 'href="#series">Ver os episódios')
+        self.assertContains(html, "Escolhas da máquina")
+
+    def test_portal_nao_destaca_serie_quando_o_hub_e_rascunho(self):
+        serie = Serie.objects.get(slug="ia-na-ficcao")
+        PostImersivo.objects.filter(pk=serie.hub_id).update(publicado=False)
+        html = self.client.get(reverse("core:home"))
+        self.assertNotContains(html, "Começar por")
+        self.assertNotContains(html, 'href="/series/ia-na-ficcao/')
+        self.assertContains(html, "Séries publicadas")
+
     def test_serie_200_renderiza_o_hub(self):
         r = self.client.get("/series/ia-na-ficcao/")
         self.assertEqual(r.status_code, 200)
