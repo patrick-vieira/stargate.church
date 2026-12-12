@@ -77,8 +77,8 @@ html[data-modo=ludico] #cena{display:block}
 .hud{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;pointer-events:none;max-height:calc(100% - 120px);overflow-y:auto;overscroll-behavior:contain}
 .hud>*{pointer-events:auto}
 .cartao{align-self:flex-start;width:min(40rem,100%);max-height:min(50vh,26rem);overflow:auto;background:#0e1218ec;border:1px solid #f1e9d244;border-left:6px solid var(--am);border-radius:10px;padding:.8rem 1rem;color:var(--cr);cursor:auto}
-.cartao[data-polo="1"]{border-left-color:#ffcb4a;background:#241a08ee}
-.cartao[data-polo="-1"]{border-left-color:#6fa0ff;background:#0a1226ee}
+.cartao[data-polo="1"]{--cartao-acento:#ffcb4a;--cartao-fundo:#241a08ee;border-left-color:var(--cartao-acento);background:var(--cartao-fundo)}
+.cartao[data-polo="-1"]{--cartao-acento:#6fa0ff;--cartao-fundo:#0a1226ee;border-left-color:var(--cartao-acento);background:var(--cartao-fundo)}
 .cartao h2{font-size:1.25rem;margin:.1rem 0 .4rem;color:#fff}.cartao h2:focus{outline:none}
 .cartao p{margin:.35rem 0;font-size:.95rem}.cartao .sob{color:#ffc766}
 .cartao .prov{color:#c9c2ae}
@@ -268,7 +268,7 @@ html[data-modo=ludico] .cartao .sob{font-family:var(--sg-sans)}
 @media(max-width:640px){html[data-modo=sobrio] .hero h1{font-size:clamp(2.3rem,10vw,3.2rem)}html[data-modo=sobrio] .controlos{flex-wrap:wrap}html[data-modo=sobrio] nav.prim{flex-wrap:wrap;justify-content:flex-start;gap:0 1rem}}
 
 /* STAR-116: orientação e hierarquia no percurso lúdico. */
-html[data-modo=ludico] .cartao{background:var(--sg-tinta);color:var(--sg-papel);border-color:var(--sg-linha);border-left:5px solid var(--sg-coral);box-shadow:var(--sg-sombra)}
+html[data-modo=ludico] .cartao{background:var(--cartao-fundo,var(--sg-tinta));color:var(--sg-papel);border-color:var(--sg-linha);border-left:5px solid var(--cartao-acento,var(--sg-coral));box-shadow:var(--sg-sombra)}
 html[data-modo=ludico] .cartao h2{font-family:var(--sg-serif);font-size:clamp(1.5rem,2.5vw,2.25rem);line-height:var(--sg-lh-titulo);letter-spacing:-.02em}
 html[data-modo=ludico] .cartao .sob{color:var(--sg-sol);font-family:var(--sg-sans)}
 html[data-modo=ludico] .cartao p{line-height:1.5}
