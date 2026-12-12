@@ -12,11 +12,11 @@ from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from core.estilos import ESTILOS
-from core.management.commands.carregar_demo import FIXTURES
 from core.models import Serie
 from core.templatetags.core_estaticos import css_inline, fontes_preload
 from core.tests.test_css_critico import Links, leaves
 from scripts import css_critico as css
+from scripts.predeploy_star67 import FIXTURES
 
 
 class HomeCriticoTests(TestCase):
@@ -216,6 +216,26 @@ class HomeExtracaoTests(SimpleTestCase):
                 for wrappers, selector, body in rows
             )
         )
+
+    def test_estados_possiveis_nao_mudam_o_dom_inicial(self):
+        markup = (
+            '<html><body><main><div class="luz-ceu" data-luz="ceu" data-fase="tarde">'
+            '<i data-f="tarde"></i><i data-f="noite"></i>'
+            "<section><h1>Título</h1></section></div></main></body></html>"
+        )
+        with patch.object(css, "rendered_pages", return_value={"home-0": [markup]}):
+            targets = css.common_selection("home-0")
+        original = {id(node): dict(node["attrs"]) for node in targets}
+        with patch.object(css, "selection", return_value=targets):
+            for selector in (
+                "body.sg-menu-aberto h1",
+                "body:not(.sg-menu-aberto) h1",
+                ".luz-ceu[data-fase=noite] h1",
+                ".luz-ceu[data-fase=tarde] h1",
+            ):
+                self.assertTrue(css.matching_targets(selector, "home-0"))
+        for node in targets:
+            self.assertEqual(node["attrs"], original[id(node)])
 
     def test_sem_id_ou_h1_selecao_usa_main_sem_inventar_marcacao(self):
         parser = css.HeroHTML()

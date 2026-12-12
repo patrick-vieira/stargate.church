@@ -608,8 +608,8 @@ def matches_common_states(parsed, node):
     while current is not None:
         attrs = current["attrs"]
         if states := current.get("common_class_states"):
-            original = attrs.get("class", "")
-            base = set(original.split()) - states
+            original = attrs.get("class")
+            base = set((original or "").split()) - states
             values = [
                 " ".join(sorted(base | set(subset)))
                 for count in range(len(states) + 1)
