@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fonte = fs.readFileSync(process.argv[2], 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-function ambiente(reduzidoInicial = false) {
+function ambiente(reduzidoInicial = false, cargaManual = false) {
   class Alvo {
     constructor() { this.listeners = new Map(); }
     addEventListener(tipo, fn) { if (!this.listeners.has(tipo)) this.listeners.set(tipo, new Set()); this.listeners.get(tipo).add(fn); }
@@ -24,7 +24,7 @@ function ambiente(reduzidoInicial = false) {
   class MO {constructor(fn){this.fn=fn;mutation=this} observe(){} disconnect(){this.desligado=true}}
   const valores = Object.fromEntries(['humor','era','progresso','cor'].map(k=>[k,{value:null}]));
   class Rive {
-    constructor(opcoes) { criados++; this.opcoes=opcoes; this.playing=false; this.viewModelInstance={number:k=>valores[k],color:k=>valores[k]}; queueMicrotask(()=>opcoes.onLoad()); }
+    constructor(opcoes) { criados++; this.opcoes=opcoes; this.playing=false; this.viewModelInstance={number:k=>valores[k],color:k=>valores[k]}; if (!cargaManual) queueMicrotask(()=>opcoes.onLoad()); }
     resizeDrawingSurfaceToCanvas(){} play(){this.playing=true} pause(){this.playing=false} cleanup(){this.limpa=true;this.playing=false}
   }
   let instancia;
@@ -41,6 +41,10 @@ function ambiente(reduzidoInicial = false) {
   a.nav.emitir('focusin',{target:a.link}); a.janela.emitir('keydown'); await tick(); await tick();
   assert.equal(a.criados,1); assert.equal(a.valores.humor.value,1); assert.equal(a.instancia.playing,true);
   a.nav.emitir('pointerdown',{target:a.link}); assert.equal(a.valores.humor.value,2);
+  a.doc.activeElement=a.link; a.nav.emitir('pointerout',{relatedTarget:null}); assert.equal(a.valores.humor.value,2);
+  a.doc.activeElement=null; a.nav.emitir('focusout',{relatedTarget:null}); assert.equal(a.valores.humor.value,0);
+  a.media.matches=true; a.media.emitir('change'); assert.equal(a.instancia.playing,false);
+  a.media.matches=false; a.media.emitir('change'); assert.equal(a.instancia.playing,true); assert.equal(a.criados,1);
   a.io.fn([{isIntersecting:false}]); assert.equal(a.instancia.playing,false);
   a.io.fn([{isIntersecting:true}]); assert.equal(a.instancia.playing,true);
   a.doc.hidden=true; a.doc.emitir('visibilitychange'); assert.equal(a.instancia.playing,false);
@@ -50,5 +54,11 @@ function ambiente(reduzidoInicial = false) {
   a.janela.emitir('pageshow',{persisted:true}); assert.equal(a.instancia.playing,true);
   a.janela.emitir('pagehide',{persisted:false}); assert.equal(a.instancia.limpa,true); assert(a.io.desligado); assert(a.mutation.desligado); assert.equal('vivo' in a.el.dataset,false);
   const b=ambiente(true); b.io.fn([{isIntersecting:true}]); b.janela.emitir('keydown'); await tick(); assert.equal(b.criados,0);
+  b.media.matches=false; b.media.emitir('change'); await tick(); await tick(); assert.equal(b.criados,1);
+  const c=ambiente(false,true); c.io.fn([{isIntersecting:true}]); c.janela.emitir('keydown'); await tick();
+  c.janela.emitir('scroll'); c.io.fn([{isIntersecting:true}]); await tick(); assert.equal(c.criados,1);
+  c.janela.emitir('pagehide',{persisted:false}); c.instancia.opcoes.onLoad(); await tick();
+  assert.equal(c.instancia.limpa,true); assert.equal('vivo' in c.el.dataset,false);
+  c.janela.emitir('pageshow',{persisted:true}); assert.equal(c.criados,1);
   console.log('guia: estados, visibilidade, pausa, limpeza e redução OK');
 })().catch(erro=>{console.error(erro);process.exitCode=1});
