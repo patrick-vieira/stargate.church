@@ -74,9 +74,11 @@ def guardar_na_conta(request, token):
     guardada noutra conta não muda de dono."""
     inscricao = get_object_or_404(Inscricao, token=token)
     if inscricao.leitor_id is None:
-        inscricao.leitor = request.user
-        inscricao.save(update_fields=["leitor"])
-    elif not inscricao.e_do_leitor(request.user):
+        Inscricao.objects.filter(pk=inscricao.pk, leitor__isnull=True).update(
+            leitor=request.user
+        )
+        inscricao = get_object_or_404(Inscricao, pk=inscricao.pk)
+    if not inscricao.e_do_leitor(request.user):
         raise Http404
     messages.success(request, "O link de saída da newsletter ficou na sua conta.")
     return _303(f"{reverse('leitores:conta')}#newsletter")
