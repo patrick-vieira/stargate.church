@@ -1,8 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { normalizar, juntar } from "./capturar.mjs";
 
 const origem = "https://exemplo.test/";
+test("verificador acusa falha de página sem capturas", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "captura-teste-"));
+  try {
+    const manifesto = path.join(dir, "manifest.json");
+    await writeFile(manifesto, JSON.stringify({ paginas: [{ falha: "robots", capturas: [] }] }));
+    assert.throws(() => execFileSync(process.execPath, [new URL("./verificar.mjs", import.meta.url).pathname, manifesto], { stdio: "pipe" }), { status: 1 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 test("normaliza e rejeita rotas inseguras, origem externa e credenciais", () => {
   assert.equal(
     normalizar("/pagina/?token=segredo#ato", origem),

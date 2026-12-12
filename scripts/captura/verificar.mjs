@@ -13,7 +13,8 @@ try {
   let arquivos = 0,
     videos = 0,
     falhas = 0;
-  for (const pagina of dados.paginas)
+  for (const pagina of dados.paginas) {
+    if (pagina.falha && !pagina.capturas.some((c) => c.falha)) falhas++;
     for (const captura of pagina.capturas) {
       if (captura.falha) falhas++;
       for (const tipo of ["imagem", "video"]) {
@@ -62,6 +63,7 @@ try {
         }
       }
     }
+  }
   console.log(
     `Verificados ${arquivos} arquivos, ${videos} vídeos; ${falhas} falhas.`,
   );

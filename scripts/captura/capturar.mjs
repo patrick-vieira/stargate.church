@@ -174,14 +174,14 @@ export async function sitemaps(base, robot, publico) {
   }
   return paginas;
 }
-function htmlIndice(catalogo) {
+export function htmlIndice(catalogo) {
   const linhas = catalogo.paginas
     .map(
       (p) =>
         `<section><h2>${escapar(p.url)}</h2><p>HTTP ${p.http ?? "indisponível"} · ${escapar(p.horario)} · ${escapar(p.redireciona ? `redireciona para ${p.redireciona}` : p.falha || "OK")}</p>${p.capturas.map((c) => `<p>${escapar(c.viewport)}: ${c.imagem ? `<a href="${escapar(c.imagem)}"><img src="${escapar(c.imagem)}" alt="Captura ${escapar(c.viewport)}"></a>` : "imagem indisponível"} · ${c.video ? `<a href="${escapar(c.video)}">vídeo</a>` : "vídeo indisponível"}</p>`).join("")}</section>`,
     )
     .join("");
-  return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Catálogo Stargate</title><style>body{font:16px sans-serif;max-width:70rem;margin:2rem auto}section{break-inside:avoid;border-top:1px solid #bbb;padding:1rem}img{display:block;max-width:100%;height:auto;border:1px solid #bbb}a{color:#164b43}</style><h1>Catálogo Stargate</h1><p>${escapar(catalogo.inicio)} · ${escapar(catalogo.versao || "SHA indisponível")} · ${escapar(catalogo.escopo)}</p>${linhas}</html>`;
+  return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Catálogo Stargate</title><style>body{font:16px sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}section{break-inside:avoid;border-top:1px solid #bbb;padding:1rem 0}img{display:block;max-width:100%;height:auto;border:1px solid #bbb}a{color:#164b43}</style><h1>Catálogo Stargate</h1><p>${escapar(catalogo.inicio)} · ${escapar(catalogo.versao || "SHA indisponível")} · ${escapar(catalogo.escopo)}</p><p>${escapar(catalogo.versao_fonte)} · ${catalogo.paginas.length} páginas · ${catalogo.limite_atingido ? "limite atingido; mapa possivelmente incompleto" : "limite não atingido"}</p><p>${(catalogo.lacunas || []).map(escapar).join(" ")}</p><p><a href="manifest.json">Manifesto e detalhes da rodada</a></p>${linhas}</html>`;
 }
 async function rodar(opts) {
   const base = new URL(opts.url).origin,
