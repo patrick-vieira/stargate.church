@@ -65,3 +65,41 @@ def criar_artigo(
         [criar_fonte(descricao=f"Afirmação {n}.{i}") for i in range(fontes)]
     )
     return artigo
+
+
+def html_sem_estilos(resposta):
+    """Remove apenas elementos style para provas de conteúdo no HTML original."""
+    from html.parser import HTMLParser
+
+    html = resposta.content.decode()
+    linhas = html.splitlines(keepends=True)
+    offsets = [0]
+    for linha in linhas:
+        offsets.append(offsets[-1] + len(linha))
+
+    class Estilos(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.inicio = None
+            self.intervalos = []
+
+        def posicao(self):
+            linha, coluna = self.getpos()
+            return offsets[linha - 1] + coluna
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "style":
+                self.inicio = self.posicao()
+
+        def handle_endtag(self, tag):
+            if tag == "style" and self.inicio is not None:
+                self.intervalos.append(
+                    (self.inicio, html.index(">", self.posicao()) + 1)
+                )
+                self.inicio = None
+
+    parser = Estilos()
+    parser.feed(html)
+    for inicio, fim in reversed(parser.intervalos):
+        html = html[:inicio] + html[fim:]
+    return html
