@@ -47,7 +47,7 @@ class CriarContaForm(BaseA11yFormMixin, forms.Form):
                 code="max_length",
                 params={"limite": limite},
             )
-        if modelo.objects.filter(username__iexact=email).exists():
+        if modelo.objects.filter(username__iexact=username).exists():
             raise ValidationError("Já existe uma conta com este e-mail.")
         return email
 
