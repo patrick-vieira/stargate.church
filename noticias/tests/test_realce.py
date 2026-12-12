@@ -3,7 +3,7 @@ from django.urls import reverse
 
 from noticias.templatetags.realce import realce, sem_realce
 
-from .util import criar_artigo
+from .util import criar_artigo, html_sem_estilos
 
 
 class FiltrosTests(SimpleTestCase):
@@ -60,4 +60,4 @@ class RenderTests(TestCase):
         art = criar_artigo(titulo="Título simples")
         resposta = self.client.get(art.get_absolute_url())
         self.assertContains(resposta, "<h1>Título simples</h1>")
-        self.assertNotContains(resposta, "sg-realce")
+        self.assertNotIn("sg-realce", html_sem_estilos(resposta))

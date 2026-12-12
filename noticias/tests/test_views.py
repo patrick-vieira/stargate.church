@@ -6,7 +6,7 @@ from django.urls import reverse
 
 from noticias.models import Artigo, NumeroDestaque
 
-from .util import criar_artigo, criar_fonte, criar_tema
+from .util import criar_artigo, criar_fonte, criar_tema, html_sem_estilos
 
 
 class HomeTests(TestCase):
@@ -76,7 +76,7 @@ class HomeTests(TestCase):
 
     def test_newsletter_guarda_inscricao_sem_envio(self):
         resposta = self.get()
-        texto = resposta.content.decode()
+        texto = html_sem_estilos(resposta)
         self.assertContains(resposta, 'class="sg-news"')
         self.assertIn(
             '<form class="sg-form sg-form--news" method="post" '
@@ -129,12 +129,12 @@ class HomeTests(TestCase):
     def test_home_vazia_nao_quebra(self):
         resposta = self.get()
         self.assertEqual(resposta.status_code, 200)
-        self.assertNotContains(resposta, "sg-manchete")
-        self.assertNotContains(resposta, "luz-ceu")
+        self.assertNotIn("sg-manchete", html_sem_estilos(resposta))
+        self.assertNotIn("luz-ceu", html_sem_estilos(resposta))
 
     def test_home_com_manchete_tem_a_atmosfera(self):
         criar_artigo(titulo="Manchete com céu")
-        texto = self.get().content.decode()
+        texto = html_sem_estilos(self.get())
         self.assertIn('<div class="luz-ceu" data-luz="ceu" data-fase="tarde">', texto)
         self.assertEqual(texto.count("<i data-f="), 5)
         for fase in ("madrugada", "manha", "tarde", "crepusculo", "noite"):
@@ -145,7 +145,7 @@ class HomeTests(TestCase):
 
     def test_fase_posta_antes_da_pintura_por_script_sem_defer(self):
         criar_artigo(titulo="Manchete com céu")
-        texto = self.get().content.decode()
+        texto = html_sem_estilos(self.get())
         inicio = texto.index("document.currentScript.parentNode.setAttribute")
         abertura = texto.rindex("<script", 0, inicio)
         # sem src nem defer
@@ -253,7 +253,7 @@ class ArtigoTests(TestCase):
 
     def test_selo_no_singular_e_abaixo_da_linha_do_autor(self):
         unico = criar_artigo(fontes=1)
-        texto = self.get(unico).content.decode()
+        texto = html_sem_estilos(self.get(unico))
         self.assertIn("Verificado · 1 fonte<", texto)
         self.assertLess(texto.index('class="sg-autor"'), texto.index("sg-selo-link"))
 
@@ -484,7 +484,7 @@ class SeloFiccaoTests(TestCase):
         ):
             with self.subTest(url=url):
                 resposta = self.client.get(url)
-                self.assertNotContains(resposta, "sg-selo--ficcao")
+                self.assertNotIn("sg-selo--ficcao", html_sem_estilos(resposta))
                 self.assertNotContains(resposta, "FICÇÃO")
 
     def test_indice_e_comentarios_de_ficcao_dizem_historia(self):
@@ -532,4 +532,4 @@ class CapitularTests(TestCase):
                 artigo = criar_artigo(corpo=corpo, ficcao=ficcao)
                 resposta = self.client.get(artigo.get_absolute_url())
                 self.assertContains(resposta, 'class="sg-corpo"')
-                self.assertNotContains(resposta, "sg-corpo--sem-capitular")
+                self.assertNotIn("sg-corpo--sem-capitular", html_sem_estilos(resposta))

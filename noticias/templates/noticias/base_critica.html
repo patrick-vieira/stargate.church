@@ -1,0 +1,7 @@
+{% extends "noticias/base.html" %}{% load static core_estaticos %}
+{% block css_cabeca %}
+{% if artigo %}{% include "core/_css_critico_comum.html" with prefixo="artigo" %}
+{% elif tema %}{% include "core/_css_critico_comum.html" with prefixo="tema" %}
+{% else %}{% include "core/_css_critico_comum.html" with prefixo="noticias" %}{% endif %}
+{% endblock %}
+{% block viagem_estrelas %}{% if estilo_base == "3" and not post %}<link rel="stylesheet" href="{% static 'css/viagem-estrelas.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/viagem-estrelas.css' %}"></noscript>{% js_inline "js/viagem-estrelas.js" %}{% endif %}{% endblock %}
