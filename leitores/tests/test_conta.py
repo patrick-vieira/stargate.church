@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -72,6 +73,33 @@ class ContaTests(TestCase):
         self.assertContains(r, "Já existe uma conta")
         self.assertContains(r, 'for="id_email"')
         self.assertContains(r, 'aria-describedby="erro-email"')
+
+    def test_cadastro_com_identidade_nfkc_repetida_exibe_erro_sem_500(self):
+        User.objects.create_user("leitor@ffi.example", password="Uma-senha-forte-91")
+        try:
+            with transaction.atomic():
+                resposta = self.client.post(
+                    reverse("leitores:criar"),
+                    {"email": "leitor@ﬃ.example", "senha": "Outra-senha-forte-92"},
+                )
+        except IntegrityError:
+            self.fail("O cadastro tentou gravar uma identidade NFKC já existente.")
+        self.assertContains(resposta, "Já existe uma conta com este e-mail.")
+        self.assertContains(resposta, 'aria-describedby="erro-email"')
+        self.assertEqual(User.objects.count(), 1)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_cadastro_unicode_distinto_continua_criando_conta(self):
+        User.objects.create_user("leitor@ffi.example", password="Uma-senha-forte-91")
+        resposta = self.client.post(
+            reverse("leitores:criar"),
+            {"email": "outra@ﬃ.example", "senha": "Outra-senha-forte-92"},
+        )
+        self.assertRedirects(resposta, reverse("core:home"))
+        user = User.objects.get(username="outra@ffi.example")
+        self.assertEqual(user.email, "outra@ﬃ.example")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+        self.assertEqual(User.objects.count(), 2)
 
     def test_entrar_e_sair(self):
         User.objects.create_user("a@b.com", "a@b.com", "uma-senha-forte-91")
