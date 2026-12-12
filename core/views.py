@@ -126,11 +126,13 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     """Post imersivo: atos em dados, efeitos pelo motor JS."""
     atos = list(post.atos.all())
     urls = {}
+    urls_hub = {}
     if serie is not None:
         episodios = serie.episodios.filter(
-            publicado=True, post__publicado=True
-        ).select_related("serie")
+            publicado=True, post__publicado=True, serie__publicado=True
+        ).select_related("serie", "post")
         urls = {e.slug: e.get_absolute_url() for e in episodios}
+        urls_hub = {e.post.slug: urls[e.slug] for e in episodios}
     lista = []
     comecar = None
     if serie is not None:
@@ -165,10 +167,14 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
         if a.efeito == Ato.Efeito.ATMOSFERA_PLACAR:
             contexto.update(_contexto_placar(request))
         if a.efeito == Ato.Efeito.ATMOSFERA_HUB:
-            # Cartões «Entrar →» só para posts publicados; os outros dizem «Em breve».
-            contexto["publicados"] = set(
-                PostImersivo.publicados().values_list("slug", flat=True)
-            )
+            if serie is None:
+                urls_hub = {
+                    slug: reverse("core:imersivo", args=[slug])
+                    for slug in PostImersivo.publicados().values_list("slug", flat=True)
+                }
+            contexto["urls_hub"] = urls_hub
+            contexto["publicados"] = set(urls_hub)
+            contexto["placar_url"] = urls_hub.get("o-placar", "")
         if a.efeito in TEMPLATES_ATMOSFERA:
             return render(request, TEMPLATES_ATMOSFERA[a.efeito], contexto)
     return render(request, "core/imersivo.html", contexto)

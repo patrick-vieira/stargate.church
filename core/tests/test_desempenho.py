@@ -27,7 +27,7 @@ FIXTURES = [
 
 # Consultas por página com as fixtures acima (inclui o menu de temas do cabeçalho).
 CONSULTAS_PORTAL = 3
-CONSULTAS_SERIE = 8
+CONSULTAS_SERIE = 7  # STAR-108 reutiliza episódios, sem consulta global aos posts.
 CONSULTAS_EPISODIO = 6
 
 
