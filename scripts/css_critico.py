@@ -32,6 +32,10 @@ PAGES = {
 }
 
 
+def route(slug):
+    return f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
+
+
 class HeroHTML(HTMLParser):
     """Árvore renderizada: raiz, envelope anterior ao conteúdo e seção com h1."""
 
@@ -213,8 +217,7 @@ def render_worker(directory):
         client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result = {}
         for name, slug in PAGES.items():
-            route = f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
-            response = client.get(route)
+            response = client.get(route(slug))
             if response.status_code != 200:
                 raise ValueError(f"{name}: HTTP {response.status_code}")
             result[name] = response.content.decode()

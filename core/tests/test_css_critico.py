@@ -519,14 +519,10 @@ class PaginasTests(TestCase):
         "hub": None,
     }
 
-    @staticmethod
-    def route(slug):
-        return f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
-
     def test_preloads_latin_swap_e_antes_do_critico(self):
         for name, slug in self.slugs.items():
             with self.subTest(post=name):
-                html = self.client.get(self.route(slug)).content.decode()
+                html = self.client.get(css.route(slug)).content.decode()
                 parser = css.HeroHTML()
                 parser.feed(html)
                 links = [
@@ -672,7 +668,7 @@ class PaginasTests(TestCase):
                     / ("imersivo_" + name.replace("-", "_") + ".html")
                 )
                 self.assertIn('id="principal"', template.read_text())
-                response = self.client.get(self.route(slug))
+                response = self.client.get(css.route(slug))
                 self.assertEqual(response.status_code, 200)
                 parser = CamadasAntesConteudo()
                 parser.feed(response.content.decode())
@@ -706,7 +702,7 @@ class PaginasTests(TestCase):
         )
         for name, slug in self.slugs.items():
             with self.subTest(post=name):
-                html = self.client.get(self.route(slug)).content.decode()
+                html = self.client.get(css.route(slug)).content.decode()
                 prefix = prefixes[name]
                 script = str(estado_inicial(prefix, linear=prefix in {"lr", "em"}))
                 self.assertRegex(
@@ -738,7 +734,7 @@ class PaginasTests(TestCase):
     def test_posts_sem_folhas_bloqueantes_e_com_fallback(self):
         for name, slug in self.slugs.items():
             with self.subTest(post=name):
-                response = self.client.get(self.route(slug))
+                response = self.client.get(css.route(slug))
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
                 self.assertIn(css.HEADER.strip(), html.split("</head>")[0])
@@ -764,6 +760,29 @@ class PaginasTests(TestCase):
                 ]
                 self.assertEqual([a["href"] for a in normal], expected)
                 self.assertIn("pageswap", html.split("</head>")[0])
+
+    def test_hub_preserva_camadas_estados_e_fonte_do_hero(self):
+        critical = css.generate("hub")
+        for selector in (
+            ".hb-hero",
+            ".hb-fundo-fixo",
+            ".hb-btn-pausa",
+            ".nr-narrador",
+            ".hb-ato",
+            ".hb-raiz.hb-faixa-on .hb-atmos",
+            ".hb-estatico .hb-nevoa",
+        ):
+            self.assertIn(selector, critical)
+        fonts = json.loads(
+            (css.ROOT / "static/css/critico/hub.fontes.json").read_text()
+        )
+        self.assertLessEqual(len({font["arquivo"] for font in fonts}), 4)
+        self.assertTrue(
+            any(
+                font["familia"] == "Fraunces" and font["peso"] == "600"
+                for font in fonts
+            )
+        )
 
     def test_paginas_comuns_conservam_links_bloqueantes(self):
         for url in ("/", "/noticias/"):
@@ -982,58 +1001,3 @@ class ReservasFrauncesTests(SimpleTestCase):
                 self.assertEqual(len(faces), 4)
                 self.assertTrue(all("font-display" not in body for body in faces))
                 self.assertTrue(all("unicode-range" not in body for body in faces))
-
-
-class HubCriticoTests(TestCase):
-    from core.management.commands.carregar_demo import FIXTURES
-
-    fixtures = FIXTURES
-
-    def test_hub_inline_fallback_fontes_e_estado_inicial(self):
-        from core.templatetags.core_estaticos import estado_inicial
-
-        response = self.client.get("/series/ia-na-ficcao/")
-        self.assertEqual(response.status_code, 200)
-        html = response.content.decode()
-        head = html.split("</head>")[0]
-        self.assertIn("/* gerado por scripts/css_critico.py;", head)
-        self.assertIn(".hb-hero", head)
-        self.assertIn(".hb-fundo-fixo", head)
-        self.assertIn(".hb-btn-pausa", head)
-        self.assertIn(".nr-narrador", head)
-        self.assertIn(".hb-ato", head)
-        self.assertLess(head.index('rel="preload" as="font"'), head.index("/* gerado"))
-        parser = Links()
-        parser.feed(html)
-        normal = [link for link, fallback in parser.links if not fallback]
-        fallback = [link["href"] for link, is_fallback in parser.links if is_fallback]
-        self.assertEqual([link["href"] for link in normal], fallback)
-        self.assertEqual(len({link["href"] for link in normal}), len(normal))
-        for link in normal:
-            self.assertEqual(link.get("media"), "print")
-            self.assertEqual(link.get("onload"), "this.media='all'")
-            self.assertTrue(finders.find(link["href"].removeprefix("/static/")))
-        script = str(estado_inicial("hb"))
-        self.assertRegex(
-            html, r'<div class="hb-raiz" id="principal"[^>]*>\s*' + re.escape(script)
-        )
-        self.assertLess(html.index(script), html.index("<h1"))
-        self.assertIn("if(!reduzido&&innerWidth>=900)", script)
-        self.assertIn("'hb-faixa-on'", script)
-        self.assertNotIn("hb-linear", script)
-        fonts = json.loads(
-            (css.ROOT / "static/css/critico/hub.fontes.json").read_text()
-        )
-        self.assertLessEqual(len({font["arquivo"] for font in fonts}), 4)
-        self.assertTrue(
-            any(
-                font["familia"] == "Fraunces" and font["peso"] == "600"
-                for font in fonts
-            )
-        )
-
-    def test_hub_extracao_preserva_estados_e_bloco_seguinte(self):
-        critical = css.generate("hub")
-        for selector in (".hb-raiz.hb-faixa-on .hb-atmos", ".hb-estatico .hb-nevoa"):
-            self.assertIn(selector, critical)
-        self.assertIn("hub", css.PAGES)
