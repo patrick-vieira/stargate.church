@@ -12,6 +12,19 @@ class ContaTests(TestCase):
         # O limite de tentativas (leitores/limite.py) guarda contadores no cache.
         cache.clear()
 
+    def test_cadastro_recusa_email_maior_que_username_sem_criar_conta(self):
+        limite = User._meta.get_field(User.USERNAME_FIELD).max_length
+        email = "a" * 64 + "@" + "b" * 40 + "." + "c" * (limite - 109) + ".com"
+        resposta = self.client.post(
+            reverse("leitores:criar"),
+            {"email": email, "senha": "Uma-senha-forte-91"},
+        )
+        self.assertContains(
+            resposta, f"Use um e-mail com no máximo {limite} caracteres."
+        )
+        self.assertFalse(User.objects.exists())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     def test_criar_conta_entra_logo(self):
         r = self.client.post(
             reverse("leitores:criar"),
@@ -20,6 +33,31 @@ class ContaTests(TestCase):
         self.assertRedirects(r, reverse("core:home"), fetch_redirect_response=False)
         user = User.objects.get(email="ana@exemplo.com")
         self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+    def test_cadastro_e_login_usam_a_mesma_senha_com_espacos(self):
+        email, senha = "espacos@exemplo.com", "  Uma-senha-forte-91  "
+        resposta = self.client.post(
+            reverse("leitores:criar"), {"email": email, "senha": senha}
+        )
+        self.assertRedirects(
+            resposta, reverse("core:home"), fetch_redirect_response=False
+        )
+        self.client.post(reverse("leitores:sair"))
+        resposta = self.client.post(
+            reverse("leitores:entrar"), {"username": email, "password": senha}
+        )
+        self.assertRedirects(
+            resposta, reverse("core:home"), fetch_redirect_response=False
+        )
+        self.assertIn("_auth_user_id", self.client.session)
+        self.client.post(reverse("leitores:sair"))
+        resposta = self.client.post(
+            reverse("leitores:entrar"),
+            {"username": email, "password": senha.strip()},
+        )
+        self.assertEqual(resposta.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertContains(resposta, "E-mail ou senha incorretos.")
 
     def test_criar_recusa_senha_fraca_e_email_repetido(self):
         r = self.client.post(

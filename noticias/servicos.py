@@ -2,6 +2,7 @@
 
 import re
 from html import unescape
+from html.parser import HTMLParser
 
 from django.core.paginator import Paginator
 from django.db.models import F
@@ -118,6 +119,9 @@ def processar_corpo(corpo):
     """
     indice = []
     usados = set()
+    # Âncoras editoriais têm prioridade, mesmo se aparecem depois de um título
+    # sem id. Num id editorial repetido, a primeira ocorrência mantém o destino.
+    reservados = _ids_editoriais(corpo or "")
 
     def com_id(encontrado):
         attrs = encontrado.group("attrs")
@@ -125,8 +129,12 @@ def processar_corpo(corpo):
         existente = _ID.search(attrs)
         if existente:
             ancora = existente.group("id")
+            if ancora in usados:
+                ancora = _ancora_livre(ancora, usados | reservados)
+                inicio, fim = existente.span("id")
+                attrs = attrs[:inicio] + ancora + attrs[fim:]
         else:
-            ancora = _ancora_livre(slugify(texto) or "secao", usados)
+            ancora = _ancora_livre(slugify(texto) or "secao", usados | reservados)
             attrs = f'{attrs} id="{ancora}"'
         usados.add(ancora)
         indice.append((ancora, texto))
@@ -134,6 +142,23 @@ def processar_corpo(corpo):
 
     html = _H2.sub(com_id, corpo or "")
     return mark_safe(html), indice
+
+
+class _IdsEditoriais(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+
+    def handle_starttag(self, tag, attrs):
+        self.ids.update(valor for nome, valor in attrs if nome == "id" and valor)
+
+    handle_startendtag = handle_starttag
+
+
+def _ids_editoriais(corpo):
+    parser = _IdsEditoriais()
+    parser.feed(corpo)
+    return parser.ids
 
 
 def _ancora_livre(base, usados):

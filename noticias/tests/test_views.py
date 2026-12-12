@@ -215,6 +215,21 @@ class ArtigoTests(TestCase):
     def get(self, artigo=None):
         return self.client.get((artigo or self.artigo).get_absolute_url())
 
+    def test_indice_destina_cada_secao_a_uma_ancora_unica(self):
+        self.artigo.corpo = (
+            '<p id="etapa-2">Referência editorial</p>'
+            '<h2>Etapa</h2><h2 id="etapa">Outra seção</h2>'
+        )
+        self.artigo.save(update_fields=["corpo"])
+        resposta = self.get()
+        self.assertContains(resposta, '<h2 id="etapa-3">Etapa</h2>', html=True)
+        self.assertContains(resposta, '<h2 id="etapa">Outra seção</h2>', html=True)
+        self.assertContains(
+            resposta, '<a class="on" href="#etapa-3">Etapa</a>', html=True
+        )
+        self.assertContains(resposta, '<a href="#etapa">Outra seção</a>', html=True)
+        self.assertEqual(resposta.content.decode().count('id="etapa"'), 1)
+
     def test_artigo_200_com_autor_e_funcao(self):
         resposta = self.get()
         self.assertEqual(resposta.status_code, 200)
