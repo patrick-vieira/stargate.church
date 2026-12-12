@@ -1,0 +1,57 @@
+{
+  "formato": 1,
+  "inicio": "2026-12-12T19:54:02.092Z",
+  "origem": "https://stargate.church",
+  "capturador_sha256": "dcafc42ecde2b979ebb127c330276cd01a92edbc0434251f6162491df98d9445",
+  "versao": "4d1300cd11d1d81f26382456a11b15e1a1b5fcf2",
+  "versao_fonte": "checkout local; não comprova versão do servidor",
+  "versao_implantada": null,
+  "versao_implantada_evidencia": "desconhecida; nenhuma evidência de versão implantada fornecida",
+  "escopo": "público",
+  "lacunas": [
+    "Conteúdo de membros não capturado: sem sessão autenticada."
+  ],
+  "limite": 1,
+  "limite_atingido": true,
+  "paginas": [
+    {
+      "url": "https://stargate.church/",
+      "horario": "2026-12-12T19:54:02.535Z",
+      "http": 200,
+      "falha": null,
+      "capturas": [
+        {
+          "viewport": "computador 1920x1080",
+          "imagem": "056a6c358d0dd2b6-computador.webp",
+          "video": "056a6c358d0dd2b6-computador.webm",
+          "falha": null,
+          "recursos_bloqueados": 1,
+          "recursos_falhos": 1,
+          "url_final": "https://stargate.church/",
+          "http_final": 200,
+          "redirecionamentos": [],
+          "imagem_sha256": "c7d4e9661ca7e410818ba5552c9b4526de14d7c483acf8c5d2bd0ab129ad8682",
+          "imagem_bytes": 101406,
+          "video_sha256": "c3bad1e71986060a8339000ac8269992b7cdb05f375df93af50cf875d8ad5454",
+          "video_bytes": 680726
+        },
+        {
+          "viewport": "celular 390x844",
+          "imagem": "056a6c358d0dd2b6-celular.webp",
+          "video": "056a6c358d0dd2b6-celular.webm",
+          "falha": null,
+          "recursos_bloqueados": 1,
+          "recursos_falhos": 1,
+          "url_final": "https://stargate.church/",
+          "http_final": 200,
+          "redirecionamentos": [],
+          "imagem_sha256": "4a1b789d12699a30f1d7b2b346cfbcb86615599a410e5059b6d70bc0cbf70019",
+          "imagem_bytes": 75038,
+          "video_sha256": "356c6195462ead75d6706139d8ae81f2406eb3b272fb912744db46300c06756f",
+          "video_bytes": 908026
+        }
+      ]
+    }
+  ],
+  "fim": "2026-12-12T19:54:14.795Z"
+}

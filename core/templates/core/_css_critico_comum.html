@@ -1,0 +1,7 @@
+{% load static core_estaticos %}{% with nome=prefixo|add:"-"|add:estilo_base %}{% fontes_preload nome %}
+{% with caminho="css/critico/"|add:nome|add:".css" %}{% css_inline caminho %}{% endwith %}{% endwith %}
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/fontes.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/stargate.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/stargate.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/luz.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/luz.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/transicao.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/transicao.css' %}"></noscript>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="{% static 'css/estilos.css' %}"></noscript>

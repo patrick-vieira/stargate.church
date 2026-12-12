@@ -77,8 +77,8 @@ html[data-modo=ludico] #cena{display:block}
 .hud{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;pointer-events:none;max-height:calc(100% - 120px);overflow-y:auto;overscroll-behavior:contain}
 .hud>*{pointer-events:auto}
 .cartao{align-self:flex-start;width:min(40rem,100%);max-height:min(50vh,26rem);overflow:auto;background:#0e1218ec;border:1px solid #f1e9d244;border-left:6px solid var(--am);border-radius:10px;padding:.8rem 1rem;color:var(--cr);cursor:auto}
-.cartao[data-polo="1"]{border-left-color:#ffcb4a;background:#241a08ee}
-.cartao[data-polo="-1"]{border-left-color:#6fa0ff;background:#0a1226ee}
+.cartao[data-polo="1"]{--cartao-acento:#ffcb4a;--cartao-fundo:#241a08ee;border-left-color:var(--cartao-acento);background:var(--cartao-fundo)}
+.cartao[data-polo="-1"]{--cartao-acento:#6fa0ff;--cartao-fundo:#0a1226ee;border-left-color:var(--cartao-acento);background:var(--cartao-fundo)}
 .cartao h2{font-size:1.25rem;margin:.1rem 0 .4rem;color:#fff}.cartao h2:focus{outline:none}
 .cartao p{margin:.35rem 0;font-size:.95rem}.cartao .sob{color:#ffc766}
 .cartao .prov{color:#c9c2ae}
@@ -235,3 +235,52 @@ html[data-modo=ludico] .hud-baixo{order:3;}
   html[data-modo=ludico] .hud-baixo .mapa-peq{grid-column:2;grid-row:2;width:72px;}
   html[data-modo=ludico] .hud-baixo .ctrl .btn{width:40px;min-width:40px;min-height:40px;}
 }
+
+/* STAR-116: linguagem editorial compartilhada com o portal. */
+body{font-family:var(--sg-sans)}
+h1,h2,h3,.logo{font-family:var(--sg-serif)}
+html[data-modo=sobrio] body{background:var(--sg-creme);color:var(--sg-tinta)}
+html[data-modo=sobrio] header.topo{background:var(--sg-papel);border-color:var(--sg-linha)}
+html[data-modo=sobrio] .wrap{max-width:1180px}
+html[data-modo=sobrio] .hero{padding-block:clamp(3rem,7vw,6rem);max-width:1180px}
+html[data-modo=sobrio] .hero h1{font-size:clamp(2.5rem,6vw,5rem);max-width:15ch;letter-spacing:-.035em;line-height:var(--sg-lh-titulo)}
+html[data-modo=sobrio] .hero p{color:var(--sg-tinta-2);max-width:53ch;line-height:var(--sg-lh-corpo)}
+html[data-modo=sobrio] .hero .hero-nota{font-size:.875rem;color:var(--sg-tinta-3)}
+.sob{font-family:var(--sg-sans);color:var(--sg-coral-ink);letter-spacing:.1em}
+.entrada-acoes{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.6rem 0}
+html[data-modo=sobrio] .entrada-acoes .btn{color:var(--sg-coral-ink);border-color:var(--sg-coral-ink)}
+html[data-modo=sobrio] .entrada-acoes .acao-entrada{background:var(--sg-coral-ink);color:var(--sg-papel)}
+html[data-modo=sobrio] section{border-color:var(--sg-linha)}
+html[data-modo=sobrio] section h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.025em}
+html[data-modo=sobrio] .card,html[data-modo=sobrio] .bloco{background:var(--sg-papel);border-color:var(--sg-linha);border-radius:var(--sg-r2);box-shadow:var(--sg-sombra)}
+html[data-modo=sobrio] .card{padding:clamp(1.2rem,3vw,2rem);margin:1rem 0}
+html[data-modo=sobrio] .bloco{border-left:5px solid var(--sg-coral);padding:clamp(1.2rem,3vw,2.5rem);margin:1.5rem 0}
+html[data-modo=sobrio] .bloco p{max-width:70ch;line-height:var(--sg-lh-corpo)}
+html[data-modo=sobrio] a,html[data-modo=sobrio] .card a,html[data-modo=sobrio] .mapa a{color:var(--sg-coral-ink)}
+html[data-modo=sobrio] .logo,html[data-modo=sobrio] nav.prim a{color:var(--sg-tinta)}
+html[data-modo=sobrio] .eps a,html[data-modo=sobrio] .eps .sem-post{background:var(--sg-creme);border-color:var(--sg-linha);color:var(--sg-tinta)}
+html[data-modo=sobrio] .escolhas a{border-color:var(--sg-coral-ink);color:var(--sg-coral-ink);background:var(--sg-papel)}
+html[data-modo=sobrio] .escolhas a:hover{background:var(--sg-coral-bg)}
+.voltar-mapa{display:inline-flex;align-items:center;min-height:44px;margin-top:1rem;font-weight:700;text-decoration-thickness:1px;text-underline-offset:.2em}
+html[data-modo=ludico] .cartao{border-left-color:var(--sg-coral);border-radius:var(--sg-r2)}
+html[data-modo=ludico] .cartao h2{font-family:var(--sg-serif);font-size:1.5rem}
+html[data-modo=ludico] .cartao .sob{font-family:var(--sg-sans)}
+@media(max-width:640px){html[data-modo=sobrio] .hero h1{font-size:clamp(2.3rem,10vw,3.2rem)}html[data-modo=sobrio] .controlos{flex-wrap:wrap}html[data-modo=sobrio] nav.prim{flex-wrap:wrap;justify-content:flex-start;gap:0 1rem}}
+
+/* STAR-116: orientação e hierarquia no percurso lúdico. */
+html[data-modo=ludico] .cartao{background:var(--cartao-fundo,var(--sg-tinta));color:var(--sg-papel);border-color:var(--sg-linha);border-left:5px solid var(--cartao-acento,var(--sg-coral));box-shadow:var(--sg-sombra)}
+html[data-modo=ludico] .cartao h2{font-family:var(--sg-serif);font-size:clamp(1.5rem,2.5vw,2.25rem);line-height:var(--sg-lh-titulo);letter-spacing:-.02em}
+html[data-modo=ludico] .cartao .sob{color:var(--sg-sol);font-family:var(--sg-sans)}
+html[data-modo=ludico] .cartao p{line-height:1.5}
+html[data-modo=ludico] .cartao-acoes{background:var(--sg-tinta);border-color:var(--sg-tinta-3)}
+html[data-modo=ludico] .cartao .acao{background:var(--sg-coral-bg);border-color:var(--sg-coral-bg);color:var(--sg-tinta)}
+html[data-modo=ludico] .mapa-peq{background:var(--sg-tinta);border-color:var(--sg-linha);border-radius:var(--sg-r2)}
+html[data-modo=ludico] .mapa-peq .mapa-acao{font:700 .8rem var(--sg-sans);color:var(--sg-papel)}
+html[data-modo=ludico] .mapa-peq #pos{font:600 .72rem var(--sg-sans);color:var(--sg-sol)}
+html[data-modo=ludico] .dica{font-family:var(--sg-sans);font-size:.78rem;background:var(--sg-tinta);color:var(--sg-papel)}
+html[data-modo=ludico] .ctrl .btn{background:var(--sg-tinta);border-color:var(--sg-linha)}
+html[data-modo=ludico] #mapa-grande{background:var(--sg-tinta);color:var(--sg-papel);border-color:var(--sg-linha);border-radius:var(--sg-r2)}
+html[data-modo=ludico] #mapa-grande h2{font-family:var(--sg-serif);font-size:2rem}
+@media(max-width:640px){html[data-modo=ludico] .hud-baixo .ctrl .btn{width:44px;min-width:44px;min-height:44px}html[data-modo=ludico] .hud-baixo .mapa-peq{width:96px}}
+html[data-modo=ludico] .hud .cartao.cartao-hub{flex:0 0 auto;min-height:0;max-height:min(42vh,26rem)}
+@media(max-width:640px){html[data-modo=ludico] .hud-baixo .ctrl{grid-column:1;justify-self:start}html[data-modo=ludico] .hud-baixo .mapa-peq{grid-column:2;justify-self:end}}
