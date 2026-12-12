@@ -8,8 +8,8 @@ from core import seo
 from leitores import tecto
 from leitores.models import UsoDiario
 
+from . import autoria, servicos
 from . import busca as busca_servico
-from . import servicos
 from .forms import BuscaForm, ComentarioForm
 from .models import Comentario, Tema
 
@@ -42,6 +42,13 @@ def busca(request):
             "consulta": consulta,
             "resultados": resultados,
         },
+    )
+
+
+def autor(request, slug):
+    persona, artigos = autoria.pagina_do_autor(slug, request.GET.get("pagina"))
+    return render(
+        request, "noticias/autor.html", {"autor": persona, "artigos": artigos}
     )
 
 

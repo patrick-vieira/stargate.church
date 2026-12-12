@@ -6,6 +6,7 @@ from .feeds import NoticiasFeed
 app_name = "noticias"
 
 urlpatterns = [
+    path("autor/<slug:slug>/", views.autor, name="autor"),
     path("noticias/feed/rss/", NoticiasFeed(), name="rss"),
     path("noticias/", views.home, name="home"),
     path("noticias/busca/", views.busca, name="busca"),
