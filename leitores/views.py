@@ -1,15 +1,16 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
-from django.http import HttpResponseRedirect
-from django.shortcuts import redirect, render
+from django.http import Http404, HttpResponseRedirect
+from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
+from core.acesso import membro
 from newsletter.models import Inscricao
 
 from . import apagar, limite
-from .forms import ApagarContaForm, CriarContaForm, EntrarForm
+from .forms import ApagarContaForm, EntrarForm
 
 
 class Entrar(LoginView):
@@ -39,19 +40,7 @@ class Sair(LogoutView):
 
 
 def criar(request):
-    if request.user.is_authenticated:
-        return redirect("core:home")
-    if request.method == "POST":
-        segundos = limite.antes_de_criar(request)
-        if segundos:
-            return limite.resposta_429(request, segundos)
-    form = CriarContaForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        utilizador = form.guardar()
-        limite.conta_criada(request)
-        login(request, utilizador)
-        return redirect("core:home")
-    return render(request, "leitores/criar.html", {"form": form})
+    raise Http404("Cadastro indisponível.")
 
 
 def _303(url):
@@ -64,8 +53,11 @@ def _303(url):
 @login_required
 def conta(request):
     """A área do leitor: comentários, newsletter e o caminho para apagar a conta."""
+    comentarios = request.user.comentarios.select_related("artigo")
+    if not membro(request.user):
+        comentarios = comentarios.filter(artigo__visibilidade="publico")
     contexto = {
-        "comentarios": request.user.comentarios.select_related("artigo"),
+        "comentarios": comentarios,
         "inscricoes": Inscricao.objects.filter(leitor=request.user),
     }
     return render(request, "leitores/conta.html", contexto)

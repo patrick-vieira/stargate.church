@@ -9,9 +9,10 @@ Não apaga nada (nada de flush).
 """
 
 from django.core.management import call_command
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
-from core.models import Episodio, PostImersivo, Serie
+from core.models import Episodio, GrafoMuseu, PostImersivo, Serie
 from noticias.models import Artigo
 
 FIXTURES = [
@@ -32,7 +33,17 @@ FIXTURES = [
 class Command(BaseCommand):
     help = "Carrega as fixtures de demonstração (notícias + série «A IA na ficção»)."
 
+    @transaction.atomic
     def handle(self, *args, **options):
+        for modelo in (Artigo, PostImersivo, Serie, Episodio, GrafoMuseu):
+            if (
+                modelo.objects.select_for_update()
+                .filter(visibilidade="publico")
+                .exists()
+            ):
+                raise CommandError(
+                    "A carga de demonstração exige um banco sem peças públicas."
+                )
         call_command("loaddata", *FIXTURES, verbosity=options["verbosity"])
         self.stdout.write(
             self.style.SUCCESS(

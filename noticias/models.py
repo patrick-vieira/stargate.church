@@ -76,6 +76,12 @@ class Artigo(models.Model):
         VERIFICADO = "verificado", "Verificado"
         PUBLICADO = "publicado", "Publicado"
 
+    visibilidade = models.CharField(
+        "visibilidade",
+        max_length=10,
+        choices=[("membros", "Membros"), ("publico", "Público")],
+        default="membros",
+    )
     titulo = models.CharField("título", max_length=200)
     slug = models.SlugField("slug", max_length=200, unique=True)
     resumo = models.TextField("resumo", blank=True)

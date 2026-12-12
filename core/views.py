@@ -1,18 +1,23 @@
 import json
 import os
+import re
+from pathlib import Path
 
 from django.db.models import Exists, OuterRef, Prefetch
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_safe
+from django.views.decorators.vary import vary_on_cookie
 
 from leitores.tecto import exige_tecto
 
 from . import placar, seo
-from .imersivo import destinos_hub, libs_opcionais
+from .acesso import membro, privado_para_membro, resposta_privada, visiveis
+from .imersivo import libs_opcionais
+from .midia_membros import PREFIXO, TIPOS, armazenamento
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
 from .servicos.percurso import episodios_disponiveis, percurso
 
@@ -44,14 +49,28 @@ ERA_NARRADOR = {
 }
 
 
+@privado_para_membro
 def home(request):
     """Portal das séries (STAR-58); as notícias vivem em /noticias/."""
-    episodios = Episodio.objects.filter(
-        publicado=True, post__publicado=True
+    episodios = visiveis(
+        visiveis(
+            Episodio.objects.filter(publicado=True, post__publicado=True), request.user
+        ),
+        request.user,
+        "post__",
     ).select_related("post", "serie")
-    series = Serie.objects.filter(
-        Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
-    ).select_related("hub")
+    series = visiveis(
+        Serie.objects.filter(
+            Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
+        ),
+        request.user,
+    ).annotate(
+        hub_visivel=Exists(
+            visiveis(PostImersivo.publicados(), request.user).filter(
+                pk=OuterRef("hub_id")
+            )
+        )
+    )
     series = series.prefetch_related(
         Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
     )
@@ -61,6 +80,25 @@ def home(request):
             serie, serie.episodios_publicados
         )
     return render(request, "core/portal.html", {"series": series})
+
+
+@require_safe
+@vary_on_cookie
+def midia_membros(request, nome):
+    tipo = TIPOS.get(Path(nome).suffix)
+    if (
+        not membro(request.user)
+        or not tipo
+        or not re.fullmatch(r"[a-f0-9]{32}\.[a-z0-9]+", nome)
+    ):
+        return resposta_privada(HttpResponse(status=404))
+    try:
+        arquivo = armazenamento.open(PREFIXO + nome, "rb")
+    except FileNotFoundError:
+        return resposta_privada(HttpResponse(status=404))
+    resposta = FileResponse(arquivo, content_type=tipo)
+    resposta["X-Content-Type-Options"] = "nosniff"
+    return resposta_privada(resposta)
 
 
 def series(request):
@@ -108,11 +146,20 @@ def lab_spike(request):
 
 def _midia(post, serie, episodio):
     """Mídia embutida da página: vídeo/áudio do episódio, ou trailer no hub."""
-    if episodio is not None and episodio.tem_midia:
+    video_url = ""
+    if (
+        episodio is not None
+        and episodio.visibilidade
+        == serie.visibilidade
+        == post.visibilidade
+        == "publico"
+    ):
+        video_url = episodio.video_url
+    if episodio is not None and (video_url or episodio.video or episodio.audio):
         return {
             "titulo": episodio.titulo or post.titulo,
             "video": episodio.video,
-            "video_url": episodio.video_url,
+            "video_url": video_url,
             "vertical": episodio.video_vertical,
             "poster": episodio.poster,
             "audio": episodio.audio,
@@ -134,9 +181,13 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     """Post imersivo: atos em dados, efeitos pelo motor JS."""
     atos = list(post.atos.all())
     episodios = (
-        list(serie.episodios.select_related("serie", "post").order_by("numero"))
-        if serie
-        else []
+        list(
+            visiveis(
+                visiveis(serie.episodios.filter(publicado=True, post__publicado=True), request.user),
+                request.user, "post__",
+            ).select_related("serie", "post").order_by("numero")
+        )
+        if serie else []
     )
     publicos = episodios_disponiveis(serie, episodios) if serie else []
     urls = {e.slug: e.get_absolute_url() for e in publicos}
@@ -176,7 +227,14 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     if efeito == Ato.Efeito.ATMOSFERA_PLACAR:
         contexto.update(_contexto_placar(request))
     elif efeito == Ato.Efeito.ATMOSFERA_HUB:
-        urls_hub = destinos_hub(serie)
+        urls_hub = (
+            {e.post.slug: e.get_absolute_url() for e in episodios}
+            if serie is not None
+            else {
+                slug: reverse("core:imersivo", args=[slug])
+                for slug in visiveis(PostImersivo.publicados(), request.user).values_list("slug", flat=True)
+            }
+        )
         contexto["urls_hub"] = urls_hub
         contexto["placar_url"] = urls_hub.get("o-placar", "")
     return render(
@@ -266,14 +324,28 @@ def placar_voto(request):
     return _gravar_voto(request, *voto)
 
 
+@privado_para_membro
 def imersivo(request, slug):
     """Rota antiga: 301 para a rota da série; sem série, serve o post (legado)."""
-    post = get_object_or_404(PostImersivo.publicados(), slug=slug)
-    serie_hub = Serie.objects.filter(publicado=True, hub=post).first()
+    post = get_object_or_404(
+        visiveis(PostImersivo.publicados(), request.user), slug=slug
+    )
+    serie_hub = visiveis(
+        Serie.objects.filter(publicado=True, hub=post), request.user
+    ).first()
     if serie_hub is not None:
         return redirect(serie_hub.get_absolute_url(), permanent=True)
     episodio = (
-        Episodio.objects.filter(post=post, publicado=True, serie__publicado=True)
+        visiveis(
+            visiveis(
+                Episodio.objects.filter(
+                    post=post, publicado=True, serie__publicado=True
+                ),
+                request.user,
+            ),
+            request.user,
+            "serie__",
+        )
         .select_related("serie")
         .first()
     )
@@ -282,19 +354,39 @@ def imersivo(request, slug):
     return _renderizar_post(request, post)
 
 
+@privado_para_membro
 def serie(request, serie):
     """Página da série: renderiza o hub (STAR-40)."""
-    obj = get_object_or_404(Serie.objects.filter(publicado=True), slug=serie)
-    if obj.hub is None or not obj.hub.publicado:
+    obj = get_object_or_404(
+        visiveis(Serie.objects.filter(publicado=True), request.user), slug=serie
+    )
+    if (
+        obj.hub is None
+        or not obj.hub.publicado
+        or (obj.hub.visibilidade != "publico" and not membro(request.user))
+    ):
         raise Http404("Série sem página.")
-    ep0 = Episodio.objects.filter(serie=obj, post=obj.hub, publicado=True).first()
+    ep0 = visiveis(
+        Episodio.objects.filter(serie=obj, post=obj.hub, publicado=True), request.user
+    ).first()
     return _renderizar_post(request, obj.hub, obj, ep0, seo.da_serie(request, obj))
 
 
+@privado_para_membro
 def episodio(request, serie, episodio):
     """Episódio da série: renderiza o post imersivo ligado."""
     obj = get_object_or_404(
-        Episodio.objects.select_related("serie", "post"),
+        visiveis(
+            visiveis(
+                visiveis(
+                    Episodio.objects.select_related("serie", "post"), request.user
+                ),
+                request.user,
+                "serie__",
+            ),
+            request.user,
+            "post__",
+        ),
         serie__slug=serie,
         serie__publicado=True,
         slug=episodio,
@@ -308,21 +400,44 @@ def episodio(request, serie, episodio):
     return _renderizar_post(request, obj.post, obj.serie, obj, meta)
 
 
+@privado_para_membro
 def museu(request):
     from .models import GrafoMuseu, Serie
     from .servicos.museu import apresentar
 
     todas_series = list(
-        Serie.objects.filter(publicado=True)
+        visiveis(Serie.objects.filter(publicado=True), request.user)
         .prefetch_related("episodios__post")
         .order_by("ordem", "titulo")
     )
     grafos = list(
-        GrafoMuseu.objects.filter(serie__publicado=True)
+        visiveis(
+            visiveis(GrafoMuseu.objects.filter(serie__publicado=True), request.user),
+            request.user,
+            "serie__",
+        )
         .select_related("serie")
         .order_by("serie__titulo")
     )
-    apresentados = [apresentar(g.serie, g.dados) for g in grafos]
+    apresentados = [
+        apresentar(
+            g.serie,
+            g.dados
+            if g.visibilidade == g.serie.visibilidade == "publico"
+            else {
+                **g.dados,
+                "blocos": [
+                    {
+                        k: v
+                        for k, v in bloco.items()
+                        if not k.endswith("_imagetools_uuid")
+                    }
+                    for bloco in g.dados["blocos"]
+                ],
+            },
+        )
+        for g in grafos
+    ]
     pacote_por_slug = {pacote["grafo"]["serie"]: pacote for pacote in apresentados}
     series_json = []
     for serie_obj in todas_series:
@@ -345,6 +460,14 @@ def museu(request):
                     }
                     for ep in serie_obj.episodios.all()
                     if ep.publicado
+                    and (
+                        membro(request.user)
+                        or (
+                            ep.visibilidade == "publico"
+                            and ep.post
+                            and ep.post.visibilidade == "publico"
+                        )
+                    )
                 ],
             }
         )
@@ -409,6 +532,7 @@ def museu(request):
     )
 
 
+@privado_para_membro
 def museu_video(request, serie, bloco):
     from django.http import JsonResponse
     from django.shortcuts import get_object_or_404
@@ -416,7 +540,13 @@ def museu_video(request, serie, bloco):
     from .models import GrafoMuseu
     from .servicos.imagetools import ImageToolsErro, consultar_video
 
-    grafo = get_object_or_404(GrafoMuseu, serie__slug=serie, serie__publicado=True)
+    grafo = get_object_or_404(
+        GrafoMuseu.objects.filter(
+            visibilidade="publico", serie__visibilidade="publico"
+        ),
+        serie__slug=serie,
+        serie__publicado=True,
+    )
     no = next((n for n in grafo.dados["blocos"] if n["id"] == bloco), {})
     try:
         url = consultar_video(no.get("video_imagetools_uuid", ""))
@@ -431,6 +561,7 @@ def museu_video(request, serie, bloco):
 
 
 @require_GET
+@privado_para_membro
 def museu_audio(request, serie, bloco, tipo):
     from django.http import JsonResponse
 
@@ -444,7 +575,12 @@ def museu_audio(request, serie, bloco, tipo):
 
     if tipo not in ("narracao", "som"):
         return resposta_audio({"erro": "Áudio indisponível."}, 404)
-    grafo = GrafoMuseu.objects.filter(serie__slug=serie, serie__publicado=True).first()
+    grafo = GrafoMuseu.objects.filter(
+        serie__slug=serie,
+        serie__publicado=True,
+        visibilidade="publico",
+        serie__visibilidade="publico",
+    ).first()
     if not grafo:
         return resposta_audio({"erro": "Áudio indisponível."}, 404)
     no = next((n for n in grafo.dados["blocos"] if n.get("id") == bloco), None)

@@ -1,8 +1,12 @@
 from io import StringIO
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 
+from core.acesso import MEMBROS
 from core.management.commands.carregar_demo import FIXTURES
 from core.models import Episodio, PostImersivo, Serie
 from noticias.models import Artigo
@@ -26,6 +30,8 @@ class CarregarDemoTests(TestCase):
     def setUpTestData(cls):
         # Duas vezes: a segunda não pode duplicar nada.
         call_command("carregar_demo", stdout=StringIO(), verbosity=0)
+        cls.titular = get_user_model().objects.create_user("titular-ficticio")
+        Group.objects.create(name=MEMBROS).user_set.add(cls.titular)
         cls.contagens = cls._contar()
         call_command("carregar_demo", stdout=StringIO(), verbosity=0)
 
@@ -56,6 +62,8 @@ class CarregarDemoTests(TestCase):
 
     def test_rotas_200(self):
         artigo = Artigo.objects.order_by("pk").first()
+        self.assertEqual(self.client.get(f"/artigo/{artigo.slug}/").status_code, 404)
+        self.client.force_login(self.titular)
         rotas = [
             "/",
             "/noticias/",
@@ -69,5 +77,12 @@ class CarregarDemoTests(TestCase):
                 self.assertEqual(self.client.get(rota).status_code, 200)
 
     def test_episodio_zero_redireciona_para_o_hub(self):
+        self.client.force_login(self.titular)
         r = self.client.get(f"/series/ia-na-ficcao/{EPISODIOS[0]}/")
         self.assertEqual(r.status_code, 301)
+
+    def test_recusa_recarga_em_banco_com_conteudo_publico(self):
+        Serie.objects.update(visibilidade="publico", titulo="Título público preservado")
+        with self.assertRaises(CommandError):
+            call_command("carregar_demo", stdout=StringIO(), verbosity=0)
+        self.assertEqual(Serie.objects.get().titulo, "Título público preservado")
