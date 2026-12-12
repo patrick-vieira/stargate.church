@@ -1,0 +1,14 @@
+{
+  "name": "stargate-captura",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Captura reproduzível de páginas públicas",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.19.0",
+    "robots-parser": "3.0.1"
+  }
+}
