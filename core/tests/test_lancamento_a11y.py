@@ -31,12 +31,13 @@ def _niveis(html):
 
 
 class MuseuA11yTests(TestCase):
-    def test_mapa_bt_preserva_rotulo_visivel_e_posicao_no_nome(self):
+    def test_mapa_bt_preserva_rotulo_visivel_slot_e_dica(self):
         class BotaoMapa(HTMLParser):
             def __init__(self):
                 super().__init__()
                 self.atributos = {}
                 self.partes = []
+                self.slot = None
                 self.atual = None
 
             def handle_starttag(self, tag, attrs):
@@ -46,7 +47,8 @@ class MuseuA11yTests(TestCase):
                 if tag == "span":
                     self.atual = attrs.get("id") or attrs.get("class")
                     if self.atual == "pos":
-                        self.partes.append(("pos", "Bloco 1 · nível 0"))
+                        self.slot = attrs
+                        self.partes.append(("pos", ""))
 
             def handle_endtag(self, tag):
                 if tag == "span":
@@ -67,15 +69,17 @@ class MuseuA11yTests(TestCase):
             botao.partes,
             [
                 ("mapa-acao", "Abrir mapa"),
-                ("pos", "Bloco 1 · nível 0"),
+                ("pos", ""),
                 ("so-leitor", " (tecla M)"),
             ],
         )
         nome = " ".join(texto.strip() for _, texto in botao.partes)
         self.assertTrue(nome.startswith("Abrir mapa"))
-        self.assertIn("Bloco 1 · nível 0", nome)
+        self.assertIsNotNone(botao.slot)
+        self.assertNotIn("hidden", botao.slot)
+        self.assertNotEqual(botao.slot.get("aria-hidden"), "true")
+        self.assertNotIn("so-leitor", botao.slot.get("class", "").split())
         self.assertIn("tecla M", nome)
-        self.assertIn("p.textContent = n ? `Bloco ${n.num} · nível ${n.nivel}`", app)
 
     def test_cartao_texto_rolavel_e_uma_regiao(self):
         app = (MUSEU / "app.js").read_text()
