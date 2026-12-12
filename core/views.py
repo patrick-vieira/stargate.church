@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 from leitores.tecto import exige_tecto
 
 from . import placar, seo
-from .imersivo import libs_opcionais
+from .imersivo import destinos_hub, libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
 
 # Efeito de página inteira → template próprio (STAR-41, STAR-42).
@@ -161,17 +161,16 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
         "narrador_era": ERA_NARRADOR.get(post.slug, 6),
         "seo": meta,
     }
-    for a in atos:
-        if a.efeito == Ato.Efeito.ATMOSFERA_PLACAR:
-            contexto.update(_contexto_placar(request))
-        if a.efeito == Ato.Efeito.ATMOSFERA_HUB:
-            # Cartões «Entrar →» só para posts publicados; os outros dizem «Em breve».
-            contexto["publicados"] = set(
-                PostImersivo.publicados().values_list("slug", flat=True)
-            )
-        if a.efeito in TEMPLATES_ATMOSFERA:
-            return render(request, TEMPLATES_ATMOSFERA[a.efeito], contexto)
-    return render(request, "core/imersivo.html", contexto)
+    efeito = next((a.efeito for a in atos if a.efeito in TEMPLATES_ATMOSFERA), None)
+    if efeito == Ato.Efeito.ATMOSFERA_PLACAR:
+        contexto.update(_contexto_placar(request))
+    elif efeito == Ato.Efeito.ATMOSFERA_HUB:
+        urls_hub = destinos_hub(serie)
+        contexto["urls_hub"] = urls_hub
+        contexto["placar_url"] = urls_hub.get("o-placar", "")
+    return render(
+        request, TEMPLATES_ATMOSFERA.get(efeito, "core/imersivo.html"), contexto
+    )
 
 
 def _contexto_placar(request):
