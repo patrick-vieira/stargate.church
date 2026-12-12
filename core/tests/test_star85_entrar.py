@@ -8,6 +8,7 @@ esconde o do menu nos estilos 3 e 5, com a exceção do ☰ aberto.
 """
 
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 from django.test import TestCase
@@ -37,6 +38,16 @@ def _regras(css):
     return regras
 
 
+class ContasNoHTML(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.no_menu = 0
+
+    def handle_starttag(self, tag, attrs):
+        if "sg-conta--menu" in dict(attrs).get("class", "").split():
+            self.no_menu += 1
+
+
 class EntrarUmaVezTests(TestCase):
     def test_html_tem_um_entrar_em_cada_sitio(self):
         for estilo in ("3", "5"):
@@ -50,7 +61,9 @@ class EntrarUmaVezTests(TestCase):
                 self.assertIn("sg-conta--menu", no_menu[0])
                 self.assertEqual(len(nas_acoes), 1)
                 self.assertNotIn("sg-conta--menu", nas_acoes[0])
-                self.assertEqual(html.count("sg-conta--menu"), 1)
+                parser = ContasNoHTML()
+                parser.feed(html)
+                self.assertEqual(parser.no_menu, 1)
 
     def test_css_esconde_o_entrar_do_menu_nos_estilos_3_e_5(self):
         regras = _regras(ESTILOS_CSS.read_text())

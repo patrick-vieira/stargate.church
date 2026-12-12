@@ -12,7 +12,6 @@ from unittest.mock import patch
 
 from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase, override_settings
-from django.urls import reverse
 
 from core.templatetags.core_estaticos import _css_em_cache, css_inline
 from scripts import css_critico as css
@@ -504,6 +503,8 @@ class PaginasTests(TestCase):
         "quase_presente",
         "leis_robos_livros",
         "placar_post",
+        "imersivo_hub",
+        "serie_ia_na_ficcao",
     ]
 
     slugs = {
@@ -515,14 +516,13 @@ class PaginasTests(TestCase):
         "leis-robos-livros": "leis-robos-e-livros",
         "quase-presente": "o-quase-presente",
         "placar": "o-placar",
+        "hub": None,
     }
 
     def test_preloads_latin_swap_e_antes_do_critico(self):
         for name, slug in self.slugs.items():
             with self.subTest(post=name):
-                html = self.client.get(
-                    reverse("core:imersivo", args=[slug])
-                ).content.decode()
+                html = self.client.get(css.route(slug)).content.decode()
                 parser = css.HeroHTML()
                 parser.feed(html)
                 links = [
@@ -668,7 +668,7 @@ class PaginasTests(TestCase):
                     / ("imersivo_" + name.replace("-", "_") + ".html")
                 )
                 self.assertIn('id="principal"', template.read_text())
-                response = self.client.get(reverse("core:imersivo", args=[slug]))
+                response = self.client.get(css.route(slug))
                 self.assertEqual(response.status_code, 200)
                 parser = CamadasAntesConteudo()
                 parser.feed(response.content.decode())
@@ -695,14 +695,14 @@ class PaginasTests(TestCase):
 
         prefixes = dict(
             zip(
-                css.PAGES, ("am", "ag", "sh", "aa", "lr", "em", "qp", "pl"), strict=True
+                css.PAGES,
+                ("am", "ag", "sh", "aa", "lr", "em", "qp", "pl", "hb"),
+                strict=True,
             )
         )
         for name, slug in self.slugs.items():
             with self.subTest(post=name):
-                html = self.client.get(
-                    reverse("core:imersivo", args=[slug])
-                ).content.decode()
+                html = self.client.get(css.route(slug)).content.decode()
                 prefix = prefixes[name]
                 script = str(estado_inicial(prefix, linear=prefix in {"lr", "em"}))
                 self.assertRegex(
@@ -734,7 +734,7 @@ class PaginasTests(TestCase):
     def test_posts_sem_folhas_bloqueantes_e_com_fallback(self):
         for name, slug in self.slugs.items():
             with self.subTest(post=name):
-                response = self.client.get(reverse("core:imersivo", args=[slug]))
+                response = self.client.get(css.route(slug))
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
                 self.assertIn(css.HEADER.strip(), html.split("</head>")[0])
@@ -761,8 +761,31 @@ class PaginasTests(TestCase):
                 self.assertEqual([a["href"] for a in normal], expected)
                 self.assertIn("pageswap", html.split("</head>")[0])
 
+    def test_hub_preserva_camadas_estados_e_fonte_do_hero(self):
+        critical = css.generate("hub")
+        for selector in (
+            ".hb-hero",
+            ".hb-fundo-fixo",
+            ".hb-btn-pausa",
+            ".nr-narrador",
+            ".hb-ato",
+            ".hb-raiz.hb-faixa-on .hb-atmos",
+            ".hb-estatico .hb-nevoa",
+        ):
+            self.assertIn(selector, critical)
+        fonts = json.loads(
+            (css.ROOT / "static/css/critico/hub.fontes.json").read_text()
+        )
+        self.assertLessEqual(len({font["arquivo"] for font in fonts}), 4)
+        self.assertTrue(
+            any(
+                font["familia"] == "Fraunces" and font["peso"] == "600"
+                for font in fonts
+            )
+        )
+
     def test_paginas_comuns_conservam_links_bloqueantes(self):
-        for url in ("/", "/noticias/"):
+        for url in ("/noticias/",):
             response = self.client.get(url)
             parser = Links()
             parser.feed(response.content.decode().split("</head>")[0])

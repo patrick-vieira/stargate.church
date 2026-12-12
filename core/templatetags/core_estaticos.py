@@ -160,7 +160,7 @@ def fontes_preload(post):
 @register.simple_tag
 def estado_inicial(prefixo, linear=False):
     """Aplica o estado determinístico antes de o navegador encontrar o hero."""
-    if prefixo not in {"am", "ag", "sh", "aa", "lr", "em", "qp", "pl"}:
+    if prefixo not in {"am", "ag", "sh", "aa", "lr", "em", "qp", "pl", "hb"}:
         raise ValueError("Prefixo de atmosfera inválido.")
     if linear and prefixo not in {"lr", "em"}:
         raise ValueError("Esta atmosfera não tem modo linear.")
@@ -169,6 +169,8 @@ def estado_inicial(prefixo, linear=False):
         "reduzido=matchMedia('(prefers-reduced-motion: reduce)').matches;"
         f"if(reduzido)r.classList.add('{prefixo}-estatico');"
     )
+    if prefixo == "hb":
+        codigo += "if(!reduzido&&innerWidth>=900)r.classList.add('hb-faixa-on');"
     if linear:
         codigo += f"if(reduzido||innerWidth<900)r.classList.add('{prefixo}-linear');"
     return mark_safe(f"<script>{codigo}}})();</script>")
