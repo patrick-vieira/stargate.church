@@ -8,7 +8,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase, override_settings
 
-from core.models import Episodio
+from core.models import Episodio, PostImersivo, Serie
 from core.servicos import imagetools
 
 from .test_series import FIXTURES
@@ -188,62 +188,16 @@ class ImportarImageToolsTests(TestCase):
         self.assertTrue(e.video)
         self.assertEqual(e.video_url, "")
 
-    def test_destino_imagetools_guarda_url_e_uuid(self):
-        resp = {"uuid": "u-9", "file_url": "https://cdn.invalid/u-9.mp4"}
-        with (
-            mock.patch.dict(os.environ, AMBIENTE),
-            mock.patch(HTTP, return_value=resp) as http,
-        ):
-            self._cmd(destino="imagetools")
-        self.assertEqual(http.call_count, 2)  # episódios 0 e 1
-        e = Episodio.objects.get(numero=1)
-        self.assertEqual(e.video_url, "https://cdn.invalid/u-9.mp4")
-        self.assertEqual(e.video_imagetools_uuid, "u-9")
-        self.assertFalse(e.video)
-        self.assertTrue(e.poster)  # o resto continua local
-
-    def test_recomprime_antes_de_enviar(self):
-        p = self.origem / "videos" / "ia-ficcao-01" / "video.mp4"
-        with open(p, "wb") as f:
-            f.truncate(1024 * 1024 + 1)
-        enviados = []
-
-        def falso_ffmpeg(src, dst, alvo):
-            Path(dst).write_bytes(b"pequeno")
-
-        def falso_http(metodo, url, chave, ficheiro=None):
-            enviados.append(Path(ficheiro).read_bytes() if ficheiro else None)
-            return {"uuid": "u", "file_url": "https://cdn.invalid/x.mp4"}
-
-        mod = "core.management.commands.importar_midia"
-        with (
-            mock.patch.dict(os.environ, AMBIENTE),
-            mock.patch(f"{mod}.recomprimir_ffmpeg", side_effect=falso_ffmpeg) as rec,
-            mock.patch(HTTP, side_effect=falso_http),
-        ):
-            self._cmd(destino="imagetools", limite_mb=1, alvo_mb=1)
-        rec.assert_called_once()
-        self.assertIn(b"pequeno", enviados)
-
-    def test_sem_variaveis_erro_claro_e_nada_escrito(self):
-        with mock.patch.dict(os.environ, SEM_AMBIENTE), mock.patch(HTTP) as http:
-            with self.assertRaisesMessage(CommandError, "IMAGETOOLS_API_URL"):
-                self._cmd(destino="imagetools")
-        http.assert_not_called()
-        self.assertFalse(Episodio.objects.exclude(poster="").exists())
-
-    def test_falha_do_imagetools_vira_erro_de_comando(self):
-        with (
-            mock.patch.dict(os.environ, AMBIENTE),
-            mock.patch(HTTP, side_effect=imagetools.ImageToolsErro("boom")),
-        ):
-            with self.assertRaisesMessage(CommandError, "boom"):
-                self._cmd(destino="imagetools")
-
-    def test_dry_run_nao_envia(self):
-        with mock.patch.dict(os.environ, AMBIENTE), mock.patch(HTTP) as http:
-            self._cmd(destino="imagetools", dry_run=True)
-        http.assert_not_called()
+    def test_destino_externo_recusa_antes_de_enviar_ou_escrever(self):
+        for simulacao in (False, True):
+            with self.subTest(simulacao=simulacao), mock.patch(HTTP) as http:
+                with self.assertRaisesMessage(
+                    CommandError, "Envio externo indisponível"
+                ):
+                    self._cmd(destino="imagetools", dry_run=simulacao)
+                http.assert_not_called()
+        episodio = Episodio.objects.get(numero=1)
+        self.assertFalse(episodio.video or episodio.poster or episodio.video_url)
 
 
 @override_settings(MEDIA_ROOT=TMP)
@@ -251,6 +205,11 @@ class PlayerUrlTests(TestCase):
     fixtures = FIXTURES
 
     URL = "/series/ia-na-ficcao/a-maquina-fria/"
+
+    @classmethod
+    def setUpTestData(cls):
+        for modelo in (Serie, Episodio, PostImersivo):
+            modelo.objects.filter(publicado=True).update(visibilidade="publico")
 
     def test_url_externo_tem_prioridade_sobre_o_ficheiro(self):
         e = Episodio.objects.get(numero=1)

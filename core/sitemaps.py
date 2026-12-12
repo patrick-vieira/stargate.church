@@ -21,7 +21,12 @@ class SerieSitemap(Sitemap):
     """Séries publicadas com página (hub publicado); as outras dão 404."""
 
     def items(self):
-        return Serie.objects.filter(publicado=True, hub__publicado=True)
+        return Serie.objects.filter(
+            publicado=True,
+            visibilidade="publico",
+            hub__publicado=True,
+            hub__visibilidade="publico",
+        )
 
 
 class EpisodioSitemap(Sitemap):
@@ -33,7 +38,12 @@ class EpisodioSitemap(Sitemap):
     def items(self):
         return (
             Episodio.objects.filter(
-                publicado=True, serie__publicado=True, post__publicado=True
+                publicado=True,
+                visibilidade="publico",
+                serie__publicado=True,
+                serie__visibilidade="publico",
+                post__publicado=True,
+                post__visibilidade="publico",
             )
             .exclude(post=F("serie__hub"))
             .select_related("serie")

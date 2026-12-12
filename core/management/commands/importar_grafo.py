@@ -29,13 +29,19 @@ def serie_do_grafo(dados):
     """
     slug = dados["serie"]
     titulo = dados["blocos"][0]["titulo"][:200]
-    serie = Serie.objects.filter(slug=slug).first()
+    series = Serie.objects.select_for_update()
+    serie = series.filter(slug=slug).first()
     if serie is None and not slug.startswith(PREFIXO_RASCUNHO):
-        serie = Serie.objects.filter(slug=PREFIXO_RASCUNHO + slug).first()
+        serie = series.filter(slug=PREFIXO_RASCUNHO + slug).first()
         if serie is not None:
             serie.slug = slug
     if serie is None:
         return Serie.objects.create(slug=slug, titulo=titulo)
+    grafo = GrafoMuseu.objects.select_for_update().filter(serie=serie).first()
+    if serie.visibilidade == "publico" or (grafo and grafo.visibilidade == "publico"):
+        raise CommandError(
+            "Série ou grafo público. Importe com outro slug para membros."
+        )
     if contem_rascunho(serie.titulo) and not contem_rascunho(titulo):
         serie.titulo = titulo
     serie.save()

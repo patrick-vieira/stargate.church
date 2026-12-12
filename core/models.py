@@ -7,6 +7,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 
+from .midia_membros import armazenamento, nome_privado
+
 
 def _numero(valor, minimo=None, maximo=None):
     if isinstance(valor, bool) or not isinstance(valor, int | float):
@@ -181,6 +183,12 @@ PARAMETROS_POR_EFEITO = {
 
 
 class PostImersivo(models.Model):
+    visibilidade = models.CharField(
+        "visibilidade",
+        max_length=10,
+        choices=[("membros", "Membros"), ("publico", "Público")],
+        default="membros",
+    )
     slug = models.SlugField("slug", unique=True)
     titulo = models.CharField("título", max_length=200)
     publicado = models.BooleanField("publicado", default=False)
@@ -419,6 +427,12 @@ class Ato(models.Model):
 
 
 class Serie(models.Model):
+    visibilidade = models.CharField(
+        "visibilidade",
+        max_length=10,
+        choices=[("membros", "Membros"), ("publico", "Público")],
+        default="membros",
+    )
     slug = models.SlugField("slug", unique=True)
     titulo = models.CharField("título", max_length=200)
     resumo = models.TextField("resumo", blank=True)
@@ -441,14 +455,23 @@ class Serie(models.Model):
     )
 
     trailer = models.FileField(
-        "trailer (16:9)", upload_to="series/trailer/", blank=True, max_length=200
+        "trailer (16:9)",
+        upload_to=nome_privado,
+        storage=armazenamento,
+        blank=True,
+        max_length=200,
     )
     trailer_poster = models.FileField(
-        "poster do trailer", upload_to="series/trailer/", blank=True, max_length=200
+        "poster do trailer",
+        upload_to=nome_privado,
+        storage=armazenamento,
+        blank=True,
+        max_length=200,
     )
     trailer_legenda = models.FileField(
         "legenda do trailer (VTT)",
-        upload_to="series/trailer/",
+        upload_to=nome_privado,
+        storage=armazenamento,
         blank=True,
         max_length=200,
     )
@@ -466,6 +489,12 @@ class Serie(models.Model):
 
 
 class Episodio(models.Model):
+    visibilidade = models.CharField(
+        "visibilidade",
+        max_length=10,
+        choices=[("membros", "Membros"), ("publico", "Público")],
+        default="membros",
+    )
     serie = models.ForeignKey(
         Serie,
         on_delete=models.CASCADE,
@@ -485,7 +514,11 @@ class Episodio(models.Model):
     )
     publicado = models.BooleanField("publicado", default=False)
     video = models.FileField(
-        "vídeo 16:9", upload_to="episodios/", blank=True, max_length=200
+        "vídeo 16:9",
+        upload_to=nome_privado,
+        storage=armazenamento,
+        blank=True,
+        max_length=200,
     )
     video_url = models.URLField(
         "vídeo 16:9 (URL externo, ImageTools)", max_length=500, blank=True
@@ -495,24 +528,38 @@ class Episodio(models.Model):
     )
     video_vertical = models.FileField(
         "vídeo 9:16 (opcional, com voz)",
-        upload_to="episodios/",
+        upload_to=nome_privado,
+        storage=armazenamento,
         blank=True,
         max_length=200,
     )
     poster = models.FileField(
-        "poster do vídeo", upload_to="episodios/", blank=True, max_length=200
+        "poster do vídeo",
+        upload_to=nome_privado,
+        storage=armazenamento,
+        blank=True,
+        max_length=200,
     )
     audio = models.FileField(
-        "áudio da narração (MP3)", upload_to="episodios/", blank=True, max_length=200
+        "áudio da narração (MP3)",
+        upload_to=nome_privado,
+        storage=armazenamento,
+        blank=True,
+        max_length=200,
     )
     audio_ogg = models.FileField(
         "áudio da narração (Opus/OGG, opcional)",
-        upload_to="episodios/",
+        upload_to=nome_privado,
+        storage=armazenamento,
         blank=True,
         max_length=200,
     )
     legenda = models.FileField(
-        "legenda (VTT)", upload_to="episodios/", blank=True, max_length=200
+        "legenda (VTT)",
+        upload_to=nome_privado,
+        storage=armazenamento,
+        blank=True,
+        max_length=200,
     )
     transcricao = models.TextField("transcrição", blank=True)
 
@@ -572,6 +619,12 @@ class VotoPlacar(models.Model):
 
 
 class GrafoMuseu(models.Model):
+    visibilidade = models.CharField(
+        "visibilidade",
+        max_length=10,
+        choices=[("membros", "Membros"), ("publico", "Público")],
+        default="membros",
+    )
     serie = models.OneToOneField(
         Serie, on_delete=models.CASCADE, related_name="grafo_museu"
     )

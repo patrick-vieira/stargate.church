@@ -9,12 +9,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 from django.urls import reverse
 
+from core.acesso import MEMBROS
 from core.models import GrafoMuseu, Serie
 from core.servicos.imagetools import ImageToolsErro, consultar_audio, consultar_video
 from core.servicos.museu import apresentar, validar_grafo
@@ -39,6 +42,10 @@ def grafo():
 
 
 class MuseuTests(TestCase):
+    def marcar_grafos_publicos(self):
+        Serie.objects.update(publicado=True, visibilidade="publico")
+        GrafoMuseu.objects.update(visibilidade="publico")
+
     def importar(self, dados, manifesto=None):
         with tempfile.TemporaryDirectory() as pasta:
             ficheiro = Path(pasta) / "grafo.json"
@@ -210,7 +217,7 @@ class MuseuTests(TestCase):
             )
 
         self.assertEqual(GrafoMuseu.objects.count(), 7)
-        Serie.objects.update(publicado=True)
+        self.marcar_grafos_publicos()
         for serie in Serie.objects.order_by("slug"):
             with self.subTest(serie=serie.slug):
                 resposta = self.client.get(
@@ -276,7 +283,12 @@ class MuseuTests(TestCase):
     def test_vista_disponibiliza_seis_portas_e_ids_sem_colisao(self):
         # Base vazia, sem --publicar: as seis salas aparecem na cena e no sóbrio.
         call_command("importar_series_museu", stdout=StringIO())
-        resposta = self.client.get(reverse("core:museu"))
+        url = reverse("core:museu")
+        self.assertIsNone(self.client.get(url).context["dados"]["grafo"])
+        titular = get_user_model().objects.create_user("titular-ficticio")
+        Group.objects.create(name=MEMBROS).user_set.add(titular)
+        self.client.force_login(titular)
+        resposta = self.client.get(url)
         dados = resposta.context["dados"]
 
         self.assertNotContains(resposta, "O museu está sendo preparado")
@@ -324,7 +336,7 @@ class MuseuTests(TestCase):
         resposta = self.client.get(url)
         self.assertEqual(resposta.status_code, 200)
         self.assertNotContains(resposta, "Texto fictício")
-        Serie.objects.update(publicado=True)
+        self.marcar_grafos_publicos()
         resposta = self.client.get(url)
         self.assertContains(resposta, "Texto fictício")
         self.assertContains(resposta, 'type="application/json"')
@@ -341,7 +353,7 @@ class MuseuTests(TestCase):
         segundo["serie"] = "outra-serie"
         self.importar(primeiro)
         self.importar(segundo)
-        Serie.objects.update(publicado=True)
+        self.marcar_grafos_publicos()
 
         resposta = self.client.get(reverse("core:museu"))
         dados = resposta.context["dados"]
@@ -357,7 +369,10 @@ class MuseuTests(TestCase):
 
     def test_serie_publicada_sem_grafo_exibe_fallback(self):
         Serie.objects.create(
-            slug="sem-grafo", titulo="Série em preparação", publicado=True
+            slug="sem-grafo",
+            titulo="Série em preparação",
+            publicado=True,
+            visibilidade="publico",
         )
         resposta = self.client.get(reverse("core:museu"))
         self.assertEqual(resposta.status_code, 200)
@@ -462,7 +477,7 @@ class MuseuTests(TestCase):
             },
         ]
         self.importar(dados)
-        Serie.objects.update(publicado=True)
+        self.marcar_grafos_publicos()
         resposta = self.client.get(reverse("core:museu"))
         self.assertContains(
             resposta, 'rel="noopener noreferrer">Fonte verificada</a></p>', html=False
@@ -515,7 +530,7 @@ class MuseuTests(TestCase):
         self.importar(grafo())
         url = reverse("core:museu_video", args=["serie-ficticia", 1])
         self.assertEqual(self.client.get(url).status_code, 404)
-        Serie.objects.update(publicado=True)
+        self.marcar_grafos_publicos()
         resposta = self.client.get(url)
         self.assertEqual(resposta.status_code, 503)
         self.assertEqual(resposta["Cache-Control"], "no-store")
@@ -562,7 +577,7 @@ class MuseuTests(TestCase):
         rascunho = self.client.get(url)
         self.assertEqual(rascunho.status_code, 404)
         self.assertEqual(rascunho["Cache-Control"], "no-store")
-        Serie.objects.update(publicado=True)
+        self.marcar_grafos_publicos()
         primeira = self.client.get(url)
         segunda = self.client.get(url)
         self.assertEqual(primeira.status_code, 200)

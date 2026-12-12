@@ -34,6 +34,11 @@ class SerieFixtureTests(TestCase):
 class RotasTests(TestCase):
     fixtures = FIXTURES
 
+    @classmethod
+    def setUpTestData(cls):
+        for modelo in (Serie, Episodio, PostImersivo):
+            modelo.objects.filter(publicado=True).update(visibilidade="publico")
+
     def test_serie_200_renderiza_o_hub(self):
         r = self.client.get("/series/ia-na-ficcao/")
         self.assertEqual(r.status_code, 200)

@@ -5,6 +5,7 @@ from . import views
 app_name = "core"
 
 urlpatterns = [
+    path("midia-membros/<str:nome>/", views.midia_membros, name="midia_membros"),
     path("museu/", views.museu, name="museu"),
     path(
         "museu/<slug:serie>/video/<int:bloco>/", views.museu_video, name="museu_video"

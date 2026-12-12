@@ -7,3 +7,24 @@ No admin, a ação de cópia cria outro artigo como rascunho de membros, com cam
 Limites: posts imersivos, séries, episódios, grafos e seus importadores não estão incluídos nesta fatia. Não utilizar esta entrega como controle de acesso para esses conteúdos. URLs externas de imagem e áudio não são protegidas pela aplicação: só usar recursos já públicos ou armazenamento privado com autorização independente; não colocar dados privados em URLs públicas. Scripts externos, SQL direto e outros caminhos não cobertos devem permanecer desativados para alteração de conteúdo público até receberem guardas próprias. A provisão de identidade real e a política de mídia privada dependem de configuração operacional posterior.
 
 Os nomes e slugs dos temas integram o menu público; não os utilize para guardar informação confidencial. Ao gerar áudio de artigo de membros, o provedor externo recebe o texto e pode disponibilizar a mídia fora deste controle: use somente provedores e armazenamento autorizados para conteúdo privado.
+
+## STAR-118b · Imersivos
+
+Séries, episódios, posts e grafos nascem em Membros. A migração conserva o
+acervo publicado. As rotas e o sitemap respeitam a visibilidade do conteúdo
+e dos vínculos. Use o login Django da conta designada para visualizar Membros.
+O site não oferece feed RSS ou Atom.
+
+O admin do titular permite copiar um post com todos os seus atos para uma
+URL de membros. Os registros públicos permanecem somente leitura. Para
+revisar um grafo público, importe a revisão com outro slug. Promoção para
+Público exige a escolha explícita de visibilidade pelo titular no admin.
+
+Arquivos novos de séries e episódios ficam na pasta irmã de `MEDIA_ROOT`
+com o sufixo `-membros`. Em produção, reserve para ela um volume persistente
+gravável pelo app, fora de qualquer alias público. O Django entrega esses
+arquivos por `/midia-membros/` após autorização. URLs públicas antigas são
+preservadas. Retire anexos privados antes de promover um registro para
+Público. Envio externo pelo importador e resolução de áudio ou vídeo
+externos em grafos privados ficam indisponíveis. O streaming privado local
+não oferece navegação por intervalos HTTP.

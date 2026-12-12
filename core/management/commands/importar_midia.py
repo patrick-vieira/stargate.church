@@ -1,11 +1,11 @@
-"""Copia os ficheiros finais de vídeo/áudio para o MEDIA_ROOT e liga-os aos modelos.
+"""Copia vídeo e áudio para armazenamento privado e liga-os aos modelos.
 
 Uso: manage.py importar_midia --origem <pasta> [--origem <outra>] [--serie ia-na-ficcao]
      [--vertical 2,7] [--limite-mb 50] [--alvo-mb 40] [--destino local|imagetools]
      [--dry-run]
 
---destino imagetools envia o vídeo 16:9 (recomprimido se preciso) ao ImageTools e
-guarda video_url + video_imagetools_uuid; o resto segue para o MEDIA_ROOT.
+O envio ao ImageTools fica desativado enquanto a mídia não tiver controle
+de acesso próprio no provedor.
 
 --origem repete-se; para cada ficheiro vale a primeira origem que o tiver.
 Layouts aceites:
@@ -22,14 +22,13 @@ Vídeos acima de --limite-mb são recomprimidos (libx264, ≤1080p, +faststart, 
 
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
+from core.midia_membros import armazenamento, nome_privado
 from core.models import Serie
-from core.servicos import imagetools
 
 MB = 1024 * 1024
 
@@ -72,7 +71,7 @@ def recomprimir_ffmpeg(origem, destino, alvo_bytes):
 
 
 class Command(BaseCommand):
-    help = "Copia vídeos e narrações finais para o MEDIA_ROOT e liga-os aos modelos."
+    help = "Importa vídeos e narrações para armazenamento de membros."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -103,8 +102,7 @@ class Command(BaseCommand):
             "--destino",
             choices=["local", "imagetools"],
             default="local",
-            help="Onde ficam os vídeos 16:9: MEDIA_ROOT (dev) ou ImageTools "
-            "(IMAGETOOLS_API_URL e IMAGETOOLS_API_KEY no ambiente).",
+            help="Armazenamento local privado. Envio externo indisponível.",
         )
         parser.add_argument("--dry-run", action="store_true")
 
@@ -115,16 +113,19 @@ class Command(BaseCommand):
         return None
 
     def _copiar(self, candidatos, destino_rel, dry):
-        """Copia a 1.ª origem existente → MEDIA_ROOT/destino_rel (devolve-o, ou '')."""
+        """Copia a primeira origem encontrada para um novo arquivo privado."""
         origem = self._achar(candidatos)
         if origem is None:
             self.stderr.write(f"  falta: {candidatos[0]}")
             return ""
         tamanho = origem.stat().st_size
         recomprimir = origem.suffix == ".mp4" and tamanho > self.limite
+        nome = nome_privado(None, destino_rel)
         if not dry:
-            destino = Path(settings.MEDIA_ROOT) / destino_rel
-            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino = Path(armazenamento.path(nome))
+            destino.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            destino.touch(mode=0o600, exist_ok=False)
+            self.arquivos_novos.append(nome)
             if recomprimir:
                 try:
                     recomprimir_ffmpeg(origem, destino, self.alvo)
@@ -135,35 +136,19 @@ class Command(BaseCommand):
                 shutil.copyfile(origem, destino)
         nota = " [recomprimir]" if recomprimir else ""
         self.stdout.write(f"  {destino_rel}  ({tamanho // 1024} KB){nota}")
-        return destino_rel
-
-    def _enviar(self, candidatos, dry):
-        """Recomprime se preciso, envia ao ImageTools → (uuid, url) ou ('', '')."""
-        origem = self._achar(candidatos)
-        if origem is None:
-            self.stderr.write(f"  falta: {candidatos[0]}")
-            return "", ""
-        tamanho = origem.stat().st_size
-        recomprimir = tamanho > self.limite
-        nota = " [recomprimir]" if recomprimir else ""
-        if dry:
-            self.stdout.write(f"  → imagetools  ({tamanho // 1024} KB){nota}")
-            return "", ""
-        try:
-            with tempfile.TemporaryDirectory(prefix="importar-midia-") as tmp:
-                envio = origem
-                if recomprimir:
-                    envio = Path(tmp) / "video.mp4"
-                    recomprimir_ffmpeg(origem, envio, self.alvo)
-                uuid, url = imagetools.enviar_video(envio)
-        except imagetools.ImageToolsErro as exc:
-            raise CommandError(str(exc)) from exc
-        except (OSError, subprocess.CalledProcessError, ValueError) as exc:
-            raise CommandError(f"Recompressão falhou ({origem}): {exc}") from exc
-        self.stdout.write(f"  → {url}  ({tamanho // 1024} KB){nota}")
-        return uuid, url
+        return nome
 
     def handle(self, *args, **opts):
+        self.arquivos_novos = []
+        try:
+            self._importar(opts)
+        except Exception:
+            for nome in self.arquivos_novos:
+                armazenamento.delete(nome)
+            raise
+
+    @transaction.atomic
+    def _importar(self, opts):
         brutas = opts["origem"]
         if isinstance(brutas, (str, Path)):  # call_command(origem="…")
             brutas = [brutas]
@@ -172,21 +157,24 @@ class Command(BaseCommand):
             if not o.is_dir():
                 raise CommandError(f"Origem inexistente: {o}")
         try:
-            serie = Serie.objects.get(slug=opts["serie"])
+            serie = Serie.objects.select_for_update().get(slug=opts["serie"])
         except Serie.DoesNotExist:
             raise CommandError(f"Série inexistente: {opts['serie']}") from None
         dry = opts["dry_run"]
         self.limite = opts["limite_mb"] * MB
         self.alvo = opts["alvo_mb"] * MB
-        self.destino = opts["destino"]
-        if self.destino == "imagetools":
-            try:
-                imagetools.configuracao()  # falha cedo, antes de tocar em ficheiros
-            except imagetools.ImageToolsErro as exc:
-                raise CommandError(str(exc)) from exc
+        if opts["destino"] == "imagetools":
+            raise CommandError("Envio externo indisponível para mídia de membros.")
+        episodios = list(serie.episodios.select_for_update().order_by("numero"))
+        if serie.visibilidade == "publico" or any(
+            ep.visibilidade == "publico" for ep in episodios
+        ):
+            raise CommandError(
+                "Série ou episódio público. Importe em uma série de membros."
+            )
         verticais = {int(n) for n in opts["vertical"].split(",") if n.strip()}
 
-        for ep in serie.episodios.order_by("numero"):
+        for ep in episodios:
             n = ep.numero
             pastas = [p for o in origens for p in _pastas_video(o, n)]
             audios = [o / "STAR-50" / "audio" / f"star-audio-{n}" for o in origens]
@@ -207,12 +195,9 @@ class Command(BaseCommand):
                 ]
                 fontes["video_vertical"] = (verts, "vertical.mp4")
             for campo, (cands, nome) in fontes.items():
-                if campo == "video" and self.destino == "imagetools":
-                    uuid, url = self._enviar(cands, dry)
-                    if url:
-                        ep.video_imagetools_uuid, ep.video_url = uuid, url
-                    continue
-                setattr(ep, campo, self._copiar(cands, f"{base}/{nome}", dry))
+                arquivo = self._copiar(cands, f"{base}/{nome}", dry)
+                if arquivo:
+                    setattr(ep, campo, arquivo)
             if not dry:
                 ep.save()
 
@@ -225,7 +210,9 @@ class Command(BaseCommand):
             ("trailer_legenda", "legendas.vtt"),
         ):
             cands = [t / arq for t in trailers]
-            setattr(serie, campo, self._copiar(cands, f"{base}/{arq}", dry))
+            arquivo = self._copiar(cands, f"{base}/{arq}", dry)
+            if arquivo:
+                setattr(serie, campo, arquivo)
         if not dry:
             serie.save()
         self.stdout.write(self.style.SUCCESS("Concluído." if not dry else "Simulação."))

@@ -101,6 +101,53 @@ class NoticiasMembrosTests(TestCase):
                 403,
             )
 
+    def test_materia_privada_so_sai_em_superficies_publicas_por_escolha_do_titular(
+        self,
+    ):
+        privado = Artigo.objects.create(
+            titulo="Versão para membros",
+            slug="versao-membros",
+            autor=self.autor,
+            estado=Artigo.Estado.PUBLICADO,
+        )
+        privado.temas.add(self.tema)
+        url = privado.get_absolute_url()
+        editar = reverse("admin:noticias_artigo_change", args=[privado.pk])
+        dados = {
+            "titulo": privado.titulo,
+            "slug": privado.slug,
+            "autor": self.autor.pk,
+            "estado": privado.estado,
+            "tempo_leitura": privado.tempo_leitura,
+            "temas": [self.tema.pk],
+            "visibilidade": "publico",
+            "_save": "Salvar",
+        }
+        listas = (
+            reverse("noticias:home"),
+            reverse("noticias:tema", args=[self.tema.slug]),
+        )
+        outro = get_user_model().objects.create_superuser("conta-comum")
+        for usuario in (None, outro):
+            if usuario:
+                self.client.force_login(usuario)
+                self.assertEqual(self.client.post(editar, dados).status_code, 403)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            for lista in (*listas, "/sitemap.xml", self.artigo.get_absolute_url()):
+                self.assertNotContains(self.client.get(lista), url)
+
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(url), privado.titulo)
+        for lista in listas:
+            self.assertContains(self.client.get(lista), url)
+        self.assertNotContains(self.client.get("/sitemap.xml"), url)
+        self.assertEqual(self.client.post(editar, dados).status_code, 302)
+
+        self.client.logout()
+        self.assertContains(self.client.get(url), privado.titulo)
+        for lista in (*listas, "/sitemap.xml"):
+            self.assertContains(self.client.get(lista), url)
+
     def test_comentario_privado_nao_aparece_apos_revogacao(self):
         privado = Artigo.objects.create(
             titulo="Privado", slug="privado", autor=self.autor

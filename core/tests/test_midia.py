@@ -7,7 +7,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
-from core.models import Episodio, Serie
+from core.models import Episodio, PostImersivo, Serie
 
 from .test_series import FIXTURES
 
@@ -53,8 +53,9 @@ class ImportarMidiaTests(TestCase):
     def test_preenche_campos_e_copia_ficheiros(self):
         self._importar()
         e = Episodio.objects.get(serie__slug="ia-na-ficcao", numero=1)
-        self.assertEqual(e.video.name, "episodios/ia-na-ficcao/01/video.mp4")
-        self.assertTrue((Path(TMP) / e.video.name).is_file())
+        self.assertRegex(e.video.name, r"^membros/[0-9a-f]{32}\.mp4$")
+        self.assertTrue(Path(e.video.path).is_file())
+        self.assertFalse(Path(e.video.path).is_relative_to(TMP))
         self.assertTrue(e.audio and e.audio_ogg and e.poster and e.legenda)
         self.assertFalse(e.video_vertical)
 
@@ -73,7 +74,7 @@ class ImportarMidiaTests(TestCase):
     def test_trailer_na_serie(self):
         self._importar()
         s = Serie.objects.get(slug="ia-na-ficcao")
-        self.assertEqual(s.trailer.name, "series/ia-na-ficcao/trailer/video.mp4")
+        self.assertRegex(s.trailer.name, r"^membros/[0-9a-f]{32}\.mp4$")
 
     def test_idempotente(self):
         self._importar()
@@ -92,6 +93,11 @@ class ImportarMidiaTests(TestCase):
 @override_settings(MEDIA_ROOT=TMP)
 class PlayerTests(TestCase):
     fixtures = FIXTURES
+
+    @classmethod
+    def setUpTestData(cls):
+        for modelo in (Serie, Episodio, PostImersivo):
+            modelo.objects.filter(publicado=True).update(visibilidade="publico")
 
     def _com_midia(self, numero=1, **extra):
         e = Episodio.objects.get(numero=numero)
@@ -240,10 +246,8 @@ class MultiOrigemERecompressaoTests(TestCase):
         pasta = self._pasta(self.a, "videos", "ia-ficcao-00")
         (pasta / "video.mp4").write_bytes(b"hub")
         self._cmd([self.a])
-        self.assertEqual(
-            Episodio.objects.get(serie__slug="ia-na-ficcao", numero=0).video.name,
-            "episodios/ia-na-ficcao/00/video.mp4",
-        )
+        video = Episodio.objects.get(serie__slug="ia-na-ficcao", numero=0).video
+        self.assertEqual(Path(video.path).read_bytes(), b"hub")
 
     def test_tres_layouts_em_origens_repetidas(self):
         pastas = (
@@ -263,7 +267,7 @@ class MultiOrigemERecompressaoTests(TestCase):
             p = self._pasta(raiz, "videos", "ia-ficcao-01")
             (p / "video.mp4").write_bytes(conteudo)
         self._cmd([self.a, self.b])
-        copiado = Path(TMP) / "episodios/ia-na-ficcao/01/video.mp4"
+        copiado = Path(Episodio.objects.get(numero=1).video.path)
         self.assertEqual(copiado.read_bytes(), b"A")
 
     def test_no_limite_copia_sem_recomprimir(self):
