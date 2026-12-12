@@ -4,9 +4,9 @@ export function conteudoMuseu(d, n, { ir, aoVideo = () => {}, sobrio = false } =
   const caixa = el(d, 'section', { class: 'peca', 'aria-label': 'Peça do museu' });
   if (n.tipo === 'video') {
     const v = n.video;
-    const abrir = el(d, 'button', { type: 'button', class: 'btn abrir-video', text: v.endpoint ? 'Abrir vídeo' : 'Vídeo em preparação', disabled: !v.endpoint });
+    const abrir = v.endpoint ? el(d, 'button', { type: 'button', class: 'btn abrir-video', text: 'Abrir vídeo' }) : null;
     const estado = el(d, 'p', { role: 'status', text: v.legenda });
-    abrir.addEventListener('click', async () => {
+    if (abrir) abrir.addEventListener('click', async () => {
       aoVideo(); abrir.disabled = true; estado.textContent = 'Carregando vídeo…';
       try {
         const resposta = await fetch(v.endpoint, {cache: 'no-store'});
@@ -20,7 +20,9 @@ export function conteudoMuseu(d, n, { ir, aoVideo = () => {}, sobrio = false } =
         video.play().catch(() => {});
       } catch (_) { estado.textContent = 'Vídeo indisponível. Continue pelo texto.'; abrir.disabled = false; }
     });
-    caixa.append(abrir, estado);
+    if (abrir) caixa.append(abrir);
+    else caixa.append(el(d, 'p', { class: 'prov', text: 'Vídeo em preparação. Continue pelo texto.' }));
+    caixa.append(estado);
   }
   if (n.tipo === 'camadas') {
     if (sobrio) {

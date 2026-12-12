@@ -1,0 +1,14 @@
+[
+  {
+    "familia": "Cormorant Garamond",
+    "peso": "500",
+    "estilo": "italic",
+    "arquivo": "fonts/cormorant-garamond/cormorant-garamond-latin-italic.woff2"
+  },
+  {
+    "familia": "Jost",
+    "peso": "400",
+    "estilo": "normal",
+    "arquivo": "fonts/jost/jost-latin-normal.woff2"
+  }
+]
