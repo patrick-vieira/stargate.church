@@ -8,13 +8,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from django.contrib.staticfiles import finders
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 
 from core.estilos import ESTILOS
 from core.models import Serie
-from core.templatetags.core_estaticos import css_inline, fontes_preload
-from core.tests.test_css_critico import Links, leaves
+from core.tests.css_comum import assert_contrato, assert_manifesto, lista_fontes
+from core.tests.test_css_critico import leaves
 from scripts import css_critico as css
 from scripts.predeploy_star67 import FIXTURES
 
@@ -23,7 +22,7 @@ class HomeCriticoTests(TestCase):
     fixtures = FIXTURES
 
     def test_estilos_reais_fallback_e_folhas_sem_bloqueio(self):
-        self.assertEqual(set(css.COMMON_PAGES), {f"home-{style}" for style in ESTILOS})
+        self.assertEqual(set(css.HOME_PAGES), {f"home-{style}" for style in ESTILOS})
         for requested in ("0", "1", "2", "3", "4", "5"):
             with self.subTest(estilo=requested):
                 self.client.cookies.clear()
@@ -32,27 +31,11 @@ class HomeCriticoTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.context["estilo_base"], style)
                 html = response.content.decode()
-                self.assertIn(css.HEADER.strip(), html.split("</head>")[0])
+                assert_contrato(self, html, f"home-{style}")
                 self.assertIn('data-fase="tarde"', html)
                 self.assertIn("As séries do Stargate", html)
                 self.assertIn("Entrar na série", html)
                 self.assertIn("Ainda não enviamos e-mails", html)
-                parser = Links()
-                parser.feed(html)
-                links = [link for link, fallback in parser.links if not fallback]
-                fallback = [link["href"] for link, fallback in parser.links if fallback]
-                expected = [
-                    "/static/" + source
-                    for source in css.sources(f"home-{style}")
-                    if source != "css/tokens.css"
-                ]
-                self.assertEqual([link["href"] for link in links], expected)
-                self.assertEqual(fallback, expected)
-                for link in links:
-                    self.assertEqual(link.get("media"), "print")
-                    self.assertEqual(link.get("onload"), "this.media='all'")
-                    self.assertTrue(finders.find(link["href"].removeprefix("/static/")))
-                self.assertEqual("css/viagem-estrelas.css" in html, style == "3")
 
     def test_sem_series_preserva_aviso_e_critico(self):
         Serie.objects.update(publicado=False)
@@ -62,60 +45,25 @@ class HomeCriticoTests(TestCase):
         self.assertContains(response, css.HEADER.strip())
         self.assertNotContains(response, "Entrar na série")
 
-    def test_preloads_sao_locais_da_aparencia_ativa(self):
+    def test_listas_de_fontes_conservam_familias_por_aparencia(self):
         expected = {
             "0": {"Fraunces", "Instrument Sans"},
             "3": {"Cormorant Garamond", "Jost"},
             "5": {"Archivo Black", "Space Grotesk"},
         }
         for style, families in expected.items():
-            with self.subTest(estilo=style):
-                html = self.client.get("/", {"estilo": style}).content.decode()
-                parser = css.HeroHTML()
-                parser.feed(html)
-                links = [
-                    n["attrs"]
-                    for n in parser.nodes
-                    if n["tag"] == "link" and n["attrs"].get("as") == "font"
-                ]
-                fonts = json.loads(
-                    (
-                        css.ROOT / f"static/css/critico/home-{style}.fontes.json"
-                    ).read_text()
-                )
-                self.assertEqual({font["familia"] for font in fonts}, families)
-                self.assertEqual(
-                    [link["href"] for link in links],
-                    list(dict.fromkeys("/static/" + font["arquivo"] for font in fonts)),
-                )
-                self.assertLessEqual(len(links), 4)
-                for link in links:
-                    self.assertIn("crossorigin", link)
-                    self.assertTrue(finders.find(link["href"].removeprefix("/static/")))
-                    self.assertLess(
-                        html.index(link["href"]), html.index(css.HEADER.strip())
-                    )
-
-    @override_settings(DEBUG=True)
-    def test_manifesto_resolve_mesmos_hashes_no_preload_e_inline(self):
-        def hashed(path):
-            return "/static/" + path.replace(".woff2", ".teste123.woff2")
-
-        for name in css.COMMON_PAGES:
-            fonts = json.loads(
-                (css.ROOT / f"static/css/critico/{name}.fontes.json").read_text()
+            self.assertEqual(
+                {font["familia"] for font in lista_fontes(f"home-{style}")}, families
             )
-            with patch("core.templatetags.core_estaticos.static", side_effect=hashed):
-                inline = str(css_inline(f"css/critico/{name}.css"))
-                preload = str(fontes_preload(name))
-            for font in fonts:
-                self.assertIn(hashed(font["arquivo"]), inline)
-                self.assertIn(hashed(font["arquivo"]), preload)
+
+    def test_manifesto_resolve_mesmos_hashes_no_preload_e_inline(self):
+        for name in css.HOME_PAGES:
+            assert_manifesto(self, name)
 
 
 class HomeExtracaoTests(SimpleTestCase):
     def test_dom_real_inclui_convite_e_estado_vazio_sem_contaminar_estilo(self):
-        for name in css.COMMON_PAGES:
+        for name in css.HOME_PAGES:
             rendered = css.rendered_pages()[name]
             style = name.removeprefix("home-")
             self.assertTrue(all(f'data-estilo="{style}"' in html for html in rendered))
@@ -129,7 +77,7 @@ class HomeExtracaoTests(SimpleTestCase):
         )
 
     def test_regras_derivadas_limite_e_estados_do_ceu_menu_e_viagem(self):
-        for name in css.COMMON_PAGES:
+        for name in css.HOME_PAGES:
             with self.subTest(pagina=name):
                 generated = css.generate(name)
                 self.assertEqual(

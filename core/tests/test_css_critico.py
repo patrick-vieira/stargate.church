@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
 
 from core.templatetags.core_estaticos import _css_em_cache, css_inline
 from scripts import css_critico as css
@@ -785,7 +786,7 @@ class PaginasTests(TestCase):
         )
 
     def test_paginas_comuns_conservam_links_bloqueantes(self):
-        for url in ("/noticias/",):
+        for url in ("/sobre/", "/privacidade/", reverse("leitores:entrar")):
             response = self.client.get(url)
             parser = Links()
             parser.feed(response.content.decode().split("</head>")[0])
