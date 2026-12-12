@@ -155,7 +155,7 @@
         <h2 id="hb-t-convite" class="hb-sombra-txt">Seu próprio placar</h2>
         <p>No fim, você poderá mover cada obra no mapa perto/longe × preocupação. Nossa pontuação é uma hipótese explicada, não um veredito.</p>
       </div>
-      {% if "o-placar" in publicados %}<p class="hb-convite-ligacao"><a href="{% if serie %}{% url 'core:episodio' serie.slug 'o-placar' %}{% else %}{% url 'core:imersivo' 'o-placar' %}{% endif %}">Abrir o placar →</a></p>{% endif %}
+      {% if placar_url %}<p class="hb-convite-ligacao"><a href="{{ placar_url }}">Abrir o placar →</a></p>{% endif %}
       <div class="hb-palco">
         <div class="hb-convite-cartoes">
           <article class="hb-cartao hb-lit" style="--c:#2E5E8C"><p class="hb-post">Eixo 1</p><h3>Perto ou longe</h3>
