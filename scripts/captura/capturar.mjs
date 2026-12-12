@@ -526,7 +526,13 @@ if (
   try {
     await rodar(argumentos(process.argv.slice(2)));
   } catch (e) {
-    console.error(`Captura interrompida: ${e.message}`);
+    const motivo = String(e.message)
+      .replace(
+        /[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi,
+        "[e-mail oculto]",
+      )
+      .replace(/\?[^\s]+/g, "?[oculto]");
+    console.error(`Captura interrompida: ${motivo}`);
     process.exitCode = 1;
   }
 }
