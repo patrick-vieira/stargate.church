@@ -38,7 +38,16 @@ class CriarContaForm(BaseA11yFormMixin, forms.Form):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        if get_user_model().objects.filter(username__iexact=email).exists():
+        modelo = get_user_model()
+        limite = modelo._meta.get_field(modelo.USERNAME_FIELD).max_length
+        username = modelo.normalize_username(email)
+        if limite is not None and len(username) > limite:
+            raise ValidationError(
+                "Use um e-mail com no máximo %(limite)s caracteres.",
+                code="max_length",
+                params={"limite": limite},
+            )
+        if modelo.objects.filter(username__iexact=email).exists():
             raise ValidationError("Já existe uma conta com este e-mail.")
         return email
 

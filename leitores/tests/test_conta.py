@@ -11,6 +11,19 @@ class ContaTests(TestCase):
         # O limite de tentativas (leitores/limite.py) guarda contadores no cache.
         cache.clear()
 
+    def test_cadastro_recusa_email_maior_que_username_sem_criar_conta(self):
+        limite = User._meta.get_field(User.USERNAME_FIELD).max_length
+        email = "a" * 64 + "@" + "b" * 40 + "." + "c" * (limite - 109) + ".com"
+        resposta = self.client.post(
+            reverse("leitores:criar"),
+            {"email": email, "senha": "Uma-senha-forte-91"},
+        )
+        self.assertContains(
+            resposta, f"Use um e-mail com no máximo {limite} caracteres."
+        )
+        self.assertFalse(User.objects.exists())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     def test_criar_conta_entra_logo(self):
         r = self.client.post(
             reverse("leitores:criar"),
