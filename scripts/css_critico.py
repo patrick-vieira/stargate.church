@@ -9,10 +9,10 @@ import subprocess
 import sys
 from functools import cache, lru_cache
 from html.parser import HTMLParser
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = "/* gerado por scripts/css_critico.py; não editar */\n"
@@ -28,7 +28,36 @@ PAGES = {
     "escolhas": "escolhas-da-maquina",
     "quase-presente": "o-quase-presente",
     "placar": "o-placar",
+    "hub": None,
 }
+
+STYLES = ("0", "3", "5")
+HOME_PAGES = {f"home-{style}": f"/?estilo={style}" for style in STYLES}
+NEWS_PAGES = {
+    f"{kind}-{style}": (view, args, style)
+    for kind, view, args in (
+        ("noticias", "noticias:home", ()),
+        ("tema", "noticias:tema", ("energia",)),
+        ("artigo", "noticias:artigo", ("prova-css-noticias",)),
+    )
+    for style in STYLES
+}
+COMMON_PAGES = HOME_PAGES | NEWS_PAGES
+
+
+def all_pages():
+    return PAGES | COMMON_PAGES
+
+
+def route(slug):
+    if isinstance(slug, tuple):
+        from django.urls import reverse
+
+        view, args, style = slug
+        return reverse(view, args=args) + "?" + urlencode({"estilo": style})
+    if slug and slug.startswith("/"):
+        return slug
+    return f"/series/ia-na-ficcao/{slug}/" if slug else "/series/ia-na-ficcao/"
 
 
 class HeroHTML(HTMLParser):
@@ -78,18 +107,32 @@ class HeroHTML(HTMLParser):
                 break
 
     def selection(self):
-        root = next(n for n in self.nodes if n["attrs"].get("id") == "principal")
-        hero = next(n for n in self.nodes if n["tag"] == "h1")
-        while hero["tag"] != "section":
-            hero = hero["parent"]
+        root = next(
+            (n for n in self.nodes if n["attrs"].get("id") == "principal"), None
+        )
+        immersive = root is not None
+        if root is None:
+            root = next(n for n in self.nodes if n["tag"] == "main")
+        hero = self.hero(root)
+        hero["critical_hero"] = True
         chosen = [n for n in self.nodes if n["tag"] in {"html", "body", "main"}]
         chosen.append(root)
-        for node in root["children"]:
-            if any(
-                c.endswith("-conteudo") for c in node["attrs"].get("class", "").split()
-            ):
-                break
-            chosen.extend(descendants(node, include_self=True))
+        if immersive:
+            for node in root["children"]:
+                if any(
+                    c.endswith("-conteudo")
+                    for c in node["attrs"].get("class", "").split()
+                ):
+                    break
+                chosen.extend(descendants(node, include_self=True))
+        else:
+            branch = hero
+            while branch is not root and branch["parent"] is not None:
+                for sibling in branch["parent"]["children"]:
+                    if sibling is branch:
+                        break
+                    chosen.extend(descendants(sibling, include_self=True))
+                branch = branch["parent"]
         chosen.extend(descendants(hero, include_self=True))
         for block in following_blocks(hero):
             chosen.extend(descendants(block, include_self=True))
@@ -99,9 +142,28 @@ class HeroHTML(HTMLParser):
             ancestor = ancestor["parent"]
         for node in self.nodes:
             classes = node["attrs"].get("class", "").split()
-            if set(classes) & {"fx", "ticker", "sg-topo", "sg-cab", "nr-narrador"}:
+            if set(classes) & {"fx", "ticker", "sg-topo", "sg-cab", "nr-narrador"} or (
+                not immersive and "sg-estilos" in classes
+            ):
                 chosen.extend(descendants(node, include_self=True))
         return list({id(n): n for n in chosen}.values())
+
+    def hero(self, fallback):
+        hero = next((n for n in self.nodes if n["tag"] == "h1"), None)
+        if hero is None:
+            hero = next((n for n in self.nodes if n["tag"] == "h2"), None)
+        return heading_block(hero, fallback)
+
+
+def heading_block(heading, fallback):
+    node = heading
+    while node is not None:
+        if node["tag"] == "section" or any(
+            name.endswith("-hero") for name in node["attrs"].get("class", "").split()
+        ):
+            return node
+        node = node["parent"]
+    return fallback
 
 
 def following_blocks(hero):
@@ -135,6 +197,12 @@ def descendants(node, include_self=False):
         yield from descendants(child, include_self=True)
 
 
+def ancestors(node):
+    while node["parent"] is not None:
+        node = node["parent"]
+        yield node
+
+
 @lru_cache(maxsize=1)
 def rendered_pages():
     """Processo isolado: SQLite temporária e fixtures, sem tocar no BD local."""
@@ -156,6 +224,8 @@ def rendered_pages():
 
 @cache
 def selection(name):
+    if name in COMMON_PAGES:
+        return common_selection(name)
     parser = HeroHTML()
     parser.feed(rendered_pages()[name])
     targets = parser.selection()
@@ -186,6 +256,25 @@ def selection(name):
     return targets
 
 
+def common_selection(name):
+    targets = []
+    for html in rendered_pages()[name]:
+        parser = HeroHTML()
+        parser.feed(html)
+        for node in parser.nodes:
+            if node["tag"] == "body":
+                node["common_class_states"] = {"sg-menu-aberto"}
+            if node["attrs"].get("data-luz") == "ceu":
+                phases = {
+                    child["attrs"]["data-f"]
+                    for child in descendants(node)
+                    if "data-f" in child["attrs"]
+                }
+                node["common_attr_states"] = {"data-fase": phases}
+        targets.extend(parser.selection())
+    return targets
+
+
 def render_worker(directory):
     sys.path.insert(0, str(ROOT))
     from scripts.predeploy_star67 import FIXTURES, HOST, env_falso
@@ -211,11 +300,25 @@ def render_worker(directory):
     ):
         client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
         result = {}
-        for name, slug in PAGES.items():
-            response = client.get(f"/series/ia-na-ficcao/{slug}/")
+        for name, slug in (PAGES | HOME_PAGES).items():
+            response = client.get(route(slug))
             if response.status_code != 200:
                 raise ValueError(f"{name}: HTTP {response.status_code}")
-            result[name] = response.content.decode()
+            result[name] = (
+                [response.content.decode()]
+                if name in COMMON_PAGES
+                else response.content.decode()
+            )
+        from core.models import Serie
+
+        clean_client = Client(HTTP_HOST=HOST, HTTP_X_FORWARDED_PROTO="https")
+        result["home-3"].append(clean_client.get("/").content.decode())
+        Serie.objects.update(publicado=False)
+        for name, url in HOME_PAGES.items():
+            result[name].append(client.get(url).content.decode())
+        from scripts.cenarios_css_noticias import renderizar_variantes
+
+        result.update(renderizar_variantes(client, NEWS_PAGES, route))
         print(json.dumps(result))
 
 
@@ -289,6 +392,11 @@ def rules(text):
 
 def sources(name):
     """Ordem do documento; o import de tokens precede as regras de stargate."""
+    if name in COMMON_PAGES:
+        files = ["fontes", "tokens", "stargate", "luz", "transicao", "estilos"]
+        if name.rsplit("-", 1)[-1] == "3":
+            files.append("viagem-estrelas")
+        return tuple("css/" + file + ".css" for file in files)
     files = ["fontes", "tokens", "stargate", "luz", "transicao", "estilos", "narrador"]
     if name != "placar":
         files.append("midia")
@@ -509,7 +617,7 @@ def matches_possible(parsed, node):
     while root is not None and root["attrs"].get("id") != "principal":
         root = root["parent"]
     if root is None or not root.get("possible_states"):
-        return matches_parsed(parsed, node)
+        return matches_common_states(parsed, node)
     original = root["attrs"].get("class", "")
     states = root["possible_states"]
     base = set(original.split()) - states
@@ -522,6 +630,41 @@ def matches_possible(parsed, node):
         return False
     finally:
         root["attrs"]["class"] = original
+
+
+def matches_common_states(parsed, node):
+    """Estados reais nos ancestrais das páginas sem raiz imersiva."""
+    dimensions = []
+    current = node
+    while current is not None:
+        attrs = current["attrs"]
+        if states := current.get("common_class_states"):
+            original = attrs.get("class")
+            base = set((original or "").split()) - states
+            values = [
+                " ".join(sorted(base | set(subset)))
+                for count in range(len(states) + 1)
+                for subset in combinations(sorted(states), count)
+            ]
+            dimensions.append((attrs, "class", original, values))
+        for key, values in current.get("common_attr_states", {}).items():
+            dimensions.append((attrs, key, attrs.get(key), sorted(values)))
+        current = current["parent"]
+    if not dimensions:
+        return matches_parsed(parsed, node)
+    try:
+        for values in product(*(dimension[3] for dimension in dimensions)):
+            for (attrs, key, _, _), value in zip(dimensions, values, strict=True):
+                attrs[key] = value
+            if matches_parsed(parsed, node):
+                return True
+        return False
+    finally:
+        for attrs, key, original, _ in dimensions:
+            if original is None:
+                attrs.pop(key, None)
+            else:
+                attrs[key] = original
 
 
 def matching_targets(selector, name):
@@ -537,13 +680,13 @@ def selected(selector, classes, name):
         return True
 
 
-def extract(text, classes, name, full=False, report=None):
+def extract(text, classes, name, full=False, report=None, keep_keyframes=False):
     result = []
     for selector, body in rules(text):
         if body is None:
             continue
         if selector.startswith(("@media", "@supports", "@layer", "@container")):
-            inner = extract(body, classes, name, full, report)
+            inner = extract(body, classes, name, full, report, keep_keyframes)
             if inner:
                 result.append(selector + "{" + inner + "}")
         elif selector == "@font-face":
@@ -551,6 +694,7 @@ def extract(text, classes, name, full=False, report=None):
         elif (
             full
             or selector.startswith("@view-transition")
+            or (keep_keyframes and selector.startswith("@keyframes"))
             or (not selector.startswith("@") and selected(selector, classes, name))
         ):
             try:
@@ -603,8 +747,9 @@ def generate(name, root=ROOT):
                     path.read_text(),
                     None,
                     name,
-                    full=source == "css/transicao.css",
+                    full=source in {"css/transicao.css", "css/viagem-estrelas.css"},
                     report=report,
+                    keep_keyframes=name in COMMON_PAGES,
                 ),
                 path,
                 root / "static/css/critico" / (name + ".css"),
@@ -681,17 +826,38 @@ def font_rules(text):
 
 def preload_fonts(name, critical):
     """Deriva faces latin da cascata e herança do hero, sem mapa por post."""
-    h1 = next(n for n in selection(name) if n["tag"] == "h1")
-    hero = h1
-    while hero["tag"] != "section":
-        hero = hero["parent"]
+    nodes = selection(name)
+    if name in NEWS_PAGES:
+        heroes = [node for node in nodes if node.get("critical_hero")]
+    else:
+        h1 = next((n for n in nodes if n["tag"] == "h1"), None)
+        if h1 is None:
+            return []
+        heroes = [heading_block(h1, h1)]
     targets = []
-    for node in descendants(hero, include_self=True):
-        if node["tag"] == "h1" or any(
-            c.endswith(("-lead", "-subtitulo", "-sobrolho", "-sub", "-tese"))
-            for c in node["attrs"].get("class", "").split()
-        ):
-            targets.extend(descendants(node, include_self=True))
+    for hero in heroes:
+        for node in descendants(hero, include_self=True):
+            if (
+                node["tag"] == "h1"
+                or (name in NEWS_PAGES and node["tag"] == "h2")
+                or any(
+                    c.endswith(
+                        ("-lead", "-lede", "-subtitulo", "-sobrolho", "-sub", "-tese")
+                    )
+                    for c in node["attrs"].get("class", "").split()
+                )
+            ):
+                targets.extend(descendants(node, include_self=True))
+    if name in COMMON_PAGES:
+        targets.extend(
+            n
+            for n in selection(name)
+            if n["tag"] in {"a", "button", "summary"}
+            and any(
+                "sg-cab" in ancestor["attrs"].get("class", "").split()
+                for ancestor in ancestors(n)
+            )
+        )
     entries = list(font_rules(critical))
     computed = {}
 
@@ -820,7 +986,7 @@ def run(verify=False, output=None):
     if not verify:
         directory.mkdir(parents=True, exist_ok=True)
     ok = True
-    for name in PAGES:
+    for name in all_pages():
         css = generate(name)
         path = directory / (name + ".css")
         if REPORTS[name]["gzip"] > LIMIT:

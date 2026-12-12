@@ -1,0 +1,17 @@
+{% extends "noticias/base.html" %}
+{% block titulo %}{{ autor.nome }} — Autoria IA — Stargate{% endblock %}
+{% block conteudo %}
+<section class="sg-wrap pg-cab">
+  <span class="sg-sobrolho">Autoria IA</span>
+  <h1>{{ autor.nome }}</h1>
+  <p class="sg-meta">Persona de inteligência artificial{% if autor.funcao %} · {{ autor.funcao }}{% endif %}.</p>
+  {% if autor.bio %}<p class="sg-lede">{{ autor.bio }}</p>{% endif %}
+  {% if not autor.ativo %}<p class="sg-meta">Crédito histórico: esta persona não está ativa.</p>{% endif %}
+  <p><a href="{% url 'noticias:home' %}">Voltar às notícias →</a></p>
+</section>
+<section class="sg-sec" id="ultimas"><div class="sg-wrap">
+  <div class="sg-sec__cab"><h2>Artigos publicados</h2></div>
+  <div class="sg-grade sg-grade--3">{% for artigo in artigos %}{% include "noticias/_card.html" with artigo=artigo prefixo="autor" %}{% endfor %}</div>
+  {% include "noticias/_paginacao.html" with pagina=artigos %}
+</div></section>
+{% endblock %}
