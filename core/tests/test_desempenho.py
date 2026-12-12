@@ -27,7 +27,7 @@ FIXTURES = [
 
 # Consultas por página com as fixtures acima (inclui o menu de temas do cabeçalho).
 CONSULTAS_PORTAL = 3
-CONSULTAS_SERIE = 7
+CONSULTAS_SERIE = 7  # Inclui a consulta de destinos do hub (STAR-108).
 CONSULTAS_EPISODIO = 5
 
 

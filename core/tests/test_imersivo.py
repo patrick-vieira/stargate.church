@@ -1510,7 +1510,12 @@ class AtmosferaHubTests(TestCase):
         self.assertContains(r, "A IA na ficção")
         self.assertContains(r, 'data-post="', count=8)
         self.assertNotContains(r, "cdn.")
-        self.assertNotContains(r, "Georgia")
+        # STAR-102: o fallback de tokens.css aparece no crítico inline,
+        # como nos demais posts; o texto do documento continua sem ele.
+        self.assertNotIn(
+            "Georgia",
+            re.sub(r"<style\b[^>]*>.*?</style>", "", r.content.decode(), flags=re.S),
+        )
         self.assertNotContains(r, "Preocupar-se")
 
     def test_cartoes_entrar_so_para_publicados(self):

@@ -1,0 +1,46 @@
+{
+  "formato": 1,
+  "inicio": "2026-12-12T18:34:25.805Z",
+  "origem": "https://stargate.church",
+  "capturador_sha256": "984f98c49313f8d2249512c444d89a9d0a3a78c00ecf5db3e2b3ff325057f398",
+  "versao": "d9624d7d2c04ada7fe224b8bd0424f07a21e5dcf",
+  "versao_fonte": "checkout local; não comprova versão do servidor",
+  "escopo": "público",
+  "limite": 1,
+  "limite_atingido": true,
+  "paginas": [
+    {
+      "url": "https://stargate.church/",
+      "horario": "2026-12-12T18:34:26.212Z",
+      "http": 200,
+      "falha": null,
+      "capturas": [
+        {
+          "viewport": "computador 1920x1080",
+          "imagem": "056a6c358d0dd2b6-computador.webp",
+          "video": "056a6c358d0dd2b6-computador.webm",
+          "falha": null,
+          "recursos_bloqueados": 1,
+          "recursos_falhos": 1,
+          "imagem_sha256": "c7d4e9661ca7e410818ba5552c9b4526de14d7c483acf8c5d2bd0ab129ad8682",
+          "imagem_bytes": 101406,
+          "video_sha256": "d94a70b08d12b9835d1335d1d2b441e650c5e7065d17c8568958592c1d4b4204",
+          "video_bytes": 538641
+        },
+        {
+          "viewport": "celular 390x844",
+          "imagem": "056a6c358d0dd2b6-celular.webp",
+          "video": "056a6c358d0dd2b6-celular.webm",
+          "falha": null,
+          "recursos_bloqueados": 1,
+          "recursos_falhos": 1,
+          "imagem_sha256": "aa5002217179f506ecdd799db7aa0b8ce8dc9af4a733aa5c7f1acdcee436552c",
+          "imagem_bytes": 75052,
+          "video_sha256": "e5fe614a90238eea0a616657f72f4ab63181695c7a4f4dca9b36317a5624628b",
+          "video_bytes": 331561
+        }
+      ]
+    }
+  ],
+  "fim": "2026-12-12T18:34:33.640Z"
+}
