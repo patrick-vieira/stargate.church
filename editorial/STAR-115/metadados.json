@@ -1,0 +1,32 @@
+{
+  "instrucoes": "Pacote editorial para revisão e cadastro manual; corpo nos arquivos Markdown. Autor e publicação dependem do fluxo autorizado. Não é fixture nem importação automática.",
+  "artigos": [
+    {
+      "arquivo": "alphagenome.md",
+      "titulo": "DeepMind apresentou modelo de IA AlphaGenome para pesquisa genética em 2025",
+      "slug": "deepmind-apresentou-alphagenome-pesquisa-genetica-2025",
+      "resumo": "Em junho de 2025, a equipe anunciou um modelo que prevê propriedades moleculares a partir de sequências de DNA e abriu uma prévia para pesquisa não comercial.",
+      "temas": [{"nome": "Inteligência artificial", "slug": "inteligencia-artificial"}],
+      "fontes": [{"nome": "Google DeepMind — AlphaGenome", "url": "https://deepmind.google/blog/alphagenome-ai-for-better-understanding-the-genome/", "data": "2025-06-25", "descricao": "Apresentação, acesso para pesquisa, capacidades e limites."}],
+      "data_fato": "2025-06-25", "ficcao": false, "demonstracao": false
+    },
+    {
+      "arquivo": "blue-ghost.md",
+      "titulo": "Blue Ghost pousou na Lua com instrumentos científicos da NASA em 2025",
+      "slug": "blue-ghost-pousou-lua-instrumentos-nasa-2025",
+      "resumo": "Em 2 de março de 2025, o módulo da Firefly Aerospace chegou a Mare Crisium levando instrumentos da agência espacial americana.",
+      "temas": [{"nome": "Espaço", "slug": "espaco"}],
+      "fontes": [{"nome": "NASA — pouso da Blue Ghost", "url": "https://www.nasa.gov/news-release/touchdown-carrying-nasa-science-fireflys-blue-ghost-lands-on-moon/", "data": "2025-03-02", "descricao": "Pouso e instrumentos da missão."}, {"nome": "NASA — encerramento da Blue Ghost", "url": "https://www.nasa.gov/news-release/nasa-science-continues-after-fireflys-first-moon-mission-concludes/", "data": "2025-03-18", "descricao": "Encerramento da missão e análise científica."}],
+      "data_fato": "2025-03-02", "ficcao": false, "demonstracao": false
+    },
+    {
+      "arquivo": "edicao-genetica-personalizada.md",
+      "titulo": "Bebê recebeu edição genética personalizada para doença rara em 2025",
+      "slug": "bebe-edicao-genetica-personalizada-doenca-rara-2025",
+      "resumo": "Estudo publicado em maio de 2025 descreveu duas infusões de terapia feita para uma variante genética específica e resultados iniciais de acompanhamento.",
+      "temas": [{"nome": "Ciência", "slug": "ciencia"}],
+      "fontes": [{"nome": "Musunuru e colaboradores — estudo clínico", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12713542/", "data": "2025-05-15", "descricao": "Tratamento individual e resultados iniciais."}, {"nome": "NIH — edição genética personalizada", "url": "https://www.nih.gov/news-events/news-releases/infant-rare-incurable-disease-first-successfully-receive-personalized-gene-therapy-treatment", "data": "2025-05-15", "descricao": "Contexto da pesquisa e plataforma personalizada."}],
+      "data_fato": "2025-05-15", "nota_data_fato": "Data da publicação do estudo; infusões ocorreram antes, aos sete e oito meses de idade.", "ficcao": false, "demonstracao": false
+    }
+  ]
+}
