@@ -2,7 +2,7 @@
   "name": "stargate-captura",
   "private": true,
   "version": "1.0.0",
-  "description": "Captura reproduzível de páginas públicas e privadas isoladas",
+  "description": "Captura reproduzível de páginas públicas",
   "type": "module",
   "scripts": {
     "test": "node --test"

@@ -1,14 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import {
-  chmod,
-  mkdir,
-  readFile,
-  realpath,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import robotsParser from "robots-parser";
@@ -21,7 +14,7 @@ const raiz = path.resolve(
 const perigoso =
   /(?:^|\/)(?:admin|logout|sair|delete|deletar|remover|excluir|apagar|editar|publicar|publish|ativar|activate|confirmar|comprar|checkout|pagamento|payment|unsubscribe|descadastrar|reset|redefinir|password|senha|login|entrar|conta|account|auth|api)(?:\/|$)/i;
 const privado = /(?:^|\/)(?:membros|membro|members|member)(?:\/|$)/i;
-export function normalizar(endereco, base, publico = true) {
+export function normalizar(endereco, base) {
   try {
     const u = new URL(endereco, base),
       origem = new URL(base);
@@ -39,7 +32,7 @@ export function normalizar(endereco, base, publico = true) {
       caminho.includes("@") ||
       /[a-zA-Z0-9_]{40,}/.test(caminho) ||
       perigoso.test(caminho) ||
-      (publico && privado.test(caminho))
+      privado.test(caminho)
     )
       return null;
     return u.href;
@@ -47,8 +40,8 @@ export function normalizar(endereco, base, publico = true) {
     return null;
   }
 }
-export function permitirRequisicao(req, base, publico, robot) {
-  const url = normalizar(req.url(), base, publico);
+export function permitirRequisicao(req, base, robot) {
+  const url = normalizar(req.url(), base);
   if (
     !url ||
     !["GET", "HEAD"].includes(req.method()) ||
@@ -74,10 +67,10 @@ export function redirecionamento(resposta, final, original) {
   const status = cadeia[0].response()?.status();
   return status >= 300 && status < 400 ? { destino: final, status } : null;
 }
-export function juntar(fila, vistos, links, base, publico, limite) {
+export function juntar(fila, vistos, links, base, limite) {
   let truncado = false;
   for (const link of links) {
-    const url = normalizar(link, base, publico);
+    const url = normalizar(link, base);
     if (url && !vistos.has(url)) {
       if (vistos.size < limite) {
         vistos.add(url);
@@ -102,33 +95,6 @@ function escapar(s) {
       ],
   );
 }
-function emRepositorio(dir) {
-  try {
-    execFileSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], {
-      stdio: "ignore",
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-async function protegido(arquivo) {
-  try {
-    const real = await realpath(arquivo),
-      info = await stat(real);
-    if (emRepositorio(path.dirname(real)) || info.mode & 0o077)
-      throw new Error("permissão ou localização inválida");
-    const estado = JSON.parse(await readFile(real, "utf8"));
-    return {
-      cookies: Array.isArray(estado.cookies) ? estado.cookies : [],
-      origins: Array.isArray(estado.origins) ? estado.origins : [],
-    };
-  } catch {
-    throw new Error(
-      "Storage state inválido ou inacessível; use arquivo fora do Git com permissão 0600.",
-    );
-  }
-}
 async function obter(url, limite = 2000000) {
   const resposta = await fetch(url, {
     redirect: "manual",
@@ -151,12 +117,12 @@ export async function regras(base) {
     throw new Error(`robots.txt indisponível (HTTP ${resposta.status})`);
   return robotsParser(url, resposta.texto);
 }
-export async function sitemaps(base, robot, publico) {
+export async function sitemaps(base, robot) {
   const fila = [new URL("/sitemap.xml", base).href, ...robot.getSitemaps()];
   const vistos = new Set(),
     paginas = [];
   while (fila.length && vistos.size < 10) {
-    const url = normalizar(fila.shift(), base, publico);
+    const url = normalizar(fila.shift(), base);
     if (!url || vistos.has(url) || !robot.isAllowed(url, "StargateCaptura"))
       continue;
     vistos.add(url);
@@ -184,15 +150,10 @@ export function htmlIndice(catalogo) {
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Catálogo Stargate</title><style>body{font:16px sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}section{break-inside:avoid;border-top:1px solid #bbb;padding:1rem 0}img{display:block;max-width:100%;height:auto;border:1px solid #bbb}a{color:#164b43}</style><h1>Catálogo Stargate</h1><p>${escapar(catalogo.inicio)} · ${escapar(catalogo.versao || "SHA indisponível")} · ${escapar(catalogo.escopo)}</p><p>${escapar(catalogo.versao_fonte)} · ${catalogo.paginas.length} páginas · ${catalogo.limite_atingido ? "limite atingido; mapa possivelmente incompleto" : "limite não atingido"}</p><p>${(catalogo.lacunas || []).map(escapar).join(" ")}</p><p><a href="manifest.json">Manifesto e detalhes da rodada</a></p>${linhas}</html>`;
 }
 async function rodar(opts) {
-  const base = new URL(opts.url).origin,
-    publico = !opts.estado;
-  const estado = opts.estado ? await protegido(opts.estado) : null;
+  const base = new URL(opts.url).origin;
   const saida = path.resolve(opts.saida);
   await mkdir(saida, { recursive: true, mode: 0o700 });
   const real = await realpath(saida);
-  if (!publico && emRepositorio(real))
-    throw new Error("Catálogo autenticado deve ficar fora do repositório.");
-  if (!publico) await chmod(real, 0o700);
   const inicio = new Date().toISOString();
   const rodada = path.join(
     real,
@@ -222,10 +183,8 @@ async function rodar(opts) {
     versao_implantada_evidencia: opts.sha
       ? "informada pelo operador; não verificada pelo capturador"
       : "desconhecida; nenhuma evidência de versão implantada fornecida",
-    escopo: publico ? "público" : "privado",
-    lacunas: publico
-      ? ["Conteúdo de membros não capturado: sem sessão autenticada."]
-      : [],
+    escopo: "público",
+    lacunas: ["A captura autenticada de Membros está indisponível."],
     limite: opts.limite,
     limite_atingido: false,
     paginas: [],
@@ -235,9 +194,8 @@ async function rodar(opts) {
   catalogo.limite_atingido = juntar(
     fila,
     vistos,
-    [opts.url, ...(await sitemaps(base, robot, publico))],
+    [opts.url, ...(await sitemaps(base, robot))],
     base,
-    publico,
     opts.limite,
   );
   const browser = await puppeteer.launch({
@@ -320,19 +278,6 @@ async function rodar(opts) {
               },
             });
           });
-          if (estado) {
-            const cookies = estado.cookies.filter((c) => {
-              const d = (c.domain || "").replace(/^\./, "");
-              return d === new URL(base).hostname;
-            });
-            if (cookies.length) await ctx.setCookie(...cookies);
-            await page.evaluateOnNewDocument((origins) => {
-              const o = origins.find((x) => x.origin === location.origin);
-              if (o)
-                for (const v of o.localStorage || [])
-                  localStorage.setItem(v.name, v.value);
-            }, estado.origins);
-          }
           page.setDefaultTimeout(opts.timeout);
           await page.setRequestInterception(true);
           page.on("requestfailed", (req) => {
@@ -340,7 +285,7 @@ async function rodar(opts) {
               captura.recursos_falhos++;
           });
           page.on("request", (req) => {
-            const permitido = permitirRequisicao(req, base, publico, robot);
+            const permitido = permitirRequisicao(req, base, robot);
             if (permitido) req.continue().catch(() => {});
             else {
               captura.recursos_bloqueados++;
@@ -352,12 +297,12 @@ async function rodar(opts) {
             timeout: opts.timeout,
           });
           item.http ??= resposta?.status() ?? null;
-          const final = normalizar(page.url(), base, publico);
+          const final = normalizar(page.url(), base);
           captura.url_final = final;
           captura.http_final = resposta?.status() ?? null;
           captura.redirecionamentos = (resposta?.request().redirectChain() || [])
             .map((req) => ({
-              url: normalizar(req.url(), base, publico),
+              url: normalizar(req.url(), base),
               http: req.response()?.status() ?? null,
             }))
             .filter((passo) => passo.url);
@@ -373,7 +318,6 @@ async function rodar(opts) {
               vistos,
               [alias.destino],
               base,
-              publico,
               opts.limite,
             );
             catalogo.limite_atingido ||= excedeu;
@@ -389,7 +333,6 @@ async function rodar(opts) {
               vistos,
               await page.$$eval("a[href]", (as) => as.map((a) => a.href)),
               base,
-              publico,
               opts.limite,
             );
             catalogo.limite_atingido ||= excedeu;
@@ -501,7 +444,7 @@ async function rodar(opts) {
     mode: 0o600,
   });
   console.log(
-    `Catálogo ${publico ? `público: ${rodada}` : "privado guardado fora do Git"} · ${catalogo.paginas.length} páginas · ${catalogo.paginas.filter((p) => p.falha).length} falhas`,
+    `Catálogo público: ${rodada} · ${catalogo.paginas.length} páginas · ${catalogo.paginas.filter((p) => p.falha).length} falhas`,
   );
   return catalogo;
 }
@@ -513,7 +456,6 @@ function argumentos(argv) {
     timeout: 20000,
     duracao: 3,
     chromium: process.env.CHROMIUM_PATH || "/usr/bin/google-chrome",
-    estado: null,
     sha: null,
   };
   const nomes = {
@@ -523,13 +465,18 @@ function argumentos(argv) {
     "--timeout": "timeout",
     "--duracao": "duracao",
     "--chromium": "chromium",
-    "--storage-state": "estado",
     "--sha": "sha",
   };
   for (let i = 0; i < argv.length; i++) {
-    if (!nomes[argv[i]] || !argv[i + 1])
+    const argumento = argv[i];
+    if (
+      argumento === "--storage-state" ||
+      argumento.startsWith("--storage-state=")
+    )
+      throw new Error("Captura autenticada de Membros indisponível.");
+    if (!Object.hasOwn(nomes, argumento) || !argv[i + 1])
       throw new Error("Argumento inválido ou sem valor.");
-    o[nomes[argv[i]]] = argv[++i];
+    o[nomes[argumento]] = argv[++i];
   }
   for (const n of ["limite", "timeout", "duracao"]) o[n] = Number(o[n]);
   if (
@@ -547,13 +494,7 @@ function argumentos(argv) {
   )
     throw new Error("Informe --url, --saida e limites válidos.");
   const u = new URL(o.url);
-  if (
-    !["http:", "https:"].includes(u.protocol) ||
-    u.username ||
-    u.password ||
-    u.search ||
-    u.hash
-  )
+  if (!normalizar(u.href, u.origin) || u.search || u.hash)
     throw new Error("URL inicial inválida.");
   if (o.sha && !/^[a-f0-9]{7,64}$/i.test(o.sha))
     throw new Error("SHA informado inválido.");

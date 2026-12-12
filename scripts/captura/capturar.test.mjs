@@ -1,12 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { normalizar, juntar } from "./capturar.mjs";
 
 const origem = "https://exemplo.test/";
+test("CLI recusa estado de sessão antes de preparar a rodada", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "captura-publica-"));
+  try {
+    const estado = path.join(dir, "sessao-ficticia.json");
+    await writeFile(estado, '{"cookies":[{"name":"fixture","value":"ficticio"}]}', {
+      mode: 0o600,
+    });
+    const comando = new URL("./capturar.mjs", import.meta.url).pathname;
+    const args = [comando, "--url", origem, "--saida", path.join(dir, "saida")];
+    for (const opcao of [
+      ["--storage-state", estado],
+      [`--storage-state=${estado}`],
+    ]) {
+      assert.throws(
+        () => execFileSync(process.execPath, [...args, ...opcao], { stdio: "pipe" }),
+        (erro) =>
+          erro.status === 1 &&
+          erro.stderr.toString().trim() ===
+            "Captura interrompida: Captura autenticada de Membros indisponível.",
+      );
+    }
+    assert.deepEqual(await readdir(dir), ["sessao-ficticia.json"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 test("verificador acusa falha de página sem capturas", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "captura-teste-"));
   try {
@@ -38,19 +64,15 @@ test("normaliza e rejeita rotas inseguras, origem externa e credenciais", () => 
     ),
     "https://exemplo.test/noticias/uma-materia-com-um-titulo-editorial-bastante-longo/",
   );
-  assert.equal(
-    normalizar("/membros/", origem, false),
-    "https://exemplo.test/membros/",
-  );
 });
 test("ciclos, fragmentos e repetição não excedem limite", () => {
   const fila = [],
     vistos = new Set();
   assert.equal(
-    juntar(fila, vistos, ["/a#x", "/a#y", "/b", "/c"], origem, true, 2),
+    juntar(fila, vistos, ["/a#x", "/a#y", "/b", "/c"], origem, 2),
     true,
   );
-  juntar(fila, vistos, ["/a", "/b"], origem, true, 2);
+  juntar(fila, vistos, ["/a", "/b"], origem, 2);
   assert.deepEqual(fila, ["https://exemplo.test/a", "https://exemplo.test/b"]);
   assert.equal(vistos.size, 2);
 });
@@ -100,10 +122,10 @@ test("robots indisponível fecha captura; sitemap filtra origem e tolera erro", 
         { status: 200 },
       );
     const robot = await regras(origem),
-      urls = await sitemaps(origem, robot, true),
+      urls = await sitemaps(origem, robot),
       fila = [],
       vistos = new Set();
-    juntar(fila, vistos, urls, origem, true, 10);
+    juntar(fila, vistos, urls, origem, 10);
     assert.deepEqual(fila, ["https://exemplo.test/ok"]);
     assert.equal(
       robot.isAllowed("https://exemplo.test/segredo/", "StargateCaptura"),
@@ -123,32 +145,35 @@ test("interceptação impede métodos, efeitos, navegação por query e origem e
     resourceType: () => tipo,
     isNavigationRequest: () => nav,
   });
-  assert.equal(permitirRequisicao(req(origem), origem, true, robot), true);
+  assert.equal(permitirRequisicao(req(origem), origem, robot), true);
   assert.equal(
-    permitirRequisicao(req(origem, "POST"), origem, true, robot),
+    permitirRequisicao(req(origem, "POST"), origem, robot),
     false,
   );
   assert.equal(
-    permitirRequisicao(req(origem, "GET", "fetch", false), origem, true, robot),
+    permitirRequisicao(req(origem, "GET", "fetch", false), origem, robot),
     false,
   );
   assert.equal(
-    permitirRequisicao(req(origem + "?acao=logout"), origem, true, robot),
+    permitirRequisicao(req(origem + "?acao=logout"), origem, robot),
     false,
   );
   assert.equal(
-    permitirRequisicao(req("https://outro.test/"), origem, true, robot),
+    permitirRequisicao(req("https://outro.test/"), origem, robot),
     false,
   );
   assert.equal(
-    permitirRequisicao(req(origem + "negado/"), origem, true, robot),
+    permitirRequisicao(req(origem + "negado/"), origem, robot),
+    false,
+  );
+  assert.equal(
+    permitirRequisicao(req(origem + "membros/"), origem, robot),
     false,
   );
   assert.equal(
     permitirRequisicao(
       req(origem + "imagem.webp?v=1", "GET", "image", false),
       origem,
-      true,
       robot,
     ),
     true,

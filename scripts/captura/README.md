@@ -1,6 +1,6 @@
 # STAR-119 — captura para direção criativa
 
-O capturador automático, sem IA ou cliques, parte da home e do sitemap, percorre links internos deduplicados e escreve uma pasta inédita por rodada com `index.html` imprimível, `manifest.json`, imagens e vídeos. Cada página é visitada em 1920×1080 e 390×844. O manifesto informa horário UTC, HTTP, viewports, falhas, SHA informado (ou do checkout, sem afirmar que seja o código em produção), dimensões, hashes e bytes. O vídeo percorre a página automaticamente durante a duração pedida; o PNG registra a página inteira.
+O capturador automático, sem IA ou cliques, parte da home e do sitemap, percorre links internos deduplicados e escreve uma pasta inédita por rodada com `index.html` imprimível, `manifest.json`, imagens e vídeos. Cada página pública é visitada em 1920×1080 e 390×844. O manifesto informa horário UTC, HTTP, viewports, falhas, a referência do código, hashes e bytes. O vídeo percorre a página automaticamente e o WebP registra a página inteira.
 
 ## Preparar e executar
 
@@ -8,7 +8,7 @@ Requer Node.js 22.12 ou posterior, npm, Chromium e ffmpeg/ffprobe. Instale a dep
 
 ```sh
 node scripts/captura/capturar.mjs --url https://stargate.church \
-  --saida _provas/STAR-119 --limite 100 --timeout 20000 --duracao 3 \
+  --saida /caminho/fora-do-repo/STAR-119 --limite 100 --timeout 20000 --duracao 3 \
   --sha SHA_DO_CODIGO_COMPROVADAMENTE_EM_EXECUCAO
 ```
 
@@ -20,7 +20,7 @@ Espera-se o HTML, fontes por até 3 s, uma passagem pelo fim da página para aci
 
 ## Membros
 
-`--storage-state /caminho/protegido/state.json` aceita o formato Playwright `cookies`/`origins`, produzido separadamente por quem possui acesso. O arquivo deve estar fora de qualquer repositório Git, com permissão 0600. Nenhum cookie ou sessão é escrito no relatório. Antes das capturas, endereços de e-mail visíveis no texto e nos campos são substituídos; imagens, conteúdo dinâmico posterior e outros dados pessoais ainda exigem revisão privada. Sem state, só há captura pública: o manifesto não comprova conteúdo de membros. Com state, `--saida` deve ser uma pasta protegida fora de qualquer Git; ela recebe permissão 0700 e o catálogo é marcado privado. Não copie os artefatos privados para um catálogo ou repositório público. Crie, utilize e descarte o state por canal protegido.
+A captura autenticada está indisponível. O Chromium usa um perfil temporário e contextos novos, sem importar sessões. Como a execução atual usa `--no-sandbox`, o capturador rejeita `--storage-state` antes de ler o arquivo ou iniciar a rodada. Rotas de Membros também ficam fora do mapa público. A reativação depende de isolamento seguro validado em uma entrega separada.
 
 ## Comparar e preservar
 
