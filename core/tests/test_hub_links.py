@@ -1,11 +1,13 @@
 """STAR-108: cartões do hub só apontam a destinos disponíveis."""
 
 import re
+from unittest.mock import patch
 
 from django.test import TestCase
 
+from core.imersivo import destinos_hub
 from core.management.commands.carregar_demo import FIXTURES
-from core.models import Episodio, PostImersivo, Serie
+from core.models import Ato, Episodio, PostImersivo, Serie
 
 
 class LinksHubTests(TestCase):
@@ -79,3 +81,41 @@ class LinksHubTests(TestCase):
         url = f"/imersivo/{self.slug}/"
         self.assertIn(f'href="{url}"', self.cartao(resposta))
         self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_servico_resolve_serie_em_uma_consulta(self):
+        serie = Serie.objects.get(slug="ia-na-ficcao")
+        with self.assertNumQueries(1):
+            destinos = destinos_hub(serie)
+        self.assertEqual(destinos[self.slug], self.hub + self.slug + "/")
+
+    def test_servico_nao_expoe_episodios_de_serie_rascunho(self):
+        serie = Serie.objects.get(slug="ia-na-ficcao")
+        serie.publicado = False
+        serie.save(update_fields=["publicado"])
+        self.assertEqual(destinos_hub(serie), {})
+
+    def test_servico_legado_exclui_post_rascunho(self):
+        PostImersivo.objects.filter(slug=self.slug).update(publicado=False)
+        with self.assertNumQueries(1):
+            destinos = destinos_hub(None)
+        self.assertNotIn(self.slug, destinos)
+        self.assertEqual(destinos["o-placar"], "/imersivo/o-placar/")
+
+    def test_destinos_nao_sao_calculados_para_episodio(self):
+        with patch("core.views.destinos_hub") as resolver:
+            self.assertEqual(
+                self.client.get(self.hub + self.slug + "/").status_code, 200
+            )
+        resolver.assert_not_called()
+
+    def test_destinos_sao_resolvidos_uma_vez_com_varios_atos(self):
+        serie = Serie.objects.get(slug="ia-na-ficcao")
+        Ato.objects.create(
+            post=serie.hub,
+            ordem=2,
+            titulo="Outra parte do hub",
+            efeito=Ato.Efeito.ATMOSFERA_HUB,
+        )
+        with patch("core.views.destinos_hub", wraps=destinos_hub) as resolver:
+            self.assertEqual(self.client.get(self.hub).status_code, 200)
+        resolver.assert_called_once_with(serie)

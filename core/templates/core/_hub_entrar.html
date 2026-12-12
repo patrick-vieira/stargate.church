@@ -1,1 +1,1 @@
-{# Destinos elegíveis resolvidos pela view, inclusive quando o slug do episódio difere do post. #}{% if slug in urls_hub %}{% for post_slug, destino in urls_hub.items %}{% if post_slug == slug %}<a class="hb-ent" href="{{ destino }}">Entrar →</a>{% endif %}{% endfor %}{% else %}<span class="hb-breve">Em breve</span>{% endif %}
+{% load core_links %}{% with destino=urls_hub|obter:slug %}{% if destino %}<a class="hb-ent" href="{{ destino }}">Entrar →</a>{% else %}<span class="hb-breve">Em breve</span>{% endif %}{% endwith %}

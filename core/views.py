@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 from leitores.tecto import exige_tecto
 
 from . import placar, seo
-from .imersivo import libs_opcionais
+from .imersivo import destinos_hub, libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
 
 # Efeito de página inteira → template próprio (STAR-41, STAR-42).
@@ -126,13 +126,11 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     """Post imersivo: atos em dados, efeitos pelo motor JS."""
     atos = list(post.atos.all())
     urls = {}
-    urls_hub = {}
     if serie is not None:
         episodios = serie.episodios.filter(
-            publicado=True, post__publicado=True, serie__publicado=True
-        ).select_related("serie", "post")
+            publicado=True, post__publicado=True
+        ).select_related("serie")
         urls = {e.slug: e.get_absolute_url() for e in episodios}
-        urls_hub = {e.post.slug: urls[e.slug] for e in episodios}
     lista = []
     comecar = None
     if serie is not None:
@@ -163,21 +161,16 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
         "narrador_era": ERA_NARRADOR.get(post.slug, 6),
         "seo": meta,
     }
-    for a in atos:
-        if a.efeito == Ato.Efeito.ATMOSFERA_PLACAR:
-            contexto.update(_contexto_placar(request))
-        if a.efeito == Ato.Efeito.ATMOSFERA_HUB:
-            if serie is None:
-                urls_hub = {
-                    slug: reverse("core:imersivo", args=[slug])
-                    for slug in PostImersivo.publicados().values_list("slug", flat=True)
-                }
-            contexto["urls_hub"] = urls_hub
-            contexto["publicados"] = set(urls_hub)
-            contexto["placar_url"] = urls_hub.get("o-placar", "")
-        if a.efeito in TEMPLATES_ATMOSFERA:
-            return render(request, TEMPLATES_ATMOSFERA[a.efeito], contexto)
-    return render(request, "core/imersivo.html", contexto)
+    efeito = next((a.efeito for a in atos if a.efeito in TEMPLATES_ATMOSFERA), None)
+    if efeito == Ato.Efeito.ATMOSFERA_PLACAR:
+        contexto.update(_contexto_placar(request))
+    elif efeito == Ato.Efeito.ATMOSFERA_HUB:
+        urls_hub = destinos_hub(serie)
+        contexto["urls_hub"] = urls_hub
+        contexto["placar_url"] = urls_hub.get("o-placar", "")
+    return render(
+        request, TEMPLATES_ATMOSFERA.get(efeito, "core/imersivo.html"), contexto
+    )
 
 
 def _contexto_placar(request):
