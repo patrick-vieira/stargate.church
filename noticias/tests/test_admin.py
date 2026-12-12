@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
+from core.acesso import MEMBROS
 from noticias.models import Artigo, Autor, Fonte, NumeroDestaque, Tema
 from noticias.tests import util
 
@@ -13,6 +15,7 @@ class AdminTests(TestCase):
         cls.admin_user = User.objects.create_superuser(
             username="admin", email="admin@example.com", password="password"
         )
+        Group.objects.create(name=MEMBROS).user_set.add(cls.admin_user)
 
     def test_anonymous_redirected_to_login(self):
         urls = [
@@ -325,7 +328,7 @@ class AdminTests(TestCase):
         fonte = util.criar_fonte("Fonte Datada")
         response = self.client.get(reverse("admin:noticias_fonte_changelist"))
         self.assertContains(response, "column-data")
-        self.assertContains(response, 'name="form-0-data"')
+        self.assertNotContains(response, 'name="form-0-data"')
         response = self.client.get(
             reverse("admin:noticias_fonte_change", args=[fonte.pk])
         )

@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from core import seo
+from core.acesso import membro, resposta_privada
 from leitores import tecto
 from leitores.models import UsoDiario
 
@@ -14,15 +15,18 @@ from .models import Comentario, Tema
 
 
 def home(request):
-    destaque = servicos.manchete()
-    recentes = servicos.futuro_hoje(destaque)
+    destaque = servicos.manchete(request.user)
+    recentes = servicos.futuro_hoje(destaque, user=request.user)
     contexto = {
         "manchete": destaque,
         "futuro_hoje": recentes,
-        "ultimas": servicos.ultimas([destaque, *recentes], request.GET.get("pagina")),
+        "ultimas": servicos.ultimas(
+            [destaque, *recentes], request.GET.get("pagina"), user=request.user
+        ),
         "numeros": servicos.numeros_destaque(),
     }
-    return render(request, "noticias/home.html", contexto)
+    resposta = render(request, "noticias/home.html", contexto)
+    return resposta_privada(resposta) if membro(request.user) else resposta
 
 
 def tema(request, slug):
@@ -30,9 +34,12 @@ def tema(request, slug):
     contexto = {
         "tema": tema_atual,
         "tema_atual": tema_atual,
-        "artigos": servicos.artigos_do_tema(tema_atual, request.GET.get("pagina")),
+        "artigos": servicos.artigos_do_tema(
+            tema_atual, request.GET.get("pagina"), user=request.user
+        ),
     }
-    return render(request, "noticias/tema.html", contexto)
+    resposta = render(request, "noticias/tema.html", contexto)
+    return resposta_privada(resposta) if membro(request.user) else resposta
 
 
 def _render_artigo(request, publicado, form, status=200):
@@ -58,24 +65,27 @@ def _render_artigo(request, publicado, form, status=200):
         "comentarios_restantes": tecto.restante(request.user, UsoDiario.COMENTARIO),
         "seo": servicos.meta_do_artigo(request, publicado),
     }
-    return render(request, "noticias/artigo.html", contexto, status=status)
+    resposta = render(request, "noticias/artigo.html", contexto, status=status)
+    return (
+        resposta_privada(resposta) if publicado.visibilidade == "membros" else resposta
+    )
 
 
-def _publicado(slug):
+def _publicado(slug, user=None):
     return get_object_or_404(
-        servicos.artigos_publicados().prefetch_related("fontes"), slug=slug
+        servicos.artigos_publicados(user).prefetch_related("fontes"), slug=slug
     )
 
 
 def artigo(request, slug):
-    publicado = _publicado(slug)
+    publicado = _publicado(slug, request.user)
     return _render_artigo(request, publicado, ComentarioForm())
 
 
 @require_POST
 @login_required
 def comentar(request, slug):
-    publicado = _publicado(slug)
+    publicado = _publicado(slug, request.user)
     form = ComentarioForm(request.POST)
     if not form.is_valid():
         # Re-renderiza o artigo com o form e os erros: sem redirect, sem perder o texto.
@@ -103,6 +113,10 @@ def apagar_comentario(request, pk):
     comentario = get_object_or_404(
         Comentario.objects.select_related("artigo"), pk=pk, autor=request.user
     )
+    if comentario.artigo.visibilidade != "publico" and not membro(request.user):
+        from django.http import Http404
+
+        raise Http404
     if request.method == "POST":
         comentario.delete()
         messages.success(request, "Comentário apagado.")

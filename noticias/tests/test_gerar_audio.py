@@ -87,8 +87,8 @@ class GerarAudioTests(TestCase):
 
 class PlayerTests(TestCase):
     def test_player_aparece_so_com_audio(self):
-        com = criar_artigo(audio_url="https://cdn.test/a.mp3")
-        sem = criar_artigo()
+        com = criar_artigo(audio_url="https://cdn.test/a.mp3", visibilidade="publico")
+        sem = criar_artigo(visibilidade="publico")
         r = self.client.get(com.get_absolute_url())
         self.assertContains(
             r, '<audio controls preload="none" src="https://cdn.test/a.mp3">'
@@ -100,7 +100,9 @@ class PlayerTests(TestCase):
         self.assertNotContains(r, "voz gerada por IA")
 
     def test_escapamento_audio_url_com_aspas(self):
-        com = criar_artigo(audio_url='https://cdn.test/a.mp3" onload="alert(1)')
+        com = criar_artigo(
+            audio_url='https://cdn.test/a.mp3" onload="alert(1)', visibilidade="publico"
+        )
         r = self.client.get(com.get_absolute_url())
         # Should be escaped, e.g. &quot;
         self.assertContains(
@@ -110,7 +112,7 @@ class PlayerTests(TestCase):
         self.assertContains(r, "Ouvir na voz de")
         self.assertContains(r, "voz gerada por IA")
 
-        sem = criar_artigo(audio_url="")
+        sem = criar_artigo(audio_url="", visibilidade="publico")
         r = self.client.get(sem.get_absolute_url())
         self.assertNotContains(r, "<audio")
         self.assertNotContains(r, "voz gerada por IA")

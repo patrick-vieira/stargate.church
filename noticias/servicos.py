@@ -46,10 +46,12 @@ def temas_do_menu():
     return list(Tema.objects.order_by("pk"))
 
 
-def artigos_publicados():
+def artigos_publicados(user=None):
     """Só artigos publicados, do mais recente para o mais antigo."""
+    from core.acesso import visiveis
+
     return (
-        Artigo.objects.filter(estado=Artigo.Estado.PUBLICADO)
+        visiveis(Artigo.objects.filter(estado=Artigo.Estado.PUBLICADO), user)
         .select_related("autor")
         .prefetch_related("temas")
         .order_by(F("publicado_em").desc(nulls_last=True), "-pk")
@@ -69,29 +71,29 @@ def meta_do_artigo(request, artigo):
     )
 
 
-def manchete():
+def manchete(user=None):
     """O destaque publicado mais recente; sem destaque, o artigo mais recente."""
-    publicados = artigos_publicados()
+    publicados = artigos_publicados(user)
     return publicados.filter(destaque=True).first() or publicados.first()
 
 
-def futuro_hoje(manchete_atual, limite=TOTAL_FUTURO_HOJE):
+def futuro_hoje(manchete_atual, limite=TOTAL_FUTURO_HOJE, user=None):
     """Os artigos mais recentes, sem a manchete."""
-    recentes = artigos_publicados()
+    recentes = artigos_publicados(user)
     if manchete_atual:
         recentes = recentes.exclude(pk=manchete_atual.pk)
     return list(recentes[:limite])
 
 
-def ultimas(excluidos, pagina, por_pagina=POR_PAGINA_ULTIMAS):
+def ultimas(excluidos, pagina, por_pagina=POR_PAGINA_ULTIMAS, user=None):
     """Página de «Últimas notícias», sem os artigos já exibidos acima."""
     ids = [artigo.pk for artigo in excluidos if artigo]
-    paginador = Paginator(artigos_publicados().exclude(pk__in=ids), por_pagina)
+    paginador = Paginator(artigos_publicados(user).exclude(pk__in=ids), por_pagina)
     return paginador.get_page(pagina)
 
 
-def artigos_do_tema(tema, pagina, por_pagina=POR_PAGINA_ULTIMAS * 2):
-    paginador = Paginator(artigos_publicados().filter(temas=tema), por_pagina)
+def artigos_do_tema(tema, pagina, por_pagina=POR_PAGINA_ULTIMAS * 2, user=None):
+    paginador = Paginator(artigos_publicados(user).filter(temas=tema), por_pagina)
     return paginador.get_page(pagina)
 
 

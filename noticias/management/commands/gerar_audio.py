@@ -16,7 +16,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opcoes):
         artigos = (
-            Artigo.objects.filter(estado=Artigo.Estado.PUBLICADO)
+            Artigo.objects.filter(
+                estado=Artigo.Estado.PUBLICADO, visibilidade="membros"
+            )
             .exclude(autor__agente_easyon="")
             .select_related("autor")
         )

@@ -1,11 +1,33 @@
+from uuid import uuid4
+
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from core.acesso import PublicacaoDeliberadaAdmin, membro
 
 from .models import Artigo, Autor, Comentario, Fonte, NumeroDestaque, Tema
 
 
+class AdminDeMembros:
+    def has_module_permission(self, request):
+        return membro(request.user) and super().has_module_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        return membro(request.user) and super().has_view_permission(request, obj)
+
+    def has_add_permission(self, request):
+        return membro(request.user) and super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return membro(request.user) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return membro(request.user) and super().has_delete_permission(request, obj)
+
+
 @admin.register(Comentario)
-class ComentarioAdmin(admin.ModelAdmin):
+class ComentarioAdmin(AdminDeMembros, admin.ModelAdmin):
     list_display = ("nome", "artigo", "estado", "criado_em")
     list_filter = ("estado",)
     search_fields = ("nome", "texto")
@@ -22,23 +44,41 @@ class ComentarioAdmin(admin.ModelAdmin):
         self.message_user(request, f"{n} comentário(s) ocultado(s).")
 
 
+class RelacaoPublicaProtegidaAdmin:
+    """Entidades compartilhadas por matérias públicas são somente leitura."""
+
+    def has_change_permission(self, request, obj=None):
+        if obj and obj.artigos.filter(visibilidade="publico").exists():
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.artigos.filter(visibilidade="publico").exists():
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+
 @admin.register(Tema)
-class TemaAdmin(admin.ModelAdmin):
+class TemaAdmin(AdminDeMembros, RelacaoPublicaProtegidaAdmin, admin.ModelAdmin):
     list_display = ("nome", "slug")
     search_fields = ("nome", "slug")
     prepopulated_fields = {"slug": ("nome",)}
 
 
 @admin.register(Fonte)
-class FonteAdmin(admin.ModelAdmin):
+class FonteAdmin(AdminDeMembros, RelacaoPublicaProtegidaAdmin, admin.ModelAdmin):
     list_display = ("nome", "url", "descricao", "data", "confiavel")
-    list_editable = ("data",)
     list_filter = ("confiavel", ("data", admin.EmptyFieldListFilter))
     search_fields = ("nome", "url")
 
 
 @admin.register(Autor)
-class AutorAdmin(admin.ModelAdmin):
+class AutorAdmin(AdminDeMembros, RelacaoPublicaProtegidaAdmin, admin.ModelAdmin):
     list_display = ("nome", "slug", "funcao", "ativo")
     list_filter = ("ativo",)
     search_fields = ("nome", "slug")
@@ -46,9 +86,10 @@ class AutorAdmin(admin.ModelAdmin):
 
 
 @admin.register(Artigo)
-class ArtigoAdmin(admin.ModelAdmin):
+class ArtigoAdmin(AdminDeMembros, PublicacaoDeliberadaAdmin, admin.ModelAdmin):
     list_display = (
         "titulo",
+        "visibilidade",
         "autor",
         "estado",
         "destaque",
@@ -59,12 +100,19 @@ class ArtigoAdmin(admin.ModelAdmin):
         "verificado_por",
         "verificado_em",
     )
-    list_filter = ("estado", "destaque", "ficcao", "demonstracao", "temas")
+    list_filter = (
+        "estado",
+        "visibilidade",
+        "destaque",
+        "ficcao",
+        "demonstracao",
+        "temas",
+    )
     search_fields = ("titulo", "slug", "resumo")
     prepopulated_fields = {"slug": ("titulo",)}
     filter_horizontal = ("temas", "fontes")
     readonly_fields = ("verificado_por", "verificado_em")
-    actions = ["verificar_artigos", "publicar_artigos"]
+    actions = ["verificar_artigos", "publicar_artigos", "copiar_para_membros"]
 
     def get_queryset(self, request):
         return (
@@ -101,6 +149,13 @@ class ArtigoAdmin(admin.ModelAdmin):
     def _aplicar(self, request, queryset, metodo, rotulo):
         feitos = 0
         for artigo in queryset:
+            if artigo.visibilidade == "publico":
+                self.message_user(
+                    request,
+                    f"{artigo}: edição pública bloqueada.",
+                    level=messages.ERROR,
+                )
+                continue
             try:
                 if metodo == "verificar":
                     artigo.verificar(request.user)
@@ -125,6 +180,27 @@ class ArtigoAdmin(admin.ModelAdmin):
     @admin.action(description="Publicar artigos selecionados")
     def publicar_artigos(self, request, queryset):
         self._aplicar(request, queryset, "publicar", "publicado(s)")
+
+    @admin.action(description="Copiar artigos para rascunhos de membros")
+    def copiar_para_membros(self, request, queryset):
+        if not membro(request.user):
+            self.message_user(
+                request, "Apenas o membro pode criar cópias.", level=messages.ERROR
+            )
+            return
+        with transaction.atomic():
+            for artigo in queryset:
+                temas, fontes = list(artigo.temas.all()), list(artigo.fontes.all())
+                artigo.pk = None
+                artigo.slug = f"copia-{uuid4().hex}"
+                artigo.visibilidade = "membros"
+                artigo.estado = Artigo.Estado.RASCUNHO
+                artigo.publicado_em = None
+                artigo.verificado_por = None
+                artigo.verificado_em = None
+                artigo.save(force_insert=True)
+                artigo.temas.set(temas)
+                artigo.fontes.set(fontes)
 
 
 @admin.register(NumeroDestaque)
