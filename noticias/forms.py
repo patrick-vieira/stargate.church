@@ -18,3 +18,22 @@ class ComentarioForm(forms.Form):
             if campo in self.fields:
                 self.fields[campo].widget.attrs["aria-describedby"] = f"erro-{campo}"
                 self.fields[campo].widget.attrs["aria-invalid"] = "true"
+
+
+class BuscaForm(forms.Form):
+    q = forms.CharField(
+        label="Buscar notícias",
+        required=False,
+        max_length=200,
+        widget=forms.TextInput(
+            attrs={"type": "search", "aria-describedby": "busca-ajuda"}
+        ),
+        error_messages={"max_length": "Use até 200 caracteres para buscar notícias."},
+    )
+
+    def full_clean(self):
+        super().full_clean()
+        if "q" in self.errors:
+            self.fields["q"].widget.attrs.update(
+                {"aria-describedby": "busca-ajuda erro-q", "aria-invalid": "true"}
+            )
