@@ -1,0 +1,14 @@
+[
+  {
+    "familia": "Fraunces",
+    "peso": "600",
+    "estilo": "normal",
+    "arquivo": "fonts/fraunces/fraunces-latin-normal.woff2"
+  },
+  {
+    "familia": "Instrument Sans",
+    "peso": "400",
+    "estilo": "normal",
+    "arquivo": "fonts/instrument-sans/instrument-sans-latin-normal.woff2"
+  }
+]
