@@ -1,0 +1,12 @@
+<nav class="percurso" aria-label="Percurso da série">
+  <div class="percurso__linha">
+    <div class="percurso__contexto"><span>Série</span><a href="{{ serie.get_absolute_url }}">{{ serie.titulo }}</a>{% if episodio and episodio.numero %}<span> · Episódio {{ episodio.numero }}: {{ episodio.titulo|default:post.titulo }}</span>{% endif %}</div>
+    <div class="percurso__acoes">
+      {% if percurso.anterior %}<a href="{{ percurso.anterior.get_absolute_url }}">← Anterior</a>{% endif %}
+      <details class="percurso__mapa"><summary>Mapa dos episódios</summary><ol>{% for item in percurso.episodios %}<li><a href="{{ item.get_absolute_url }}"{% if episodio.pk == item.pk %} aria-current="page"{% endif %}><span>{{ item.numero|stringformat:"02d" }}</span> {{ item.titulo|default:item.post.titulo }}</a></li>{% endfor %}</ol></details>
+      {% if percurso.proximo %}<a href="{{ percurso.proximo.get_absolute_url }}">Próximo →</a>{% endif %}
+      <a href="{% url 'core:home' %}">Portal</a>
+    </div>
+  </div>
+  {% if not episodio.numero %}<a class="percurso__comece" href="{{ percurso.episodios.0.get_absolute_url }}">Começar pelo episódio {{ percurso.episodios.0.numero }} →</a>{% endif %}
+</nav>

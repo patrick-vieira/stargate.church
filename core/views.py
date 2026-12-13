@@ -3,7 +3,7 @@ import os
 import re
 from pathlib import Path
 
-from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,9 +16,10 @@ from leitores.tecto import exige_tecto
 
 from . import placar, seo
 from .acesso import membro, privado_para_membro, resposta_privada, visiveis
-from .imersivo import libs_opcionais
+from .imersivo import destinos_hub, libs_opcionais
 from .midia_membros import PREFIXO, TIPOS, armazenamento
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
+from .servicos.percurso import episodios_disponiveis, percurso
 
 # Efeito de página inteira → template próprio (STAR-41, STAR-42).
 TEMPLATES_ATMOSFERA = {
@@ -57,7 +58,7 @@ def home(request):
         ),
         request.user,
         "post__",
-    )
+    ).select_related("post", "serie")
     series = visiveis(
         Serie.objects.filter(
             Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
@@ -73,6 +74,11 @@ def home(request):
     series = series.prefetch_related(
         Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
     )
+    series = list(series)
+    for serie in series:
+        serie.percurso_publico = episodios_disponiveis(
+            serie, serie.episodios_publicados
+        )
     return render(request, "core/portal.html", {"series": series})
 
 
@@ -174,32 +180,32 @@ def _midia(post, serie, episodio):
 def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     """Post imersivo: atos em dados, efeitos pelo motor JS."""
     atos = list(post.atos.all())
-    urls = {}
+    episodios = []
     if serie is not None:
-        episodios = visiveis(
-            visiveis(
-                serie.episodios.filter(publicado=True, post__publicado=True),
-                request.user,
-            ),
-            request.user,
-            "post__",
-        ).select_related("serie")
-        urls = {e.slug: e.get_absolute_url() for e in episodios}
+        candidatos = serie.episodios.select_related("serie", "post").order_by("numero")
+        if not membro(request.user):
+            candidatos = candidatos.filter(visibilidade="publico").filter(
+                Q(post__isnull=True) | Q(post__visibilidade="publico")
+            )
+        episodios = list(candidatos)
+    disponiveis = episodios_disponiveis(serie, episodios)
+    urls = {e.slug: e.get_absolute_url() for e in disponiveis}
     lista = []
     comecar = None
-    if serie is not None:
-        for e in episodios.exclude(numero=0).select_related("post"):
-            url = urls.get(e.slug) if e.post_id else None
-            lista.append(
-                {
-                    "numero": e.numero,
-                    "titulo": e.titulo or (e.post.titulo if e.post_id else e.slug),
-                    "slug": e.slug,
-                    "url": url,
-                }
-            )
-            if e.numero == 1:
-                comecar = url
+    for e in episodios:
+        if e.numero == 0:
+            continue
+        url = urls.get(e.slug) if e.post_id else None
+        lista.append(
+            {
+                "numero": e.numero,
+                "titulo": e.titulo or (e.post.titulo if e.post_id else e.slug),
+                "slug": e.slug,
+                "url": url,
+            }
+        )
+        if e.numero == 1:
+            comecar = url
     for a in atos:
         a.urls_episodios = urls
         a.episodios_serie = lista
@@ -210,28 +216,22 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
         "serie": serie,
         "n_posts": len(lista),
         "episodio": episodio,
+        "percurso": percurso(serie, episodios, episodio) if serie else None,
         "midia": _midia(post, serie, episodio),
         "libs": libs_opcionais(),
         "narrador_era": ERA_NARRADOR.get(post.slug, 6),
         "seo": meta,
     }
-    for a in atos:
-        if a.efeito == Ato.Efeito.ATMOSFERA_PLACAR:
-            contexto.update(_contexto_placar(request))
-        if a.efeito == Ato.Efeito.ATMOSFERA_HUB:
-            # Cartões «Entrar →» só para posts publicados; os outros dizem «Em breve».
-            contexto["publicados"] = (
-                urls.keys()
-                if serie is not None
-                else set(
-                    visiveis(PostImersivo.publicados(), request.user).values_list(
-                        "slug", flat=True
-                    )
-                )
-            )
-        if a.efeito in TEMPLATES_ATMOSFERA:
-            return render(request, TEMPLATES_ATMOSFERA[a.efeito], contexto)
-    return render(request, "core/imersivo.html", contexto)
+    efeito = next((a.efeito for a in atos if a.efeito in TEMPLATES_ATMOSFERA), None)
+    if efeito == Ato.Efeito.ATMOSFERA_PLACAR:
+        contexto.update(_contexto_placar(request))
+    elif efeito == Ato.Efeito.ATMOSFERA_HUB:
+        urls_hub = destinos_hub(serie, user=request.user)
+        contexto["urls_hub"] = urls_hub
+        contexto["placar_url"] = urls_hub.get("o-placar", "")
+    return render(
+        request, TEMPLATES_ATMOSFERA.get(efeito, "core/imersivo.html"), contexto
+    )
 
 
 def _contexto_placar(request):

@@ -7,6 +7,7 @@ from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from core.acesso import MEMBROS, membro
 from noticias.admin import ArtigoAdmin, AutorAdmin, FonteAdmin, TemaAdmin
@@ -160,6 +161,38 @@ class NoticiasMembrosTests(TestCase):
         url = reverse("noticias:apagar_comentario", args=[comentario.pk])
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(self.client.post(url).status_code, 404)
+
+    def test_rss_busca_e_autoria_expoem_so_catalogo_publico_para_qualquer_sessao(self):
+        self.artigo.publicado_em = timezone.now()
+        self.artigo.save(update_fields=["publicado_em"])
+        privado = Artigo.objects.create(
+            titulo="Original reservada",
+            slug="original-reservada",
+            autor=self.autor,
+            estado=Artigo.Estado.PUBLICADO,
+            publicado_em=self.artigo.publicado_em,
+        )
+        outro = get_user_model().objects.create_user("leitor-comum")
+        publicos = (
+            reverse("noticias:rss"),
+            reverse("noticias:busca") + "?q=Original",
+            reverse("noticias:autor", args=[self.autor.slug]),
+            reverse("sitemap"),
+        )
+        for usuario in (None, outro, self.user):
+            if usuario:
+                self.client.force_login(usuario)
+            for caminho in publicos:
+                with self.subTest(caminho=caminho, usuario=usuario):
+                    resposta = self.client.get(caminho)
+                    self.assertContains(resposta, self.artigo.get_absolute_url())
+                    self.assertNotContains(resposta, privado.get_absolute_url())
+            detalhe = self.client.get(privado.get_absolute_url())
+            if usuario == self.user:
+                self.assertContains(detalhe, privado.titulo)
+                self.assertIn("no-store", detalhe["Cache-Control"])
+            else:
+                self.assertEqual(detalhe.status_code, 404)
 
     def test_geracao_audio_nao_altera_artigo_publico(self):
         cliente = patch("noticias.management.commands.gerar_audio.ClienteEasyON")

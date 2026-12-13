@@ -347,6 +347,17 @@ class MuseuTests(TestCase):
         dados = resposta.context["dados"]
         self.assertEqual(dados["grafo"]["nos"][0]["ligacoes"]["seguir"], 1)
 
+    def test_mapa_e_retorno_funcionam_no_html_sem_javascript(self):
+        self.importar(grafo())
+        Serie.objects.update(publicado=True)
+        resposta = self.client.get(reverse("core:museu"))
+
+        self.assertContains(resposta, 'id="mapa"')
+        self.assertContains(resposta, 'href="#n1"')
+        self.assertContains(resposta, "Você está aqui · sala 1")
+        self.assertContains(resposta, 'href="#mapa">← Voltar ao mapa</a>')
+        self.assertContains(resposta, 'id="livro-jogo"')
+
     def test_vista_combina_grafos_publicados_com_ids_unicos(self):
         primeiro = grafo()
         segundo = grafo()

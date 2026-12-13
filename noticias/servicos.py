@@ -58,6 +58,11 @@ def artigos_publicados(user=None):
     )
 
 
+def artigos_publicos():
+    """Catálogo público, independente de quem está autenticado."""
+    return artigos_publicados()
+
+
 def meta_do_artigo(request, artigo):
     """Description, canonical e Open Graph do artigo (STAR-78)."""
     return seo.meta(
@@ -100,7 +105,7 @@ def artigos_do_tema(tema, pagina, por_pagina=POR_PAGINA_ULTIMAS * 2, user=None):
 def relacionados(artigo, limite=TOTAL_RELACIONADOS):
     """Artigos publicados que partilham algum tema com o dado."""
     return list(
-        artigos_publicados()
+        artigos_publicos()
         .filter(temas__in=artigo.temas.all())
         .exclude(pk=artigo.pk)
         .distinct()[:limite]
