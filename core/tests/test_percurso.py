@@ -4,11 +4,15 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.models import Episodio, PostImersivo
-from core.tests.test_series import FIXTURES
+from core.tests.test_series import FIXTURES, tornar_fixtures_imersivas_publicas
 
 
 class PercursoTests(TestCase):
     fixtures = FIXTURES
+
+    @classmethod
+    def setUpTestData(cls):
+        tornar_fixtures_imersivas_publicas()
 
     def test_portal_e_mapa_convidam_a_comecar_em_ordem(self):
         url = reverse("core:episodio", args=["ia-na-ficcao", "a-maquina-fria"])

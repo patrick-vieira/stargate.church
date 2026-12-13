@@ -14,12 +14,17 @@ from core.estilos import ESTILOS
 from core.models import Serie
 from core.tests.css_comum import assert_contrato, assert_manifesto, lista_fontes
 from core.tests.test_css_critico import leaves
+from core.tests.test_series import tornar_fixtures_imersivas_publicas
 from scripts import css_critico as css
 from scripts.predeploy_star67 import FIXTURES
 
 
 class HomeCriticoTests(TestCase):
     fixtures = FIXTURES
+
+    @classmethod
+    def setUpTestData(cls):
+        tornar_fixtures_imersivas_publicas()
 
     def test_estilos_reais_fallback_e_folhas_sem_bloqueio(self):
         self.assertEqual(set(css.HOME_PAGES), {f"home-{style}" for style in ESTILOS})
@@ -33,8 +38,8 @@ class HomeCriticoTests(TestCase):
                 html = response.content.decode()
                 assert_contrato(self, html, f"home-{style}")
                 self.assertIn('data-fase="tarde"', html)
-                self.assertIn("As séries do Stargate", html)
-                self.assertIn("Entrar na série", html)
+                self.assertIn("A IA na ficção", html)
+                self.assertIn("Começar por A máquina fria", html)
                 self.assertIn("Ainda não enviamos e-mails", html)
 
     def test_sem_series_preserva_aviso_e_critico(self):
@@ -43,7 +48,7 @@ class HomeCriticoTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Ainda não há séries publicadas")
         self.assertContains(response, css.HEADER.strip())
-        self.assertNotContains(response, "Entrar na série")
+        self.assertNotContains(response, "Começar por")
 
     def test_listas_de_fontes_conservam_familias_por_aparencia(self):
         expected = {

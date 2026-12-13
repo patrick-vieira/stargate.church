@@ -1,0 +1,124 @@
+.landing-abertura {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: center;
+  padding-block: clamp(2rem, 5vw, 5.5rem);
+}
+
+.landing-abertura h1 {
+  max-width: 15ch;
+  margin: .35em 0 .25em;
+  font: 600 clamp(2.7rem, 6.5vw, 7.25rem)/.98 var(--sg-serif);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.landing-pergunta {
+  max-width: 32ch;
+  margin: 0 0 1.6rem;
+  color: var(--sg-tinta-2);
+  font-size: clamp(1.125rem, 2.35vw, 1.8rem);
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.landing-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+
+.landing-acoes .sg-btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.landing-museu {
+  margin: 1.35rem 0 0;
+  color: var(--sg-tinta-2);
+}
+
+.landing-museu a,
+.landing-guia a {
+  color: var(--sg-coral-ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.landing-museu span {
+  display: block;
+  font-size: .875rem;
+}
+
+.landing-cena {
+  min-width: 0;
+  margin: 0;
+}
+
+.landing-cena img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--sg-linha);
+}
+
+.landing-cena figcaption {
+  margin-top: .5rem;
+  color: var(--sg-tinta-2);
+  font-size: .875rem;
+}
+
+.landing-guia {
+  scroll-margin-top: 5rem;
+}
+
+.landing-guia h2 {
+  margin: 0 0 1.1rem;
+  font: 600 clamp(1.8rem, 4vw, 3.4rem)/1.1 var(--sg-serif);
+}
+
+.landing-capitulos {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-capitulos li {
+  min-width: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--sg-linha);
+}
+
+.landing-capitulos a {
+  display: block;
+  min-height: 28px;
+  font: 600 clamp(1.3rem, 2.55vw, 2rem)/1.18 var(--sg-serif);
+  overflow-wrap: anywhere;
+}
+
+.landing-capitulos p,
+.landing-outras p {
+  margin: .4rem 0 0;
+  color: var(--sg-tinta-2);
+}
+
+.landing-outras img {
+  display: block;
+  width: min(100%, 12rem);
+  height: auto;
+}
+
+@media (min-width: 900px) {
+  .landing-abertura--ilustrada {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .landing-capitulos {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}

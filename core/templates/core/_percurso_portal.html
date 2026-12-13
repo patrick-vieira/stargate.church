@@ -1,0 +1,5 @@
+<ol class="percurso-portal" aria-label="Episódios de {{ serie.titulo }}">
+  {% for episodio in serie.percurso_publico %}
+    <li><a href="{{ episodio.get_absolute_url }}"><span>{{ episodio.numero|stringformat:"02d" }}</span> {{ episodio.titulo|default:episodio.post.titulo }}</a></li>
+  {% endfor %}
+</ol>

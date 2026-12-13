@@ -11,6 +11,8 @@ from django.urls import reverse
 
 from core.models import Episodio, PostImersivo, Serie
 
+from .test_series import tornar_fixtures_imersivas_publicas
+
 FIXTURES = [
     "stargate_demo",
     "imersivo_hub",
@@ -33,7 +35,10 @@ CONSULTAS_EPISODIO = 5
 
 def _novo_post(rotulo):
     return PostImersivo.objects.create(
-        slug=f"post-{rotulo}", titulo=f"Post {rotulo}", publicado=True
+        slug=f"post-{rotulo}",
+        titulo=f"Post {rotulo}",
+        publicado=True,
+        visibilidade="publico",
     )
 
 
@@ -44,6 +49,7 @@ def duplicar_series():
             slug=f"{serie.slug}-copia",
             titulo=f"{serie.titulo} (cópia)",
             publicado=True,
+            visibilidade="publico",
             ordem=serie.ordem + 1,
             hub=_novo_post(f"{serie.slug}-hub-copia"),
         )
@@ -55,6 +61,7 @@ def duplicar_series():
                 titulo=ep.titulo,
                 post=_novo_post(f"{nova.slug}-{ep.numero}"),
                 publicado=True,
+                visibilidade="publico",
             )
 
 
@@ -70,11 +77,16 @@ def duplicar_episodios(serie):
             titulo=f"{ep.titulo} (cópia)",
             post=_novo_post(f"{serie.slug}-copia-{i}"),
             publicado=True,
+            visibilidade="publico",
         )
 
 
 class OrcamentoConsultasTests(TestCase):
     fixtures = FIXTURES
+
+    @classmethod
+    def setUpTestData(cls):
+        tornar_fixtures_imersivas_publicas()
 
     def setUp(self):
         self.serie = Serie.objects.get(slug="ia-na-ficcao")
@@ -116,14 +128,21 @@ def _tags(html, nome):
 class AtributosCarregamentoTests(TestCase):
     fixtures = FIXTURES
 
-    def test_capa_da_serie_lazy_e_async(self):
-        Serie.objects.filter(slug="ia-na-ficcao").update(capa="img/capa.jpg")
+    @classmethod
+    def setUpTestData(cls):
+        tornar_fixtures_imersivas_publicas()
+
+    def test_capa_da_abertura_carrega_sem_espera_e_outras_capas_sao_lazy(self):
+        duplicar_series()
+        Serie.objects.filter(slug="ia-na-ficcao-copia").update(capa="img/capa.jpg")
         html = self.client.get(reverse("core:home")).content.decode()
         imagens = _tags(html, "img")
-        self.assertTrue(imagens)
-        for img in imagens:
-            self.assertIn('loading="lazy"', img)
-            self.assertIn('decoding="async"', img)
+        principal = next(img for img in imagens if "maquina-fria/fundo-960" in img)
+        secundaria = next(img for img in imagens if "img/capa.jpg" in img)
+        self.assertNotIn('loading="lazy"', principal)
+        self.assertIn('loading="lazy"', secundaria)
+        self.assertIn('decoding="async"', principal)
+        self.assertIn('decoding="async"', secundaria)
 
     def test_videos_do_episodio_sem_preload(self):
         Episodio.objects.filter(serie__slug="ia-na-ficcao", numero=1).update(

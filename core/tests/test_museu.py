@@ -609,17 +609,11 @@ class MuseuTests(TestCase):
         self.assertEqual(falha["Cache-Control"], "no-store")
         self.assertNotContains(falha, "segredo-ficticio", status_code=503)
 
-    def test_home_liga_ao_museu_de_forma_discreta_e_sem_mock(self):
+    def test_home_liga_ao_museu_sem_mock(self):
         museu = reverse("core:museu")
         home = self.client.get(reverse("core:home"))
         self.assertEqual(home.status_code, 200)
-        self.assertContains(
-            home,
-            f'<p class="sg-meta sg-museu-link" style="margin-top:1.6rem;'
-            f'font-size:.875rem"><a href="{museu}">Museu do Stargate →</a></p>',
-            html=True,
-        )
-        self.assertNotContains(home, 'class="sg-btn" href="/museu/')
+        self.assertContains(home, f'<a href="{museu}">Explorar no Museu</a>', html=True)
         self.assertNotContains(home, "MOCK")
         pagina = self.client.get(museu)
         self.assertEqual(pagina.status_code, 200)

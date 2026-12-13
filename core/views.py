@@ -49,37 +49,61 @@ ERA_NARRADOR = {
 }
 
 
+GUIA_PORTAL = {
+    "o-medo-da-guerra-das-maquinas": "Quem pode interromper a decisão?",
+    "a-ia-afetiva": "O que uma máquina pode retribuir?",
+    "escolhas-da-maquina": "Quem define as opções da máquina?",
+}
+
+
 @privado_para_membro
 def home(request):
-    """Portal das séries (STAR-58); as notícias vivem em /noticias/."""
+    """Landing do acervo público, inclusive para quem já entrou na conta."""
     episodios = visiveis(
-        visiveis(
-            Episodio.objects.filter(publicado=True, post__publicado=True), request.user
-        ),
-        request.user,
-        "post__",
+        visiveis(Episodio.objects.filter(publicado=True, post__publicado=True)),
+        prefixo="post__",
     ).select_related("post", "serie")
-    series = visiveis(
-        Serie.objects.filter(
-            Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
-        ),
-        request.user,
-    ).annotate(
-        hub_visivel=Exists(
-            visiveis(PostImersivo.publicados(), request.user).filter(
-                pk=OuterRef("hub_id")
+    series = (
+        visiveis(
+            Serie.objects.filter(
+                Exists(episodios.filter(serie=OuterRef("pk"))), publicado=True
             )
         )
-    )
-    series = series.prefetch_related(
-        Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
+        .annotate(
+            hub_visivel=Exists(
+                visiveis(PostImersivo.publicados()).filter(pk=OuterRef("hub_id"))
+            )
+        )
+        .prefetch_related(
+            Prefetch("episodios", queryset=episodios, to_attr="episodios_publicados")
+        )
     )
     series = list(series)
     for serie in series:
         serie.percurso_publico = episodios_disponiveis(
             serie, serie.episodios_publicados
         )
-    return render(request, "core/portal.html", {"series": series})
+    destaque = next(
+        (
+            serie
+            for serie in series
+            if serie.slug == "ia-na-ficcao" and serie.hub_visivel
+        ),
+        None,
+    )
+    capitulos = destaque.percurso_publico if destaque else []
+    primeiro = next((ep for ep in capitulos if ep.numero == 1), None)
+    selecao = [ep for ep in capitulos if ep.slug in GUIA_PORTAL] or capitulos[:3]
+    return render(
+        request,
+        "core/portal.html",
+        {
+            "series": [serie for serie in series if serie != destaque],
+            "destaque": destaque,
+            "primeiro": primeiro,
+            "guia": [(ep, GUIA_PORTAL.get(ep.slug)) for ep in selecao],
+        },
+    )
 
 
 @require_safe
@@ -183,11 +207,18 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
     episodios = (
         list(
             visiveis(
-                visiveis(serie.episodios.filter(publicado=True, post__publicado=True), request.user),
-                request.user, "post__",
-            ).select_related("serie", "post").order_by("numero")
+                visiveis(
+                    serie.episodios.filter(publicado=True, post__publicado=True),
+                    request.user,
+                ),
+                request.user,
+                "post__",
+            )
+            .select_related("serie", "post")
+            .order_by("numero")
         )
-        if serie else []
+        if serie
+        else []
     )
     publicos = episodios_disponiveis(serie, episodios) if serie else []
     urls = {e.slug: e.get_absolute_url() for e in publicos}
@@ -232,7 +263,9 @@ def _renderizar_post(request, post, serie=None, episodio=None, meta=None):
             if serie is not None
             else {
                 slug: reverse("core:imersivo", args=[slug])
-                for slug in visiveis(PostImersivo.publicados(), request.user).values_list("slug", flat=True)
+                for slug in visiveis(
+                    PostImersivo.publicados(), request.user
+                ).values_list("slug", flat=True)
             }
         )
         contexto["urls_hub"] = urls_hub

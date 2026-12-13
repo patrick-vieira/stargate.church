@@ -1,6 +1,9 @@
-from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.test import Client, TestCase
 from django.urls import reverse
 
+from core.acesso import MEMBROS
 from core.models import Episodio, PostImersivo, Serie
 
 FIXTURES = [
@@ -15,6 +18,11 @@ FIXTURES = [
     "placar_post",
     "serie_ia_na_ficcao",
 ]
+
+
+def tornar_fixtures_imersivas_publicas():
+    for modelo in (Serie, Episodio, PostImersivo):
+        modelo.objects.filter(publicado=True).update(visibilidade="publico")
 
 
 class SerieFixtureTests(TestCase):
@@ -36,8 +44,102 @@ class RotasTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        for modelo in (Serie, Episodio, PostImersivo):
-            modelo.objects.filter(publicado=True).update(visibilidade="publico")
+        tornar_fixtures_imersivas_publicas()
+
+    def test_portal_destaca_episodio_publicado_e_preserva_destinos(self):
+        html = self.client.get(reverse("core:home"))
+        primeiro = reverse("core:episodio", args=["ia-na-ficcao", "a-maquina-fria"])
+        self.assertContains(
+            html, '<h1 id="landing-titulo">A IA na ficção</h1>', html=True
+        )
+        self.assertContains(html, f'href="{primeiro}">Começar por A máquina fria')
+        self.assertContains(html, 'href="#series">Ver os episódios')
+        self.assertContains(html, 'id="series"')
+        self.assertContains(html, 'href="/noticias/">Notícias')
+        texto = html.content.decode()
+        self.assertLess(texto.index("</main>"), texto.index("data-convite-estilo"))
+        self.assertIn('id="assinar"', texto)
+
+    def test_portal_omite_capitulos_nao_publicados_e_nao_troca_o_inicio(self):
+        Episodio.objects.filter(slug="a-maquina-fria").update(publicado=False)
+        PostImersivo.objects.filter(slug="a-ia-afetiva").update(publicado=False)
+        html = self.client.get(reverse("core:home"))
+        self.assertNotContains(html, "Começar por")
+        self.assertNotContains(html, "a-maquina-fria/")
+        self.assertNotContains(html, "a-ia-afetiva/")
+        self.assertContains(html, 'href="#series">Ver os episódios')
+        self.assertContains(html, "Escolhas da máquina")
+
+    def test_portal_nao_destaca_serie_quando_o_hub_e_rascunho(self):
+        serie = Serie.objects.get(slug="ia-na-ficcao")
+        PostImersivo.objects.filter(pk=serie.hub_id).update(publicado=False)
+        html = self.client.get(reverse("core:home"))
+        self.assertNotContains(html, "Começar por")
+        self.assertNotContains(html, 'href="/series/ia-na-ficcao/')
+        self.assertContains(html, "Séries publicadas")
+
+    def test_portal_exibe_o_mesmo_acervo_publico_nos_tres_perfis(self):
+        conta = get_user_model()
+        leitor = conta.objects.create_user("leitor-ficticio")
+        titular = conta.objects.create_user("titular-ficticio")
+        Group.objects.create(name=MEMBROS).user_set.add(titular)
+
+        serie = Serie.objects.get(slug="ia-na-ficcao")
+        primeiro = serie.episodios.get(numero=1)
+        Episodio.objects.filter(pk=primeiro.pk).update(visibilidade="membros")
+        guia_privado = serie.episodios.get(slug="a-ia-afetiva")
+        PostImersivo.objects.filter(pk=guia_privado.post_id).update(
+            visibilidade="membros", titulo="Texto privado distinto"
+        )
+        outra = Serie.objects.create(
+            slug="serie-reservada", titulo="Série reservada", publicado=True
+        )
+        post = PostImersivo.objects.create(
+            slug="post-avulso",
+            titulo="Post avulso",
+            publicado=True,
+            visibilidade="publico",
+        )
+        Episodio.objects.create(
+            serie=outra,
+            post=post,
+            numero=1,
+            slug="post-avulso",
+            publicado=True,
+            visibilidade="publico",
+        )
+
+        for perfil, usuario in (
+            ("visitante", None),
+            ("conta comum", leitor),
+            ("membro", titular),
+        ):
+            with self.subTest(perfil=perfil):
+                cliente = Client()
+                if usuario:
+                    cliente.force_login(usuario)
+                html = cliente.get(reverse("core:home"))
+                self.assertContains(html, "Guia de episódios")
+                self.assertContains(html, "Escolhas da máquina")
+                self.assertContains(html, 'aria-label="Episódios de A IA na ficção"')
+                self.assertNotContains(html, "Começar por")
+                self.assertNotContains(html, primeiro.get_absolute_url())
+                self.assertNotContains(html, guia_privado.get_absolute_url())
+                self.assertNotContains(html, guia_privado.titulo)
+                self.assertNotContains(html, "Texto privado distinto")
+                self.assertNotContains(html, outra.titulo)
+                PostImersivo.objects.filter(pk=serie.hub_id).update(
+                    visibilidade="membros"
+                )
+                sem_hub = cliente.get(reverse("core:home"))
+                self.assertContains(sem_hub, "Séries publicadas")
+                self.assertNotContains(sem_hub, serie.get_absolute_url())
+                self.assertNotContains(
+                    sem_hub, 'aria-label="Episódios de A IA na ficção"'
+                )
+                PostImersivo.objects.filter(pk=serie.hub_id).update(
+                    visibilidade="publico"
+                )
 
     def test_serie_200_renderiza_o_hub(self):
         r = self.client.get("/series/ia-na-ficcao/")
