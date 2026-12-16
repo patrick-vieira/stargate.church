@@ -1,0 +1,6 @@
+{% load static %}{% if imagem %}
+<figure class="vd-cena{% if imagem.animavel %} vd-cena-animavel{% endif %}">
+  <img src="{% static imagem.arquivo %}" alt="{{ imagem.alt }}" width="{{ imagem.largura }}" height="{{ imagem.altura }}" loading="lazy">
+  {% if imagem.animavel %}<figcaption>a animar: {{ rotulo }}{% if rotulo_extra %}<br>a animar: {{ rotulo_extra }}{% endif %}</figcaption>{% endif %}
+</figure>
+{% endif %}

@@ -263,7 +263,7 @@ class CandidatasTests(TestCase):
                 css,
             )
         ocultos = re.findall(r"([^{}]+)\{[^{}]*display:none[^{}]*\}", css)
-        self.assertEqual(len(ocultos), 2)
+        self.assertTrue(ocultos)
         self.assertTrue(
             all(
                 "vd-ato" not in seletor and "vd-fonte" not in seletor
@@ -271,8 +271,34 @@ class CandidatasTests(TestCase):
             )
         )
         self.assertIn("@media(prefers-reduced-motion:reduce)", css)
-        self.assertNotIn("@keyframes", css)
-        self.assertNotIn("position:sticky", css)
+
+    def test_quadros_configurados_distinguem_animaveis_e_fixos(self):
+        ep = self.habilitar_so_no_teste(SLUGS[0])
+        quadro = {
+            "arquivo": "testes/quadro-ficticio.webp",
+            "alt": "Descrição do quadro fictício",
+            "largura": 1200,
+            "altura": 800,
+            "animavel": True,
+        }
+        dados = {
+            **candidatos.obter(SLUGS[0]),
+            "imagens": {
+                "capa": quadro,
+                "reparar": quadro,
+                "cooperar": quadro,
+                "escutar": quadro,
+                "fecho": {**quadro, "animavel": False},
+            },
+        }
+        with patch("core.candidatos.obter", return_value=dados):
+            resposta = self.client.get(ep.get_absolute_url())
+        self.assertContains(resposta, 'alt="Descrição do quadro fictício"', count=5)
+        for rotulo in ("Muda", "Chave", "Confluência", "Bancada"):
+            self.assertContains(resposta, f"a animar: {rotulo}")
+        self.assertContains(resposta, 'class="vd-cena vd-cena-animavel"', count=4)
+        self.assertContains(resposta, 'class="vd-cena"', count=1)
+        self.assertContains(resposta, 'id="vd-pausa"', count=1)
 
     def test_whitelist_nao_abre_caminho_arbitrario(self):
         with patch("pathlib.Path.read_text") as ler:

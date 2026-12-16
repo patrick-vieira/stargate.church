@@ -7,43 +7,60 @@
 <div class="vd-raiz" id="principal" data-imersivo data-libs="{{ libs }}">
   {% for ato in atos %}
   <div class="vd-conteudo" data-ato data-efeito="{{ ato.efeito }}" data-parametros="{{ ato.parametros_json }}" data-reduzido="{{ ato.reduzido }}">
-    <header class="vd-hero" aria-labelledby="vd-titulo">
-      <p class="vd-sobrolho">A IA na ficção · {{ candidato.periodo }}</p>
+    {% if candidato.imagens %}<input class="vd-pausa" type="checkbox" id="vd-pausa"><label class="vd-pausa-label" for="vd-pausa"><span class="vd-pausar">Pausar animações</span><span class="vd-retomar">Retomar animações</span></label>{% endif %}
+    <nav class="vd-indice" aria-label="Navegação da leitura"><details><summary>Índice</summary><ul>
+      <li><a href="#vd-inicio">Início</a></li><li><a href="#vd-t-mapa">As três histórias</a></li>
+      {% for trecho in candidato.atos %}<li><a href="#vd-ato-{{ trecho.id }}">{{ forloop.counter|stringformat:"02d" }} · {{ trecho.id|capfirst }}</a></li>{% endfor %}
+      <li><a href="#vd-t-fecho">A ajuda deve deixar espaço</a></li><li><a href="#vd-fontes">Fontes</a></li>
+    </ul></details></nav>
+    <div class="vd-bloco vd-bloco-hero{% if candidato.imagens.capa %} vd-com-imagem{% endif %}">
+    {% include "core/_vida_imagem.html" with imagem=candidato.imagens.capa rotulo="Muda" %}
+    <header class="vd-hero" id="vd-inicio" aria-labelledby="vd-titulo">
+      <p class="vd-sobrolho">A IA na ficção · Post 9 · {{ candidato.periodo }}</p>
       <h1 id="vd-titulo">{{ candidato.titulo }}</h1>
       <p class="vd-lead">{{ candidato.lead }}</p>
-      <h2>{{ candidato.hero_titulo }}</h2>
-      {% for paragrafo in candidato.hero %}<p>{{ paragrafo }}</p>{% endfor %}
-      {% include "core/_fontes_candidato.html" with fontes=candidato.fontes_hero %}
+      <a class="vd-cta" href="#vd-t-mapa">Iniciar leitura ↓</a>
       <p class="vd-nota">{{ candidato.nota }}</p>
-      <figure class="vd-cena">{% include candidato.cena.template %}<figcaption>{{ candidato.cena.legenda }}</figcaption></figure>
     </header>
+    </div>
     {% include "core/_midia.html" %}
     <section class="vd-mapa" aria-labelledby="vd-t-mapa">
-      <h2 id="vd-t-mapa">Escolha um caminho de leitura</h2>
+      <p class="vd-sobrolho">As três histórias</p>
+      <h2 id="vd-t-mapa">{{ candidato.hero_titulo }}</h2>
+      {% for paragrafo in candidato.hero %}<p class="vd-intro">{{ paragrafo }}</p>{% endfor %}
+      {% include "core/_fontes_candidato.html" with fontes=candidato.fontes_hero %}
       <p>Os filtros selecionam os cartões abaixo. Os três atos e suas fontes continuam completos, na sequência.</p>
       <fieldset class="vd-chips"><legend>Filtrar os cartões por caminho</legend>
         <input type="radio" name="vd-caminho" id="vd-todos" checked><label for="vd-todos">Todos</label>
         {% for cartao in candidato.cartoes %}<input type="radio" name="vd-caminho" id="vd-escolha-{{ forloop.counter }}"><label for="vd-escolha-{{ forloop.counter }}">{{ cartao.rotulo }}</label>{% endfor %}
       </fieldset>
       <div class="vd-cartoes">{% for cartao in candidato.cartoes %}
-        <article class="vd-cartao" data-caminho="{{ forloop.counter }}"><p>{{ cartao.rotulo }} · {{ cartao.ano }}</p><h3>{{ cartao.titulo }}</h3><p>{{ cartao.obra }}</p><a href="#vd-ato-{{ cartao.ato }}">Ler o ato {{ forloop.counter }}: {{ cartao.rotulo }}</a></article>
+        <article class="vd-cartao" data-caminho="{{ forloop.counter }}">{% if cartao.imagem %}<img class="vd-ferramenta" src="{% static cartao.imagem.arquivo %}" alt="{{ cartao.imagem.alt }}" width="{{ cartao.imagem.largura }}" height="{{ cartao.imagem.altura }}" loading="lazy">{% endif %}<p>{{ cartao.rotulo }} · {{ cartao.ano }}</p><h3>{{ cartao.titulo }}</h3><p>{{ cartao.obra }}</p><a href="#vd-ato-{{ cartao.ato }}">Ler o ato {{ forloop.counter }}: {{ cartao.rotulo }}</a></article>
       {% endfor %}</div>
     </section>
     {% for trecho in candidato.atos %}
+    <div class="vd-bloco{% if trecho.id == "reparar" and candidato.imagens.reparar or trecho.id == "cooperar" and candidato.imagens.cooperar or trecho.id == "escutar" and candidato.imagens.escutar %} vd-com-imagem{% endif %}">
+    {% if trecho.id == "reparar" %}{% include "core/_vida_imagem.html" with imagem=candidato.imagens.reparar rotulo="Muda" rotulo_extra="Chave" %}{% elif trecho.id == "cooperar" %}{% include "core/_vida_imagem.html" with imagem=candidato.imagens.cooperar rotulo="Muda" rotulo_extra="Confluência" %}{% else %}{% include "core/_vida_imagem.html" with imagem=candidato.imagens.escutar rotulo="Muda" rotulo_extra="Bancada" %}{% endif %}
     <section class="vd-ato" id="vd-ato-{{ trecho.id }}" aria-labelledby="vd-t-{{ trecho.id }}">
       <p class="vd-sobrolho">Ato {{ forloop.counter }} · {{ candidato.cartoes|length }} caminhos de leitura</p>
       <h2 id="vd-t-{{ trecho.id }}">{{ trecho.titulo }}</h2>
       {% for paragrafo in trecho.paragrafos %}<p>{{ paragrafo }}</p>{% endfor %}
-      <p class="vd-pergunta">{{ trecho.pergunta }}</p>
       <aside class="vd-principio"><h3>Princípio editorial proposto</h3><p>{{ trecho.principio }}</p></aside>
-      {% include "core/_fontes_candidato.html" with fontes=trecho.fontes %}
+      <p class="vd-pergunta">{{ trecho.pergunta }}</p>
     </section>
+    </div>
     {% endfor %}
+    <div class="vd-bloco{% if candidato.imagens.fecho %} vd-com-imagem{% endif %}">
+    {% include "core/_vida_imagem.html" with imagem=candidato.imagens.fecho rotulo="Muda" %}
     <footer class="vd-fecho" aria-labelledby="vd-t-fecho"><h2 id="vd-t-fecho">{{ candidato.fecho_titulo }}</h2>
       {% for paragrafo in candidato.fecho %}<p>{{ paragrafo }}</p>{% endfor %}
       <p>As perguntas e as cenas desta página são originais do Stargate. As obras citadas são ficção.</p>
       <p><a href="{% url 'core:serie' 'ia-na-ficcao' %}">Voltar ao índice da série</a> · <a href="{% url 'core:episodio' 'ia-na-ficcao' 'o-placar' %}">Revisitar O placar</a></p>
     </footer>
+    </div>
+    <section class="vd-fontes" id="vd-fontes" aria-labelledby="vd-t-fontes"><p class="vd-sobrolho">Referências</p><h2 id="vd-t-fontes">Fontes</h2><p>O texto parafraseia sinopses e fatos editoriais. As interpretações e os princípios propostos são do Stargate.</p>
+      {% for trecho in candidato.atos %}<h3>{{ trecho.id|capfirst }}</h3>{% include "core/_fontes_candidato.html" with fontes=trecho.fontes %}{% endfor %}
+    </section>
   </div>{% endfor %}
 </div>
 {% endblock %}
