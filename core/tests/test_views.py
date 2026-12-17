@@ -147,7 +147,9 @@ class SaudeTests(TestCase):
         # Verifica-se se a API de saúde funciona sem banco
         resposta = self.client.get("/saude/")
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(resposta.json(), {"status": "ok"})
+        corpo = resposta.json()
+        self.assertEqual(corpo["status"], "ok")
+        self.assertEqual(corpo["feito_por"], "Runner 3.0")
 
 
 class VersaoTests(TestCase):
