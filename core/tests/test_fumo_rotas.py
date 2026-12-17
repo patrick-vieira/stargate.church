@@ -31,7 +31,7 @@ class FumoRotasTests(TestCase):
     def test_saude_200_e_json_ok(self):
         resposta = self.client.get(reverse("core:saude"))
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(resposta.json(), {"status": "ok"})
+        self.assertEqual(resposta.json(), {"status": "ok", "feito_por": "Runner 3.0"})
 
     def test_versao_200_e_json_com_build_sha(self):
         resposta = self.client.get(reverse("core:versao"))
