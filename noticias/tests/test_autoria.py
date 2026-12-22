@@ -105,3 +105,45 @@ class AutoriaTests(TestCase):
             self.client.get(self.url)
         self.assertEqual(len(uma), len(muitas))
         self.assertLessEqual(len(muitas), 6)
+
+
+class AssinaturaPersonaIATests(TestCase):
+    """STAR-133: toda assinatura de artigo diz «persona de IA» junto do autor."""
+
+    SELO = '<span class="sg-selo sg-selo--neutro">persona de IA</span>'
+
+    def assinatura(self, artigo):
+        html = self.client.get(artigo.get_absolute_url()).content.decode()
+        inicio = html.index('class="sg-autor"')
+        return html[inicio : html.index("min de leitura", inicio)]
+
+    def test_com_funcao_do_autor(self):
+        artigo = util.criar_artigo()
+        trecho = self.assinatura(artigo)
+        self.assertIn(self.SELO, trecho)
+        self.assertLess(
+            trecho.index("repórter de energia"), trecho.index("persona de IA")
+        )
+
+    def test_sem_funcao_do_autor(self):
+        artigo = util.criar_artigo(autor=util.criar_autor(funcao=""))
+        trecho = self.assinatura(artigo)
+        self.assertIn(self.SELO, trecho)
+        self.assertNotIn(", <span", trecho)
+
+    def test_com_peca(self):
+        artigo = util.criar_artigo(
+            peca_url="https://pecas.exemplo.test/embed/ficticia/?legenda=1&tema=claro"
+        )
+        self.assertIn(self.SELO, self.assinatura(artigo))
+
+    def test_em_artigo_de_ficcao(self):
+        artigo = util.criar_artigo(ficcao=True)
+        self.assertIn(self.SELO, self.assinatura(artigo))
+
+    def test_nome_longo_continua_no_link_do_autor(self):
+        nome = "Maria das Dores de Albuquerque Montenegro Vasconcelos Ribeiro"
+        artigo = util.criar_artigo(autor=util.criar_autor(nome=nome))
+        trecho = self.assinatura(artigo)
+        self.assertIn(f">{nome}</a>", trecho)
+        self.assertIn(self.SELO, trecho)

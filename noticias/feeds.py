@@ -22,7 +22,12 @@ class NoticiasFeed(Feed):
 
     def items(self):
         # O RSS anuncia notícias atuais; não inventa datas para publicações sem data.
-        return artigos_indexaveis().filter(publicado_em__lte=timezone.now())[:20]
+        # A ficção fica de fora (continua no mapa do site); o corte vem depois.
+        return (
+            artigos_indexaveis()
+            .exclude(ficcao=True)
+            .filter(publicado_em__lte=timezone.now())[:20]
+        )
 
     def item_title(self, item):
         return texto_simples(sem_realce(item.titulo))

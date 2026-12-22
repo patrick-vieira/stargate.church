@@ -104,3 +104,42 @@ class NoticiasFeedTests(TestCase):
         self.assertContains(
             resposta, '<a href="/noticias/feed/rss/">Acompanhar por RSS</a>', html=True
         )
+
+
+class FeedSemFiccaoTests(TestCase):
+    """STAR-133: a ficção não é notícia e sai do RSS (o mapa do site a mantém)."""
+
+    def feed(self):
+        resposta = self.client.get(reverse("noticias:rss"))
+        self.assertEqual(resposta.status_code, 200)
+        return ElementTree.fromstring(resposta.content).find("channel")
+
+    def titulos(self):
+        return [i.findtext("title") for i in self.feed().findall("item")]
+
+    def test_ficcao_fora_do_rss_e_real_dentro(self):
+        real = util.criar_artigo()
+        ficcao = util.criar_artigo(ficcao=True)
+        self.assertEqual(self.titulos(), [real.titulo])
+        self.assertNotIn(ficcao.titulo, self.titulos())
+
+    def test_vinte_ficcoes_mais_recentes_nao_empurram_os_reais(self):
+        reais = [util.criar_artigo(dias_atras=5 + i) for i in range(3)]
+        for _ in range(20):
+            util.criar_artigo(ficcao=True)
+        self.assertEqual(self.titulos(), [a.titulo for a in reais])
+
+    def test_ficcao_segue_no_mapa_do_site(self):
+        ficcao = util.criar_artigo(ficcao=True)
+        mapa = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn(ficcao.get_absolute_url(), mapa)
+
+    def test_consultas_do_rss_nao_crescem_com_ficcao(self):
+        util.criar_artigo()
+        with CaptureQueriesContext(connection) as sem:
+            self.feed()
+        for _ in range(5):
+            util.criar_artigo(ficcao=True)
+        with CaptureQueriesContext(connection) as com:
+            self.feed()
+        self.assertEqual(len(sem), len(com))
