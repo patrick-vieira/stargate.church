@@ -78,8 +78,8 @@ def politica_seguranca():
     """Cabeçalho Content-Security-Policy da página com peça, ou None sem origens.
 
     ``frame-src`` impede o quadro de seguir um redirecionamento para fora da lista;
-    ``connect-src`` faz o mesmo com a sondagem do script, que então falha e deixa
-    a arte no lugar do quadro.
+    ``connect-src`` faz o mesmo com a sondagem do script (``fetch`` em modo cors),
+    que então falha e deixa a arte no lugar do quadro.
     """
     fontes = " ".join(_fonte_csp(alvo) for alvo in origens_validas())
     if not fontes:

@@ -88,6 +88,20 @@ class PecaTests(TestCase):
         self.assertIn('<figure class="sg-art-img" style="margin-inline:0">', sem_peca)
         self.assertNotIn('<figure class="sg-art-img sg-art-img--peca"', sem_peca)
 
+    def test_sondagem_usa_cors_e_confere_a_resposta_antes_do_quadro(self):
+        html = self.pagina(criar_artigo(peca_url=PECA))
+        script = html[html.index("<script>(function(){var ESPERA_MS") :]
+        script = script[: script.index("</script>")]
+        self.assertIn('mode:"cors"', script)
+        self.assertNotIn("no-cors", script)
+        self.assertIn('credentials:"omit"', script)
+        # o quadro só volta depois de conferir resposta.ok; o erro leva à arte
+        self.assertLess(script.index("resposta.ok"), script.index("caixa.hidden=false"))
+        self.assertRegex(
+            script, r"\.then\(function\(resposta\)\{if\(!resposta\.ok\)return fora\(\)"
+        )
+        self.assertRegex(script, r"caixa\.hidden=false\},fora\)")
+
 
 CSP = (
     "frame-src https://games.easyon.shop; connect-src 'self' https://games.easyon.shop"
