@@ -9,7 +9,7 @@ from django.conf import settings
 from django.test import SimpleTestCase, TestCase
 
 from core.templatetags import core_estaticos
-from noticias.tests.util import criar_tema
+from noticias.tests.util import criar_artigo, criar_tema
 
 from .test_series import FIXTURES
 
@@ -113,6 +113,8 @@ class SitemapLancamentoTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.tema = criar_tema("Energia limpa", slug="energia-limpa-lanc")
+        # Tema só entra no mapa com artigo real publicado (não demonstração).
+        criar_artigo(temas=[cls.tema])
 
     def _sitemap(self):
         with self.settings(ALLOWED_HOSTS=["stargate.church"]):
@@ -133,7 +135,9 @@ class SitemapLancamentoTests(TestCase):
 
     def test_temas_do_sitemap_respondem_200(self):
         xml = self._sitemap()
-        for url in re.findall(r"<loc>https://stargate.church(/tema/[^<]+)</loc>", xml):
+        urls = re.findall(r"<loc>https://stargate.church(/tema/[^<]+)</loc>", xml)
+        self.assertTrue(urls)
+        for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
         self.assertEqual(self.client.get("/museu/").status_code, 200)
