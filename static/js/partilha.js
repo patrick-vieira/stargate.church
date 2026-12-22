@@ -11,13 +11,15 @@
   var aviso = caixa.querySelector('[data-aviso]');
   var campo = caixa.querySelector('.sg-partilha__url');
   var tempo;
+  var ESPERA_ANUNCIO_MS = 30;
+  var AVISO_VISIVEL_MS = 6000;
 
   function dizer(texto) {
     aviso.textContent = '';
     clearTimeout(tempo);
     aviso.hidden = false;
     // Limpa e preenche em seguida: o leitor de tela anuncia também a repetição.
-    setTimeout(function () { aviso.textContent = texto; }, 30);
+    setTimeout(function () { aviso.textContent = texto; }, ESPERA_ANUNCIO_MS);
   }
 
   function mostrarEndereco() {
@@ -39,7 +41,7 @@
     return copiarTexto().then(function () {
       campo.hidden = true;
       dizer(caixa.getAttribute('data-copiado'));
-      tempo = setTimeout(function () { aviso.textContent = ''; aviso.hidden = true; }, 6000);
+      tempo = setTimeout(function () { aviso.textContent = ''; aviso.hidden = true; }, AVISO_VISIVEL_MS);
     }, mostrarEndereco);
   }
 
