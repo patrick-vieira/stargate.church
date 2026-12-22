@@ -16,7 +16,7 @@ Origens cujas peças interativas podem ser embutidas num artigo (campo «URL da 
 - **Definida:** substitui o padrão. Comparação exata de esquema, host e porta; subdomínio, outro esquema ou outra porta não entram.
 - **Vazia:** nenhuma peça entra nas páginas; os artigos mostram a arte.
 - O admin recusa uma origem fora da lista, e a página confere de novo ao ler.
-- Só entram origens http(s) válidas, com host de letras, números, ponto e hífen; o resto é ignorado. A página com peça envia `Content-Security-Policy: frame-src <origens>; connect-src 'self' <origens>`, para o quadro não seguir redirecionamento a outro domínio.
+- Só entram origens `https` válidas (`http` apenas para `localhost` e `127.0.0.1`, nas provas locais, porque no navegador uma regra `http` também vale para `https`); `http` externa é ignorada, com aviso no log. O host só pode ter letras, números, ponto e hífen; o resto é ignorado. A página com peça envia `Content-Security-Policy: frame-src <origens>; connect-src 'self' <origens>`, para o quadro não seguir redirecionamento a outro domínio.
 - O quadro usa `sandbox="allow-scripts allow-same-origin"`: sem janelas novas, navegação do topo, formulários nem downloads; a tela cheia vai pelo `allowfullscreen`. Só com `allow-scripts` a peça real abria escura e sem os personagens, por isso o `allow-same-origin` entra. **A origem do próprio site nunca pode entrar na lista:** com `allow-same-origin`, uma peça do mesmo domínio escaparia do `sandbox` e agiria como o site.
 
 Definição em `config/settings/base.py`; exemplo em `.env.example`.

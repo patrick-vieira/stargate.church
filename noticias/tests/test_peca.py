@@ -139,14 +139,14 @@ class PoliticaDeSegurancaTests(TestCase):
             "https://b.exemplo.org;x",
             "https://Valida.Exemplo.org:443/caminho",
             "https://valida.exemplo.org",
-            "http://local.exemplo.org:8080",
+            "http://localhost:8080",
         ]
     )
     def test_entradas_invalidas_e_repetidas_ficam_fora_da_politica(self):
         self.assertEqual(
             pecas.politica_seguranca(),
-            "frame-src http://local.exemplo.org:8080 https://valida.exemplo.org; "
-            "connect-src 'self' http://local.exemplo.org:8080 "
+            "frame-src http://localhost:8080 https://valida.exemplo.org; "
+            "connect-src 'self' http://localhost:8080 "
             "https://valida.exemplo.org",
         )
 
@@ -166,6 +166,42 @@ class PoliticaDeSegurancaTests(TestCase):
         self.assertTrue(pecas.origem_aceita("https://exemplo.org:0/x"))
         self.assertFalse(pecas.origem_aceita("https://exemplo.org/x"))
         self.assertIn("https://exemplo.org:0;", pecas.politica_seguranca())
+
+
+class OrigemHttpsTests(TestCase):
+    def origens(self, *valores):
+        pecas._avisados.clear()
+        with override_settings(STARGATE_PECAS_ORIGENS=list(valores)):
+            return pecas.origens_validas()
+
+    def test_https_externa_e_aceita(self):
+        self.assertEqual(
+            self.origens("https://pecas.exemplo.org"),
+            [("https", "pecas.exemplo.org", 443)],
+        )
+
+    def test_http_externa_e_ignorada_com_aviso_e_a_peca_recusada(self):
+        pecas._avisados.clear()
+        with override_settings(STARGATE_PECAS_ORIGENS=["http://pecas.exemplo.org"]):
+            with self.assertLogs("noticias.pecas", "WARNING") as log:
+                self.assertEqual(pecas.origens_validas(), [])
+            self.assertIn("http://pecas.exemplo.org", log.output[0])
+            self.assertIsNone(pecas.politica_seguranca())
+            self.assertFalse(pecas.origem_aceita("http://pecas.exemplo.org/x/"))
+            self.assertIsNone(criar_artigo(peca_url="http://pecas.exemplo.org/x/").peca)
+            # O mesmo valor não avisa de novo.
+            with self.assertNoLogs("noticias.pecas", "WARNING"):
+                pecas.origens_validas()
+
+    def test_http_localhost_e_aceita(self):
+        self.assertEqual(self.origens("http://localhost"), [("http", "localhost", 80)])
+
+    def test_http_127_0_0_1_e_aceita(self):
+        self.assertEqual(self.origens("http://127.0.0.1"), [("http", "127.0.0.1", 80)])
+
+    def test_host_parecido_com_localhost_e_ignorado(self):
+        with self.assertLogs("noticias.pecas", "WARNING"):
+            self.assertEqual(self.origens("http://localhost.exemplo.org"), [])
 
 
 class CenarioDoCssCriticoTests(TestCase):

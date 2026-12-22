@@ -1,11 +1,18 @@
 """Peças interativas embutidas nos artigos: quais endereços entram na página."""
 
+import logging
 import re
 from urllib.parse import urlsplit
 
 from django.conf import settings
 
+logger = logging.getLogger(__name__)
+
 _PORTAS = {"http": 80, "https": 443}
+# «http» só para as provas locais: na política de segurança do navegador uma regra
+# «http» também vale para «https» no mesmo endereço, e a origem deixaria de ser exata.
+_HOSTS_HTTP = frozenset({"localhost", "127.0.0.1"})
+_avisados = set()
 # Host só com letras, números, ponto e hífen: «*» ou «;» mudariam o sentido da
 # política de segurança montada a partir dele.
 _HOST = re.compile(r"[a-z0-9.-]+")
@@ -33,9 +40,26 @@ def origem(url):
     return partes.scheme, partes.hostname, porta
 
 
+def _origem_de_configuracao(texto):
+    alvo = origem(texto)
+    if alvo is not None and alvo[0] == "http" and alvo[1] not in _HOSTS_HTTP:
+        alvo = None
+        motivo = "só https é aceita (http apenas para localhost e 127.0.0.1)"
+    else:
+        motivo = "origem inválida"
+    if alvo is None and texto not in _avisados:
+        _avisados.add(texto)
+        logger.warning("STARGATE_PECAS_ORIGENS: %r ignorada: %s.", texto, motivo)
+    return alvo
+
+
 def origens_validas():
-    """Origens normalizadas da configuração, sem repetição; inválidas ficam fora."""
-    normalizadas = (origem(texto) for texto in settings.STARGATE_PECAS_ORIGENS)
+    """Origens normalizadas da configuração, sem repetição.
+
+    Inválidas e ``http`` fora de localhost ficam de fora, com aviso no log (uma vez
+    por valor).
+    """
+    normalizadas = (_origem_de_configuracao(t) for t in settings.STARGATE_PECAS_ORIGENS)
     return sorted({alvo for alvo in normalizadas if alvo is not None})
 
 
