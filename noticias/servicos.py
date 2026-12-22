@@ -5,7 +5,7 @@ from html import unescape
 from html.parser import HTMLParser
 
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import Exists, F, OuterRef
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
@@ -62,6 +62,17 @@ def artigos_indexaveis():
     A demonstração continua visível no site, mas não é notícia: fica de fora.
     """
     return artigos_publicados().exclude(demonstracao=True)
+
+
+def temas_indexaveis():
+    """Temas com pelo menos um artigo indexável (mapa do site e noindex).
+
+    Um tema só com demonstração, rascunho ou vazio fica de fora; volta sozinho
+    quando ganha um artigo real publicado. Usa `artigos_indexaveis()`, sem
+    repetir o filtro, e Exists para não duplicar tema por causa da junção.
+    """
+    com_artigo = artigos_indexaveis().filter(temas=OuterRef("pk"))
+    return Tema.objects.filter(Exists(com_artigo)).order_by("pk")
 
 
 def meta_do_artigo(request, artigo):
