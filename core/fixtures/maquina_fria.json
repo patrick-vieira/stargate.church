@@ -5,6 +5,7 @@
     "fields": {
       "slug": "a-maquina-fria",
       "titulo": "A máquina fria",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

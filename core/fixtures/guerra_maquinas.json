@@ -5,6 +5,7 @@
     "fields": {
       "slug": "o-medo-da-guerra-das-maquinas",
       "titulo": "O medo da guerra das máquinas",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

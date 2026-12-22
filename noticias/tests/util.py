@@ -44,8 +44,13 @@ def criar_artigo(
     autor=None,
     **extra,
 ):
-    """Cria um artigo; `dias_atras` controla a ordem de publicação."""
+    """Cria um artigo; `dias_atras` controla a ordem de publicação.
+
+    Por omissão o artigo é público, como nas provas de leitura. O padrão do
+    modelo é restrito a membros: provas de acesso passam `visibilidade`.
+    """
     n = next(_contador)
+    extra.setdefault("visibilidade", "publico")
     artigo = Artigo.objects.create(
         titulo=titulo or f"Artigo {n}",
         slug=f"artigo-{n}",
@@ -69,7 +74,8 @@ def criar_artigo(
 
 def criar_artigo_publico(*args, **kwargs):
     """Cria um artigo marcado deliberadamente como público para provas de leitura."""
-    return criar_artigo(*args, visibilidade="publico", **kwargs)
+    kwargs["visibilidade"] = "publico"
+    return criar_artigo(*args, **kwargs)
 
 
 def html_sem_estilos(resposta):

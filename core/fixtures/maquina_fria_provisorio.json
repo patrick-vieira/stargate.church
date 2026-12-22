@@ -5,6 +5,7 @@
     "fields": {
       "slug": "efeitos-maquina-fria-provisorio",
       "titulo": "Efeitos da máquina fria (PROVISÓRIO)",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

@@ -36,6 +36,7 @@ def criar_cenario():
                 "<p>Corpo da prova.</p>"
             ),
             estado=Artigo.Estado.PUBLICADO,
+            visibilidade="publico",
             destaque=i == 0,
             publicado_em=base - timedelta(days=i),
         )

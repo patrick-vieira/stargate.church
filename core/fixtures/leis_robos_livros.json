@@ -5,6 +5,7 @@
     "fields": {
       "slug": "leis-robos-e-livros",
       "titulo": "Leis, robôs e livros",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

@@ -5,6 +5,7 @@
     "fields": {
       "slug": "o-placar",
       "titulo": "O placar",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

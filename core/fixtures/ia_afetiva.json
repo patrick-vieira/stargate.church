@@ -5,6 +5,7 @@
     "fields": {
       "slug": "a-ia-afetiva",
       "titulo": "A IA afetiva",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

@@ -5,6 +5,7 @@
     "fields": {
       "slug": "o-quase-presente",
       "titulo": "O quase-presente",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

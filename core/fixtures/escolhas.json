@@ -5,6 +5,7 @@
     "fields": {
       "slug": "escolhas-da-maquina",
       "titulo": "Escolhas da máquina",
+      "visibilidade": "publico",
       "publicado": true
     }
   },

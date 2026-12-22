@@ -5,6 +5,7 @@
     "fields": {
       "slug": "demo-provisorio",
       "titulo": "Demonstração do motor imersivo (PROVISÓRIO)",
+      "visibilidade": "publico",
       "publicado": true
     }
   },
