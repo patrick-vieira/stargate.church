@@ -2,6 +2,7 @@
 
 import re
 
+from django.conf import settings
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -92,3 +93,14 @@ class AvisoDeIaNosCartoesTests(TestCase):
             util.criar_artigo(temas=[self.tema], titulo=f"Mais energia {i}")
         depois = {t: consultas(u) for t, u in urls.items()}
         self.assertEqual(antes, depois)
+
+
+class CorDoAvisoDeIaTests(TestCase):
+    def test_aviso_segue_a_cor_do_nome_ao_lado(self):
+        """Cor fixa some no fundo escuro da noite; o aviso herda a do nome."""
+        css = (settings.BASE_DIR / "static/css/stargate.css").read_text()
+        regra = re.search(r"\.sg-ia\{([^}]*)\}", css).group(1)
+        cor = re.search(r"(?:^|;)color:([^;]+)", regra)
+        self.assertIsNotNone(cor, "o aviso precisa declarar a cor")
+        self.assertEqual(cor.group(1), "inherit")
+        self.assertIn("border:1px solid currentColor", regra)
