@@ -85,7 +85,10 @@ def _render_artigo(request, publicado, form, status=200):
         "comentarios_restantes": tecto.restante(request.user, UsoDiario.COMENTARIO),
         "seo": servicos.meta_do_artigo(request, publicado),
     }
-    return render(request, "noticias/artigo.html", contexto, status=status)
+    resposta = render(request, "noticias/artigo.html", contexto, status=status)
+    if publicado.demonstracao:
+        resposta["X-Robots-Tag"] = "noindex, nofollow"
+    return resposta
 
 
 def _publicado(slug):
