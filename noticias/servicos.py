@@ -124,10 +124,17 @@ def relacionados(artigo, limite=TOTAL_RELACIONADOS):
     )
 
 
+def _numeros_ativos():
+    """Regra única: a seção de números e o link do rodapé usam só os ativos."""
+    return NumeroDestaque.objects.filter(ativo=True)
+
+
 def numeros_destaque(limite=TOTAL_NUMEROS):
-    return list(
-        NumeroDestaque.objects.filter(ativo=True).select_related("tema")[:limite]
-    )
+    return list(_numeros_ativos().select_related("tema")[:limite])
+
+
+def ha_numeros_destaque():
+    return _numeros_ativos().exists()
 
 
 def processar_corpo(corpo):

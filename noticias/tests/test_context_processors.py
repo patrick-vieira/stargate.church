@@ -4,7 +4,7 @@ from django.test import RequestFactory, TestCase
 
 from noticias import servicos
 from noticias.context_processors import portal
-from noticias.models import Tema
+from noticias.models import NumeroDestaque, Tema
 
 from .util import criar_tema
 
@@ -38,6 +38,21 @@ class ContextProcessorTests(TestCase):
         self.assertIn("temas_menu", resposta.context)
         self.assertEqual(resposta.context["hoje"], servicos.hoje())
         self.assertEqual(resposta.context["temas_menu"], [tema])
+
+    def test_ha_numeros_nao_consulta_se_nao_for_usado(self):
+        req = RequestFactory().get("/")
+        with self.assertNumQueries(1):  # só temas_do_menu
+            portal(req)
+
+    def test_ha_numeros_segue_numeros_ativos(self):
+        req = RequestFactory().get("/")
+        self.assertFalse(portal(req)["ha_numeros"])
+        NumeroDestaque.objects.create(
+            valor="0%", texto="x", fonte_texto="X", ativo=False
+        )
+        self.assertFalse(portal(req)["ha_numeros"])
+        NumeroDestaque.objects.create(valor="9%", texto="y", fonte_texto="Y")
+        self.assertTrue(portal(req)["ha_numeros"])
 
     @unittest.expectedFailure
     def test_numero_de_queries(self):
