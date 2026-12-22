@@ -40,7 +40,7 @@ class PecaTests(TestCase):
             antes_do_molde,
         )
         self.assertNotIn('role="img"', antes_do_molde)
-        self.assertIn('role="img"', figura)  # a arte guardada para o fallback
+        self.assertIn('role="img"', figura)  # a arte exibida se a peça falhar
         self.assertIn("As vozes são geradas por IA.", figura)
         self.assertNotIn("Imagem fictícia para o protótipo", html)
 
@@ -84,7 +84,9 @@ class MateriaDaVozTests(TestCase):
     def test_fica_em_rascunho_com_a_peca_publica(self):
         artigo = Artigo.objects.get(pk=900001)
         self.assertEqual(artigo.estado, Artigo.Estado.RASCUNHO)
-        self.assertTrue(artigo.peca_url.startswith(f"{ORIGEM}/embed/"))
+        self.assertEqual(
+            artigo.peca_url, f"{ORIGEM}/embed/ia-aprende-voz-v1/?legenda=1&tema=claro"
+        )
         artigo.full_clean()
         self.assertEqual(artigo.pendencias_verificado(), [])
         self.assertEqual(self.client.get(artigo.get_absolute_url()).status_code, 404)
