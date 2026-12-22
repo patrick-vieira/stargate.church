@@ -40,7 +40,7 @@ class PecaTests(TestCase):
         antes_do_molde = figura[: figura.index("<template>")]
         self.assertInHTML(
             f'<iframe src="{PECA.replace("&", "&amp;")}" title="Peça fictícia" '
-            'loading="lazy" sandbox="allow-scripts" allowfullscreen></iframe>',
+            'loading="lazy" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>',
             antes_do_molde,
         )
         self.assertNotIn('role="img"', antes_do_molde)
