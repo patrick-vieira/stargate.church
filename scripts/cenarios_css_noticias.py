@@ -61,6 +61,7 @@ def variante_temporaria():
 
 
 def renderizar_variantes(client, pages, resolver):
+    from django.conf import settings
     from django.contrib.auth import get_user_model
     from django.test import Client
     from django.urls import reverse
@@ -98,6 +99,10 @@ def renderizar_variantes(client, pages, resolver):
                 Artigo.objects.filter(pk=principal.pk).update(**fields)
                 guardar(names["noticias"], urls["noticias"])
                 guardar(names["artigo"], urls["artigo"])
+        with variante_temporaria():
+            peca = settings.STARGATE_PECAS_ORIGENS[0] + "/embed/prova-css/"
+            Artigo.objects.filter(pk=principal.pk).update(peca_url=peca)
+            guardar(names["artigo"], urls["artigo"])
         with variante_temporaria():
             principal.temas.clear()
             guardar(names["noticias"], urls["noticias"])

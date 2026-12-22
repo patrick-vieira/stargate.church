@@ -1,0 +1,60 @@
+[
+  {
+    "model": "noticias.fonte",
+    "pk": 900001,
+    "fields": {
+      "nome": "VALL-E: Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers (arXiv)",
+      "url": "https://arxiv.org/abs/2301.02111",
+      "confiavel": true,
+      "descricao": "Um modelo gerou fala na voz de uma pessoa nova a partir de uma gravação de 3 segundos.",
+      "data": "2023-01-05"
+    }
+  },
+  {
+    "model": "noticias.fonte",
+    "pk": 900002,
+    "fields": {
+      "nome": "VoxCPM2 Technical Report (arXiv)",
+      "url": "https://arxiv.org/abs/2606.06928",
+      "confiavel": true,
+      "descricao": "O VoxCPM2 faz clonagem de voz com controle de estilo.",
+      "data": "2026-06-05"
+    }
+  },
+  {
+    "model": "noticias.fonte",
+    "pk": 900003,
+    "fields": {
+      "nome": "FTC: Fighting back against harmful voice cloning",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2024/04/fighting-back-against-harmful-voice-cloning",
+      "confiavel": true,
+      "descricao": "Golpistas usam vozes clonadas para tornar pedidos de dinheiro ou informação mais convincentes.",
+      "data": "2024-04-08"
+    }
+  },
+  {
+    "model": "noticias.artigo",
+    "pk": 900001,
+    "fields": {
+      "titulo": "Como a IA aprende uma voz em segundos",
+      "slug": "como-a-ia-aprende-uma-voz-em-segundos",
+      "resumo": "Um trecho curto de áudio já basta para um modelo falar um texto novo com o mesmo jeito. Veja como funciona, do que precisa e por que pedir licença vem primeiro.",
+      "corpo": "<p>Há poucos anos, criar uma voz artificial parecida com a de alguém pedia muitas gravações. Hoje, há modelos que partem de um trecho curto. Na peça acima, Nina e Otto, dois personagens com vozes geradas por IA, explicam a ideia em meio minuto.</p><h2>Como funciona</h2><p>O modelo é treinado antes, com muitas horas de fala de muita gente. Nesse treino, ele aprende como os sons de uma língua se encaixam e o que faz uma voz soar diferente de outra.</p><p>Depois, basta mostrar a ele um trecho de uma voz que ele nunca ouviu, a chamada voz de referência, e escrever o texto. O modelo gera um áudio novo, com o texto escrito e o jeito da referência. Em 2023, pesquisadores da Microsoft descreveram um sistema, o VALL-E, que fazia isso a partir de uma gravação de três segundos. Modelos mais novos, como o VoxCPM2, de 2026, também permitem orientar o estilo da fala clonada.</p><h2>Do que precisa</h2><ul><li>Um trecho curto e limpo da voz de referência, sem música nem barulho por cima.</li><li>O texto que se quer ouvir.</li><li>Um modelo de fala e um computador capaz de rodá-lo, em geral com uma placa de vídeo.</li></ul><h2>O cuidado com o consentimento</h2><p>A mesma facilidade serve a golpes. Em 2024, o órgão de defesa do consumidor dos Estados Unidos (FTC) alertou que golpistas usam vozes clonadas para tornar mais convincentes os pedidos de dinheiro ou de informações. Se uma ligação assim assustar você, desligue e ligue de volta para um número que você já conhece.</p><p>Para quem cria, a regra é simples: só usar a voz de uma pessoa com a permissão dela, dizer para que será usada e avisar quem ouve que o áudio foi gerado por IA.</p><h2>Transcrição da peça</h2><p><strong>Nina:</strong> Otto, me conta uma coisa: como é que essa sua voz nova foi feita?</p><p><strong>Otto:</strong> Foi rapidinho! A IA ouviu uns poucos segundos de uma voz de referência.</p><p><strong>Otto:</strong> Com isso, ela aprende o timbre, o ritmo e o jeito de falar.</p><p><strong>Nina:</strong> E depois ela fala qualquer frase com esse mesmo jeito?</p><p><strong>Otto:</strong> Isso. A gente escreve o texto, e ela fala como se fosse eu.</p><p><strong>Otto:</strong> E tudo isso roda numa placa de vídeo aqui do ateliê mesmo.</p><p><strong>Nina:</strong> Que incrível! Mas a gente sempre pede licença para usar a voz de alguém, né?</p><p><strong>Otto:</strong> Sempre! Voz é coisa pessoal. Com respeito, a tecnologia só ajuda a contar mais histórias.</p><p>Créditos: vozes de Nina e Otto sintetizadas com VoxCPM2.</p><p><a href=\"https://games.easyon.shop/embed/ia-aprende-voz-v1/?legenda=1&amp;tema=claro\">Abrir a peça em uma página só dela</a></p>",
+      "autor": 6,
+      "temas": [
+        2
+      ],
+      "fontes": [
+        900001,
+        900002,
+        900003
+      ],
+      "estado": "rascunho",
+      "tempo_leitura": 2,
+      "peca_url": "https://games.easyon.shop/embed/ia-aprende-voz-v1/?legenda=1&tema=claro",
+      "peca_titulo": "Como a voz do Otto foi feita",
+      "criado_em": "2026-12-22T12:00:00Z",
+      "atualizado_em": "2026-12-22T12:00:00Z"
+    }
+  }
+]

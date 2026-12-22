@@ -139,6 +139,12 @@ LEITORES_LIMITE_PROXIES_CONFIAVEIS = env.int(
 NEWSLETTER_LIMITE_IP = env.int("NEWSLETTER_LIMITE_IP", default=5)
 NEWSLETTER_LIMITE_IP_JANELA = env.int("NEWSLETTER_LIMITE_IP_JANELA", default=60 * 60)
 
+# Peças interativas nos artigos (ver noticias/pecas.py): origens aceitas no iframe,
+# separadas por vírgula. A comparação é exata: esquema, host e porta.
+STARGATE_PECAS_ORIGENS = env.list(
+    "STARGATE_PECAS_ORIGENS", default=["https://games.easyon.shop"]
+)
+
 # EasyON (agentes alugados): ver noticias/easyon.py.
 # A chave vem de um ficheiro em modo 600.
 EASYON_API_URL = env("EASYON_API_URL", default="")

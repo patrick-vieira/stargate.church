@@ -4,6 +4,8 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
+from .pecas import origem_aceita
+
 
 class Tema(models.Model):
     nome = models.CharField("nome", max_length=100)
@@ -125,6 +127,19 @@ class Artigo(models.Model):
         blank=True,
         help_text="Voz gerada por IA (comando gerar_audio); o player some se vazia.",
     )
+    peca_url = models.URLField(
+        "URL da peça interativa",
+        blank=True,
+        help_text="Peça embutida no lugar da imagem. Só entram as origens aceitas "
+        "(variável STARGATE_PECAS_ORIGENS).",
+    )
+    peca_titulo = models.CharField(
+        "título da peça",
+        max_length=200,
+        blank=True,
+        help_text="Nome lido por leitores de tela e usado na legenda. "
+        "Se vazio, usa-se o título do artigo.",
+    )
     tempo_leitura = models.PositiveSmallIntegerField(
         "tempo de leitura (min)", default=5
     )
@@ -156,6 +171,25 @@ class Artigo(models.Model):
 
     def get_absolute_url(self):
         return reverse("noticias:artigo", args=[self.slug])
+
+    def clean(self):
+        super().clean()
+        if self.peca_url and not origem_aceita(self.peca_url):
+            raise ValidationError(
+                {"peca_url": "Esta origem não está na lista das aceitas para peças."}
+            )
+
+    @property
+    def peca(self):
+        """Peça que pode ir para a página, ou None.
+
+        Confere a origem de novo: ``loaddata`` e ``update()`` não passam pelo
+        ``clean()``.
+        """
+        if not origem_aceita(self.peca_url):
+            return None
+        titulo = self.peca_titulo or self.titulo.replace("*", "")
+        return {"url": self.peca_url, "titulo": titulo}
 
     @property
     def tema_principal(self):
