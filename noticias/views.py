@@ -8,7 +8,7 @@ from core import seo
 from leitores import tecto
 from leitores.models import UsoDiario
 
-from . import autoria, servicos
+from . import autoria, pecas, servicos
 from . import busca as busca_servico
 from .forms import BuscaForm, ComentarioForm
 from .models import Comentario, Tema
@@ -88,6 +88,8 @@ def _render_artigo(request, publicado, form, status=200):
     resposta = render(request, "noticias/artigo.html", contexto, status=status)
     if publicado.demonstracao:
         resposta["X-Robots-Tag"] = "noindex, nofollow"
+    if publicado.peca and (politica := pecas.politica_seguranca()):
+        resposta["Content-Security-Policy"] = politica
     return resposta
 
 
