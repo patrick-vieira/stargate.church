@@ -7,6 +7,8 @@ TEMAS = ("futuro", "ia", "energia", "saude", "espaco", "clima")
 ARTIGO_SLUG = "prova-css-noticias"
 IMAGEM = "https://exemplo.invalid/prova-css.webp"
 AUDIO = "https://exemplo.invalid/prova-css.mp3"
+# Origem fixa: o CSS gerado não pode depender de STARGATE_PECAS_ORIGENS.
+ORIGEM_PECA = "https://pecas.exemplo.invalid"
 
 
 def criar_cenario():
@@ -61,9 +63,8 @@ def variante_temporaria():
 
 
 def renderizar_variantes(client, pages, resolver):
-    from django.conf import settings
     from django.contrib.auth import get_user_model
-    from django.test import Client
+    from django.test import Client, override_settings
     from django.urls import reverse
 
     from noticias.models import Artigo, Fonte
@@ -99,8 +100,11 @@ def renderizar_variantes(client, pages, resolver):
                 Artigo.objects.filter(pk=principal.pk).update(**fields)
                 guardar(names["noticias"], urls["noticias"])
                 guardar(names["artigo"], urls["artigo"])
-        with variante_temporaria():
-            peca = settings.STARGATE_PECAS_ORIGENS[0] + "/embed/prova-css/"
+        with (
+            variante_temporaria(),
+            override_settings(STARGATE_PECAS_ORIGENS=[ORIGEM_PECA]),
+        ):
+            peca = ORIGEM_PECA + "/embed/prova-css/"
             Artigo.objects.filter(pk=principal.pk).update(peca_url=peca)
             guardar(names["artigo"], urls["artigo"])
         with variante_temporaria():
