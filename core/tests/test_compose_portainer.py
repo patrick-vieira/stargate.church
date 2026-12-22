@@ -99,7 +99,7 @@ class HealthcheckSaudeTests(SimpleTestCase):
             "/saude/", HTTP_HOST="exemplo.test", HTTP_X_FORWARDED_PROTO="https"
         )
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json(), {"status": "ok", "feito_por": "Runner 3.0"})
+        self.assertEqual(r.json(), {"status": "ok"})
 
     def test_host_127_e_recusado(self):
         r = self.client.get(

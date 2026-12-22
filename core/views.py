@@ -70,7 +70,7 @@ def series(request):
 
 
 def saude(request):
-    return JsonResponse({"status": "ok", "feito_por": "Runner 3.0"})
+    return JsonResponse({"status": "ok"})
 
 
 @require_GET
