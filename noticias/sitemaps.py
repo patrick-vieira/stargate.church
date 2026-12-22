@@ -8,7 +8,7 @@ from . import servicos
 
 class ArtigoSitemap(Sitemap):
     def items(self):
-        return servicos.artigos_publicados()
+        return servicos.artigos_indexaveis()
 
     def lastmod(self, artigo):
         return artigo.atualizado_em

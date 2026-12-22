@@ -56,6 +56,14 @@ def artigos_publicados():
     )
 
 
+def artigos_indexaveis():
+    """Publicados que podem ir a buscadores (sitemap e RSS).
+
+    A demonstração continua visível no site, mas não é notícia: fica de fora.
+    """
+    return artigos_publicados().exclude(demonstracao=True)
+
+
 def meta_do_artigo(request, artigo):
     """Description, canonical e Open Graph do artigo (STAR-78)."""
     return seo.meta(

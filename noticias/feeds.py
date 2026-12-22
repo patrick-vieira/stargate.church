@@ -7,7 +7,7 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.html import strip_tags
 
-from .servicos import artigos_publicados
+from .servicos import artigos_indexaveis
 from .templatetags.realce import sem_realce
 
 
@@ -22,7 +22,7 @@ class NoticiasFeed(Feed):
 
     def items(self):
         # O RSS anuncia notícias atuais; não inventa datas para publicações sem data.
-        return artigos_publicados().filter(publicado_em__lte=timezone.now())[:20]
+        return artigos_indexaveis().filter(publicado_em__lte=timezone.now())[:20]
 
     def item_title(self, item):
         return texto_simples(sem_realce(item.titulo))
