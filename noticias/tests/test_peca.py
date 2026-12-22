@@ -189,7 +189,10 @@ class CenarioDoCssCriticoTests(TestCase):
         # O token CSRF muda a cada resposta; o resto tem de ser idêntico.
         vazia, configurada = (
             {
-                nome: [re.sub(r'value="[^"]{32,}"', 'value="-"', h) for h in paginas]
+                nome: [
+                    re.sub(r'(name="csrfmiddlewaretoken" value=")[^"]+"', r'\1-"', h)
+                    for h in paginas
+                ]
                 for nome, paginas in resultado.items()
             }
             for resultado in resultados
