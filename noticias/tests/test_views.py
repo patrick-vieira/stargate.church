@@ -432,6 +432,36 @@ class RodapeTests(TestCase):
                 self.assertNotContains(resposta, RODAPE_ANTIGO)
 
 
+class LinkNumerosRodapeTests(TestCase):
+    LINK = 'href="/noticias/#numeros"'
+    URLS = ["/noticias/", "/"]
+
+    def _confere(self, com_link):
+        for url in self.URLS:
+            with self.subTest(url=url):
+                resposta = self.client.get(url)
+                self.assertEqual(resposta.status_code, 200)
+                if com_link:
+                    self.assertContains(resposta, self.LINK)
+                else:
+                    self.assertNotContains(resposta, self.LINK)
+                    self.assertNotContains(resposta, "Boas notícias em números")
+
+    def test_link_aparece_com_numero_ativo(self):
+        NumeroDestaque.objects.create(valor="89%", texto="queda", fonte_texto="Painel")
+        self._confere(True)
+        self.assertContains(self.client.get("/noticias/"), 'id="numeros"')
+
+    def test_link_some_so_com_numeros_inativos(self):
+        NumeroDestaque.objects.create(
+            valor="0%", texto="x", fonte_texto="X", ativo=False
+        )
+        self._confere(False)
+
+    def test_link_some_sem_numeros(self):
+        self._confere(False)
+
+
 class SeloFiccaoTests(TestCase):
     def setUp(self):
         self.tema = criar_tema("Futuro")

@@ -26,9 +26,9 @@ FIXTURES = [
 ]
 
 # Consultas por página com as fixtures acima (inclui o menu de temas do cabeçalho).
-CONSULTAS_PORTAL = 3
-CONSULTAS_SERIE = 7  # Inclui a consulta de destinos do hub (STAR-108).
-CONSULTAS_EPISODIO = 5
+CONSULTAS_PORTAL = 4  # +1: link do rodapé (STAR-140)
+CONSULTAS_SERIE = 8  # Inclui destinos do hub (STAR-108) e o link do rodapé (STAR-140).
+CONSULTAS_EPISODIO = 6  # +1: link do rodapé (STAR-140)
 
 
 def _novo_post(rotulo):
