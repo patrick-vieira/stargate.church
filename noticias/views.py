@@ -13,6 +13,8 @@ from . import busca as busca_servico
 from .forms import BuscaForm, ComentarioForm
 from .models import Comentario, Tema
 
+ROBOTS_NAO_INDEXAR = "noindex, nofollow"
+
 
 def home(request):
     destaque = servicos.manchete()
@@ -59,7 +61,10 @@ def tema(request, slug):
         "tema_atual": tema_atual,
         "artigos": servicos.artigos_do_tema(tema_atual, request.GET.get("pagina")),
     }
-    return render(request, "noticias/tema.html", contexto)
+    resposta = render(request, "noticias/tema.html", contexto)
+    if not servicos.temas_indexaveis().filter(pk=tema_atual.pk).exists():
+        resposta["X-Robots-Tag"] = ROBOTS_NAO_INDEXAR
+    return resposta
 
 
 def _render_artigo(request, publicado, form, status=200):
@@ -87,7 +92,7 @@ def _render_artigo(request, publicado, form, status=200):
     }
     resposta = render(request, "noticias/artigo.html", contexto, status=status)
     if publicado.demonstracao:
-        resposta["X-Robots-Tag"] = "noindex, nofollow"
+        resposta["X-Robots-Tag"] = ROBOTS_NAO_INDEXAR
     if publicado.peca and (politica := pecas.politica_seguranca()):
         resposta["Content-Security-Policy"] = politica
     return resposta

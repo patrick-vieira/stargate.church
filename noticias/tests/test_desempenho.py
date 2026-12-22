@@ -17,7 +17,7 @@ FIXTURES = ["stargate_demo"]
 
 # Consultas por página com a fixture (inclui o menu de temas do cabeçalho).
 CONSULTAS_HOME = 9
-CONSULTAS_TEMA = 5
+CONSULTAS_TEMA = 6  # inclui a consulta que decide o noindex (STAR-128)
 CONSULTAS_ARTIGO = 7
 
 

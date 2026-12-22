@@ -15,10 +15,10 @@ class ArtigoSitemap(Sitemap):
 
 
 class TemaSitemap(Sitemap):
-    """Os temas do menu; cada um tem a sua página (/tema/<slug>/)."""
+    """Temas com artigo real publicado (/tema/<slug>/); só demonstração fica fora."""
 
     def items(self):
-        return servicos.temas_do_menu()
+        return servicos.temas_indexaveis()
 
     def location(self, tema):
         return reverse("noticias:tema", args=[tema.slug])
