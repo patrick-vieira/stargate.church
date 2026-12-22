@@ -47,7 +47,7 @@ class PecaTests(TestCase):
         self.assertNotIn('role="img"', antes_do_molde)
         self.assertIn('role="img"', figura)  # a arte exibida se a peça falhar
         self.assertIn("As vozes são geradas por IA.", figura)
-        self.assertNotIn("Imagem fictícia para o protótipo", html)
+        self.assertNotIn("para o protótipo", html)
 
     def test_sem_titulo_da_peca_usa_o_do_artigo(self):
         artigo = criar_artigo(titulo="Uma *voz* nova", peca_url=PECA)
@@ -57,7 +57,8 @@ class PecaTests(TestCase):
         html = self.pagina(criar_artigo())
         self.assertNotIn("<iframe", html)
         self.assertNotIn("<template>", html)
-        self.assertIn("Imagem fictícia para o protótipo", html)
+        self.assertIn("<figcaption", html)
+        self.assertNotIn("para o protótipo", html)
 
     def test_origem_recusada_no_clean_e_na_leitura(self):
         artigo = criar_artigo()
