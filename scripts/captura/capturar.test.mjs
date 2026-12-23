@@ -200,3 +200,120 @@ test("registrar alias só para redirecionamento HTTP real", async () => {
     null,
   );
 });
+
+test("larguras: padrão, alturas previsíveis e valores inválidos", async () => {
+  const { argumentos, telaDe } = await import("./capturar.mjs");
+  const base = ["--url", origem, "--saida", "/tmp/x"];
+  const o = argumentos(base);
+  assert.deepEqual(o.larguras, [1920, 390]);
+  assert.equal(o.horas, null);
+  assert.equal(o.paginas, null);
+  assert.equal(o.semVideo, false);
+  assert.deepEqual(argumentos([...base, "--larguras", "1440,1920,390"]).larguras, [1440, 1920, 390]);
+  assert.equal(telaDe(1440).viewport, "computador 1440x900");
+  assert.equal(telaDe(1920).viewport, "computador 1920x1080");
+  assert.equal(telaDe(390).viewport, "celular 390x844");
+  for (const ruim of ["abc", "1440,", "1440,1440", "100", "9999", "-5", "1e3", "1440;390", "1,2,3,4,5,6,7,8,9"])
+    assert.throws(() => argumentos([...base, "--larguras", ruim]), /--larguras inválido/);
+});
+
+test("horas: só inteiros de 0 a 23", async () => {
+  const { argumentos } = await import("./capturar.mjs");
+  const base = ["--url", origem, "--saida", "/tmp/x"];
+  assert.deepEqual(argumentos([...base, "--horas", "12,22"]).horas, [12, 22]);
+  assert.deepEqual(argumentos([...base, "--horas", "0,23"]).horas, [0, 23]);
+  for (const ruim of ["24", "-1", "12.5", "x", "12,12", "12,", "12 ,22", "1e1"])
+    assert.throws(() => argumentos([...base, "--horas", ruim]), /--horas inválido/);
+});
+
+test("páginas: só caminhos da mesma origem e sem recusas de segurança", async () => {
+  const { argumentos } = await import("./capturar.mjs");
+  const base = ["--url", origem, "--saida", "/tmp/x"];
+  assert.deepEqual(argumentos([...base, "--paginas", "/noticias/,/,/"]).paginas, [
+    "https://exemplo.test/noticias/",
+    "https://exemplo.test/",
+  ]);
+  for (const ruim of [
+    "noticias/",
+    "//outro.test/",
+    "https://outro.test/",
+    "/a/?x=1",
+    "/a/#b",
+    "/admin/",
+    "/membros/",
+    "/conta/logout/",
+    "/a b/",
+    "/\\outro.test",
+  ])
+    assert.throws(() => argumentos([...base, "--paginas", ruim]), /--paginas inválido/, ruim);
+  for (const op of ["--larguras", "--horas", "--paginas"])
+    assert.throws(() => argumentos([...base, op, ""]), /inválido/);
+  assert.throws(() => argumentos([...base, "--paginas", "/a/,/b/", "--limite", "1"]), /excede/);
+});
+
+test("--sem-video é opção sem valor; --storage-state continua recusado", async () => {
+  const { argumentos } = await import("./capturar.mjs");
+  const base = ["--url", origem, "--saida", "/tmp/x"];
+  assert.equal(argumentos([...base, "--sem-video"]).semVideo, true);
+  assert.equal(argumentos(["--sem-video", ...base]).semVideo, true);
+  assert.throws(() => argumentos([...base, "--sem-video", "--storage-state", "x"]), /Membros/);
+});
+
+test("navegação aceita só ?hora=N escolhido pela ferramenta", async () => {
+  const { permitirRequisicao, enderecoHora } = await import("./capturar.mjs");
+  const robot = { isAllowed: () => true };
+  const req = (url) => ({
+    url: () => url,
+    method: () => "GET",
+    resourceType: () => "document",
+    isNavigationRequest: () => true,
+  });
+  assert.equal(enderecoHora(origem + "a/", 22), origem + "a/?hora=22");
+  assert.equal(enderecoHora(origem + "a/", null), origem + "a/");
+  assert.equal(permitirRequisicao(req(origem + "?hora=22"), origem, robot, 22), true);
+  assert.equal(permitirRequisicao(req(origem + "?hora=22"), origem, robot, null), false);
+  assert.equal(permitirRequisicao(req(origem + "?hora=12"), origem, robot, 22), false);
+  assert.equal(permitirRequisicao(req(origem + "?hora=22&x=1"), origem, robot, 22), false);
+  assert.equal(permitirRequisicao(req(origem), origem, robot, 22), true);
+});
+
+test("índice, verificador e comparador entendem hora e rodada sem vídeo", async () => {
+  const { htmlIndice } = await import("./capturar.mjs");
+  const { comparar } = await import("./comparar.mjs");
+  const cap = (hora, hash) => ({
+    viewport: "computador 1440x900",
+    hora,
+    imagem: `a-${hora}.webp`,
+    imagem_sha256: hash,
+  });
+  const html = htmlIndice({
+    inicio: "i", escopo: "público", versao_fonte: "v", limite_atingido: false, sem_video: true,
+    paginas: [{ url: "https://exemplo.test/", horario: "h", http: 200, capturas: [cap(12, "a")] }],
+  });
+  assert.match(html, /1440x900 · 12h/);
+  assert.doesNotMatch(html, /vídeo/);
+  const r = comparar(
+    { paginas: [{ url: "u", capturas: [cap(12, "a"), cap(22, "b")] }] },
+    { paginas: [{ url: "u", capturas: [cap(12, "a"), cap(22, "c")] }] },
+  );
+  assert.deepEqual(r[0].telas.map((t) => [t.hora, t.mudou]), [[12, false], [22, true]]);
+  // manifesto antigo (sem hora) continua legível
+  const antigo = { paginas: [{ url: "u", capturas: [{ viewport: "celular 390x844", imagem: "x", imagem_sha256: "a" }] }] };
+  const r2 = comparar(antigo, antigo);
+  assert.deepEqual([r2[0].telas[0].hora, r2[0].telas[0].mudou], [null, false]);
+  const dir = await mkdtemp(path.join(os.tmpdir(), "captura-teste-"));
+  try {
+    const manifesto = path.join(dir, "manifest.json");
+    const bytes = Buffer.from("imagem");
+    const { createHash } = await import("node:crypto");
+    await writeFile(path.join(dir, "a.webp"), bytes);
+    const c = { viewport: "celular 390x844", imagem: "a.webp", video: null, imagem_sha256: createHash("sha256").update(bytes).digest("hex"), imagem_bytes: bytes.length };
+    const verificar = new URL("./verificar.mjs", import.meta.url).pathname;
+    await writeFile(manifesto, JSON.stringify({ sem_video: true, paginas: [{ capturas: [c] }] }));
+    assert.match(execFileSync(process.execPath, [verificar, manifesto]).toString(), /1 arquivos, 0 vídeos; 0 falhas/);
+    await writeFile(manifesto, JSON.stringify({ paginas: [{ capturas: [c] }] }));
+    assert.throws(() => execFileSync(process.execPath, [verificar, manifesto], { stdio: "pipe" }), { status: 1 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
