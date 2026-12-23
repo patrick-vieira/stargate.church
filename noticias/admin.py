@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
-from .models import Artigo, Autor, Comentario, Fonte, NumeroDestaque, Tema
+from .models import Artigo, Autor, Comentario, Fonte, NumeroDestaque, Revisao, Tema
 
 
 @admin.register(Comentario)
@@ -45,6 +45,11 @@ class AutorAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("nome",)}
 
 
+class RevisaoInline(admin.TabularInline):
+    model = Revisao
+    extra = 0
+
+
 @admin.register(Artigo)
 class ArtigoAdmin(admin.ModelAdmin):
     list_display = (
@@ -64,6 +69,7 @@ class ArtigoAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("titulo",)}
     filter_horizontal = ("temas", "fontes")
     readonly_fields = ("verificado_por", "verificado_em")
+    inlines = [RevisaoInline]
     actions = ["verificar_artigos", "publicar_artigos"]
 
     def get_queryset(self, request):
@@ -71,7 +77,7 @@ class ArtigoAdmin(admin.ModelAdmin):
             super()
             .get_queryset(request)
             .select_related("verificado_por")
-            .prefetch_related("fontes")
+            .prefetch_related("fontes", "revisoes")
         )
 
     @admin.display(boolean=True, description="selo Verificado")
