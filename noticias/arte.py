@@ -106,6 +106,33 @@ ARTES = (
         ),
         origem="Gerada por IA",
     ),
+    ArtePropria(
+        slug="alphagenome-2-le-o-dna-celula-a-celula",
+        alt=(
+            "Ilustração: uma célula grande, de contorno irregular, com uma dupla "
+            "hélice de DNA dourada inteira dentro do núcleo, cercada por partes de "
+            "quatro células de outras formas."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="nasa-abre-modelo-de-ia-bridgerna-para-pesquisa-medica",
+        alt=(
+            "Ilustração: um capacete de astronauta vazio e um microscópio sobre uma "
+            "bancada, ligados por uma fita dourada de RNA em arco, com hastes creme "
+            "e coral penduradas."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="renovaveis-abastecem-62-por-cento-do-consumo-em-portugal",
+        alt=(
+            "Ilustração: um fio dourado sai da água de uma represa, passa pela "
+            "barragem, corre enterrado sob um painel solar e um aerogerador e sobe "
+            "até uma janela acesa num prédio."
+        ),
+        origem="Gerada por IA",
+    ),
 )
 
 
