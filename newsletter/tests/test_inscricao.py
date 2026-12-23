@@ -15,7 +15,7 @@ from newsletter.models import Inscricao
 from newsletter.views import SESSAO_TOKEN
 
 OBRIGADO = (
-    "Inscrição guardada. A newsletter ainda não começou: ainda não enviamos "
+    "E-mail salvo. A newsletter ainda não começou: ainda não enviamos "
     "e-mails, nem de confirmação; avisamos quando a primeira edição sair."
 )
 
