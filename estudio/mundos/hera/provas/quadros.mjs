@@ -1,0 +1,12 @@
+// Os quadros de prova, um por nome: ?q=antes | depois | rente | rente50 | cima | juntos | golpe | rasoborda | ponta
+import { mundo, uni, soma, cruz, SOL_FILME } from "../mundo.mjs"; import { rasante } from "../faixas/rasante.mjs";
+const parado = o => () => ({ ...o });
+export async function prova({ largura, altura, mapa }) { const q = new URLSearchParams(location.search).get("q"), m = (await mundo({ largura, altura, mapa })).ceu();
+  if (q === "antes" || q === "depois") { await m.dimorphos(q); m.sol([-.55,.62,.42]); return m.pronta({ cada: parado({ pos: [-4.6,2.5,7.6], alvo: [0,0,0], fov: 31 }) }); }
+  if (q.startsWith("rente")) { const h = q === "rente50" ? .1125 : .075, a = 88, rota = Array.from({ length: 40 }, (_, i) => rasante(104-i,h)); await m.dimorphos("depois",{ faixa: "rasante" }); await m.didymos({ rumo: [.62,.30,.72] }); await m.soltos({ rota, pedras: 200, poeira: 900 }); const p = rasante(a,h), f = rasante(a-14,h), n = uni(p), la = uni(cruz(uni(soma([f,1],[p,-1])),n)); m.sol(soma([n,.42],[la,-.80],[uni(soma([f,1],[p,-1])),.35]));
+    return m.pronta({ cada: parado({ pos: p, alvo: soma([f,1],[n,-.05],[la,.03]), cima: n, fov: 50, foco: .34, abertura: .0010 }) }); }
+  if (q === "ponta") { const h = .075, a = 46, rota = Array.from({ length: 40 }, (_, i) => rasante(104-i,h)); await m.dimorphos("depois",{ faixa: "rasante" }); const p = rasante(a,.55), f = rasante(a,0), n = uni(p), la = uni(cruz(n,uni(soma([rasante(a-6,0),1],[rasante(a+6,0),-1])))); m.sol(soma([n,.55],[la,-.6],[uni(soma([rasante(a-6,0),1],[rasante(a+6,0),-1])),.35]));  // a ponta da faixa (ângulo 52) vista de cima
+    return m.pronta({ cada: parado({ pos: p, alvo: f, cima: uni(soma([rasante(a-6,0),1],[rasante(a+6,0),-1])), fov: 34 }) }); }
+  if (q === "cima" || q === "rasoborda") { await m.dimorphos("depois"); await m.borda(); await m.soltos({ poeira: 900 }); m.sol([-.72,.42,.52]); return m.pronta({ cada: parado(q === "cima" ? { pos: [-.35,-.55,7.4], alvo: [-.08,0,.9], fov: 34 } : { pos: [-3.6,-2.6,3.0], alvo: [0,0,.9], cima: [0,0,1], fov: 40 }) }); }
+  if (q === "juntos") { await m.dimorphos("depois",{ longe: true }); await m.didymos(); m.orbita(); m.sol([-.35,.45,.80]); return m.pronta({ cada: parado({ pos: [-13,7,62], alvo: [-14.0,0,0], fov: 36 }) }); }
+  if (q === "golpe") { await m.dimorphos("depois"); await m.golpe({ t0: 0 }); m.sol([-.55,.62,.42]); return m.pronta({ duracao: 6, cada: parado({ pos: [-7.5,3.2,8.5], alvo: [0,0,1.2], fov: 40 }) }); } }

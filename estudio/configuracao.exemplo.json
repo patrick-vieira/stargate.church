@@ -1,0 +1,6 @@
+{
+  "navegador": "caminho/do/navegador",
+  "puppeteer": "caminho/de/node_modules/puppeteer-core",
+  "fontes": "caminho/das/fontes",
+  "dados": "caminho/dos/dados"
+}

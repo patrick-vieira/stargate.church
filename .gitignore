@@ -10,3 +10,25 @@ _provas/
 .coverage
 
 scripts/captura/node_modules/
+
+# Estúdio de vídeo: no git só texto e código.
+estudio/configuracao.local.json
+estudio/**/modelo/
+estudio/**/trabalho/
+estudio/**/saida/
+estudio/**/saidas/
+estudio/**/*.bin
+estudio/**/*.mp4
+estudio/**/*.mov
+estudio/**/*.mkv
+estudio/**/*.webm
+estudio/**/*.wav
+estudio/**/*.mp3
+estudio/**/*.m4a
+estudio/**/*.ogg
+estudio/**/*.png
+estudio/**/*.jpg
+estudio/**/*.jpeg
+estudio/**/*.webp
+estudio/**/*.gif
+estudio/**/*.riv

@@ -1,0 +1,449 @@
+{
+ "comentario": "Fonte única do filme. Quadros a 30 fps. Para trocar um cartão por uma cena: troque \"cartao\" por \"arquivo\"+\"trecho\"+\"ganho_db\" (veja o LEIA-ME.md do Estúdio). Fonte: relativa à pasta de fontes. Vídeos e voz: relativos às pastas da configuração.",
+ "fps": 30,
+ "largura": 1920,
+ "altura": 1080,
+ "duracao_s": 89.7,
+ "voz": {
+  "arquivos": [
+   "cena-1.wav",
+   "cena-2.wav",
+   "cena-3.wav",
+   "cena-4.wav",
+   "cena-5.wav",
+   "cena-6.wav",
+   "cena-7.wav",
+   "cena-8.wav"
+  ],
+  "lufs": -18
+ },
+ "letras": {
+  "fonte": "PlayfairDisplay-latin.ttf",
+  "cor": "#F3E9D2",
+  "tamanho": 64,
+  "base_acima_da_legenda_px": 820,
+  "fade_s": 0.2
+ },
+ "cores": {
+  "cratera": {
+   "ponto": 0.6667,
+   "joelho": 0.6,
+   "aquecer": {
+    "r": 0.06,
+    "b": -0.06
+   },
+   "mascara_rocha_lisa": {
+    "de_s": 1.3,
+    "ate_s": 2.4,
+    "x": [1200,1920],
+    "y": [400,1080],
+    "escurece": 0.7
+   }
+  }
+ },
+ "planos": [
+  {
+   "plano": "1A",
+   "cena": 1,
+   "ini": 0,
+   "fim": 120,
+   "cartao": {
+    "azul": "#1b2538",
+    "frase": "Dimorphos inteiro e intacto, tão perto que não cabe na tela. Recuo lento.",
+    "ficha": "ficha 1"
+   },
+   "letras": [
+    {
+     "texto": "2022",
+     "entrada": 0.5,
+     "saida": 3.8,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "Ilustração",
+     "entrada": 0.5,
+     "saida": 4,
+     "ancora": "canto"
+    }
+   ]
+  },
+  {
+   "plano": "1B",
+   "cena": 1,
+   "ini": 120,
+   "fim": 305,
+   "cartao": {
+    "azul": "#1b2538",
+    "frase": "Por cima do ombro da pedra, um ponto creme parado no céu, que só cresce.",
+    "ficha": "ficha 1"
+   },
+   "letras": [
+    {
+     "texto": "De propósito",
+     "entrada": 4.2,
+     "saida": 6.2,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "Sem risco para a Terra",
+     "entrada": 6.5,
+     "saida": 9.2,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "2",
+   "cena": 2,
+   "ini": 305,
+   "fim": 539,
+   "cartao": {
+    "azul": "#1a2740",
+    "frase": "O fio traça a volta da lua; surge Didymos, quase cinco vezes maior.",
+    "ficha": "ficha 2"
+   },
+   "letras": [
+    {
+     "texto": "Dimorphos · 151 m",
+     "entrada": 12.1,
+     "saida": 14.1,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "Didymos · 730 m",
+     "entrada": 14.3,
+     "saida": 17.3,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "3A",
+   "cena": 3,
+   "ini": 539,
+   "fim": 600,
+   "cartao": {
+    "azul": "#1d2a44",
+    "frase": "A DART de três quartos, com a pedra na mira.",
+    "ficha": "AJUSTE: gravar 61 quadros antes do quadro 0 da queda"
+   },
+   "letras": [
+    {
+     "texto": "DART · NASA",
+     "entrada": 18.8,
+     "saida": 20.9,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "3B",
+   "cena": 3,
+   "ini": 600,
+   "fim": 708,
+   "arquivo": "batida/saida/d-queda-v4.mp4",
+   "trecho": [0,108],
+   "ganho_db": 0,
+   "letras": [
+    {
+     "texto": "6,1 km/s",
+     "entrada": 21.3,
+     "saida": 23.4,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "3C",
+   "cena": 3,
+   "ini": 708,
+   "fim": 735,
+   "arquivo": "batida/saida/d-queda-v4.mp4",
+   "trecho": [108,135],
+   "ganho_db": 0,
+   "letras": []
+  },
+  {
+   "plano": "4A",
+   "cena": 4,
+   "ini": 735,
+   "fim": 812,
+   "cartao": {
+    "azul": "#18243a",
+    "frase": "O par inteiro, pequeno; um leque miúdo de tijolo; a onda corre pelo fio.",
+    "ficha": "ficha 3"
+   },
+   "letras": []
+  },
+  {
+   "plano": "4B",
+   "cena": 4,
+   "ini": 812,
+   "fim": 1011,
+   "cartao": {
+    "azul": "#18243a",
+    "frase": "O fio se desenrola numa reta com marcas de hora; a ponta recua 4,6%.",
+    "ficha": "ficha 3"
+   },
+   "letras": [
+    {
+     "texto": "Antes: 11 h 55 min",
+     "entrada": 28,
+     "saida": 30.6,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "Depois: 11 h 22 min\n33 min a menos",
+     "entrada": 31.2,
+     "saida": 33.7,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "4C",
+   "cena": 4,
+   "ini": 1011,
+   "fim": 1208,
+   "cartao": {
+    "azul": "#18243a",
+    "frase": "De cima: o sulco da volta antiga e, por dentro, o fio da nova.",
+    "ficha": "ficha 3"
+   },
+   "letras": [
+    {
+     "texto": "A primeira vez, de propósito",
+     "entrada": 34,
+     "saida": 38,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "5A",
+   "cena": 5,
+   "ini": 1208,
+   "fim": 1312,
+   "cartao": {
+    "azul": "#1b2c48",
+    "frase": "Dimorphos com o lado atingido virado para longe de nós.",
+    "ficha": "ficha 3"
+   },
+   "letras": [
+    {
+     "texto": "O que aconteceu aqui?",
+     "entrada": 40.6,
+     "saida": 43.5,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "5B",
+   "cena": 5,
+   "ini": 1312,
+   "fim": 1420,
+   "arquivo": "sonda/saida/sonda-v2.mp4",
+   "trecho": [0,108],
+   "ganho_db": -7,
+   "letras": [
+    {
+     "texto": "Quatro anos depois",
+     "entrada": 43.8,
+     "saida": 45.9,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "2026 · Hera, da ESA",
+     "entrada": 46.1,
+     "saida": 48.5,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "5C",
+   "cena": 5,
+   "ini": 1420,
+   "fim": 1501,
+   "arquivo": "sonda/saida/sonda-v2.mp4",
+   "trecho": [108,189],
+   "ganho_db": -7,
+   "letras": []
+  },
+  {
+   "plano": "6A",
+   "cena": 6,
+   "ini": 1501,
+   "fim": 1591,
+   "arquivo": "cratera/saida/cratera-v2.mp4",
+   "trecho": [0,90],
+   "ganho_db": -3,
+   "cor": "cratera",
+   "letras": [
+    {
+     "texto": "Ilustração: voo imaginado",
+     "entrada": 50.3,
+     "saida": 53,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "6B",
+   "cena": 6,
+   "ini": 1591,
+   "fim": 1705,
+   "arquivo": "cratera/saida/cratera-v2.mp4",
+   "trecho": [90,204],
+   "ganho_db": -3,
+   "cor": "cratera",
+   "letras": [
+    {
+     "texto": "Do tamanho de um estádio",
+     "entrada": 53.4,
+     "saida": 56.7,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "7A",
+   "cena": 7,
+   "ini": 1705,
+   "fim": 1919,
+   "cartao": {
+    "azul": "#161f33",
+    "frase": "Dimorphos inteiro tomba sem ritmo; o fio dele segue firme.",
+    "ficha": "ficha 4"
+   },
+   "letras": [
+    {
+     "texto": "De uma borda à outra",
+     "entrada": 56.9,
+     "saida": 58.9,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "Agora gira de forma caótica",
+     "entrada": 59.2,
+     "saida": 62.5,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "7B",
+   "cena": 7,
+   "ini": 1919,
+   "fim": 2112,
+   "cartao": {
+    "azul": "#161f33",
+    "frase": "Centenas de pedras em volta dos dois asteroides.",
+    "ficha": "ficha 4"
+   },
+   "letras": [
+    {
+     "texto": "Centenas de pedras",
+     "entrada": 64.6,
+     "saida": 66.9,
+     "ancora": "baixo"
+    },
+    {
+     "texto": "Vieram da batida?\nAinda não se sabe",
+     "entrada": 67.1,
+     "saida": 70.3,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "7C",
+   "cena": 7,
+   "ini": 2112,
+   "fim": 2244,
+   "cartao": {
+    "azul": "#161f33",
+    "frase": "A sombra cobre Dimorphos; resta um contorno branco, aberto.",
+    "ficha": "ficha 4"
+   },
+   "letras": [
+    {
+     "texto": "Massa: ?",
+     "entrada": 71.2,
+     "saida": 74.6,
+     "ancora": "acima"
+    },
+    {
+     "texto": "Interior: ?",
+     "entrada": 72.3,
+     "saida": 74.6,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "8A",
+   "cena": 8,
+   "ini": 2244,
+   "fim": 2490,
+   "cartao": {
+    "azul": "#1c2a46",
+    "frase": "De perto, o vão entre o sulco antigo e o fio novo, com a lua passando.",
+    "ficha": "ficha 5"
+   },
+   "letras": [
+    {
+     "texto": "De experiência a técnica confiável",
+     "entrada": 76.3,
+     "saida": 81.5,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "8B",
+   "cena": 8,
+   "ini": 2490,
+   "fim": 2571,
+   "cartao": {
+    "azul": "#1c2a46",
+    "frase": "A Hera percorre um laço em forma de gravata-borboleta, ao lado do par.",
+    "ficha": "ficha 5"
+   },
+   "letras": [
+    {
+     "texto": "Como ela voa?",
+     "entrada": 83.3,
+     "saida": 85.6,
+     "ancora": "baixo"
+    }
+   ]
+  },
+  {
+   "plano": "8C",
+   "cena": 8,
+   "ini": 2571,
+   "fim": 2691,
+   "cartao": {
+    "azul": "#1c2a46",
+    "frase": "O fio desce e sai pela borda de baixo, no meio da tela.",
+    "ficha": "ficha 5"
+   },
+   "letras": [
+    {
+     "texto": "A resposta está nesta matéria",
+     "entrada": 85.9,
+     "saida": 89.7,
+     "ancora": "acima"
+    },
+    {
+     "texto": "Ilustração com base em dados da ESA e da NASA",
+     "entrada": 87.4,
+     "saida": 89.7,
+     "ancora": "baixo"
+    }
+   ]
+  }
+ ]
+}
