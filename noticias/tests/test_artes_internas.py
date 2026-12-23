@@ -1,7 +1,9 @@
 """Artes internas das matérias (STAR-146): ponto certo e página sempre inteira."""
 
+import json
 import re
 from html import unescape
+from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
@@ -194,3 +196,53 @@ class NaPaginaTests(TestCase):
             with CaptureQueriesContext(connection) as sem:
                 self.client.get(url, secure=True)
         self.assertEqual(len(com), len(sem))
+
+
+FOLHAS = Path("/data/Shopify/Times/Stargate/editorial/STAR-149/textos")
+ALPHA = "alphagenome-2-le-o-dna-celula-a-celula"
+CORPO_ALPHA = (
+    "<p>O modelo foi testado em dados de células reais.</p>"
+    "<p>Na comparação, o modelo anterior ajustado ficou atrás do novo. "
+    "{frase}</p><p>Fim da matéria.</p>"
+)
+FRASE_NO_AR = "Os dados vêm do teste, mas os números são da própria empresa."
+FRASE_NOVA = (
+    "O artigo técnico da empresa, ainda em pré-publicação, informa o total: "
+    "6.346 associações entre variante e gene consideradas causais."
+)
+
+
+class AlphaGenomeTests(TestCase):
+    def test_texto_no_ar_mostra_so_o_primeiro_desenho_e_fica_inteiro(self):
+        corpo = CORPO_ALPHA.format(frase=FRASE_NO_AR)
+        saida = inserir_artes(corpo, ALPHA)
+        self.assertIn(f'data-interna="{ALPHA}-1"', saida)
+        self.assertNotIn(f'data-interna="{ALPHA}-2"', saida)
+        self.assertEqual(_texto(_sem_figuras(saida)), _texto(corpo))
+
+    def test_frase_nova_mostra_os_dois_o_segundo_depois_do_paragrafo(self):
+        corpo = CORPO_ALPHA.format(frase=FRASE_NOVA)
+        saida = inserir_artes(corpo, ALPHA)
+        self.assertIn(f'data-interna="{ALPHA}-1"', saida)
+        pos = saida.index(f'data-interna="{ALPHA}-2"')
+        self.assertGreater(pos, saida.index(FRASE_NOVA))
+        self.assertLess(pos, saida.index("Fim da matéria."))
+        self.assertEqual(_texto(_sem_figuras(saida)), _texto(corpo))
+
+
+class OutrosDesenhosTests(TestCase):
+    def test_desenhos_no_lugar_com_texto_no_ar_e_com_o_da_folha_nova(self):
+        folhas = sorted(FOLHAS.glob("*.json")) if FOLHAS.is_dir() else []
+        if not folhas:
+            self.skipTest("folhas de texto indisponíveis")
+        for folha in folhas:
+            dados = json.loads(folha.read_text())
+            slug = dados["slug"]
+            esperados = {a.chave for a in ARTES_INTERNAS if a.slug == slug}
+            for versao in ("antes", "depois"):
+                corpo = dados["campos"]["corpo"][versao]
+                with self.subTest(slug=slug, versao=versao):
+                    saida = inserir_artes(corpo, slug)
+                    achados = set(re.findall(r'data-interna="([^"]+)"', saida))
+                    self.assertEqual(achados, esperados)
+                    self.assertEqual(_texto(_sem_figuras(saida)), _texto(corpo))

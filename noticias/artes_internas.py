@@ -110,7 +110,8 @@ ARTES_INTERNAS = (
     ArteInterna(
         slug="alphagenome-2-le-o-dna-celula-a-celula",
         n=2,
-        ancoras=("os números são da própria empresa.",),
+        # O desenho mostra o total de 6.346; só entra quando a notícia trouxer essa frase.
+        ancoras=("informa o total: 6.346 associações",),
         legenda="Parcela das 6.346 associações causais entre variante e gene que cada modelo identificou no teste TenK10K, com 90% de precisão. As colunas seguem além do desenho, até 100%. Teste da própria DeepMind.",
         alt="Duas colunas: 16% para o modelo anterior ajustado, 30% para o AlphaGenome 2, de 6.346 associações causais. O topo aberto indica que 100% fica fora do desenho.",
         largo=Medida(960, 540),
