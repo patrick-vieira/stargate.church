@@ -86,6 +86,9 @@ html[data-envelope=base][data-estilo="3"] {
   --sg-fatos-fundo: #0E2233;
   --sg-fatos-borda: #2F6B57;
   --sg-fatos-linha: #1E4A44;
+  /* caixa «Por que isto é uma boa notícia»: azul-noite com borda dourada (texto creme) */
+  --sg-caixa-sol-fundo: #0F1840;
+  --sg-caixa-sol-borda: #E8C170;
   --sg-serif: 'Cormorant Garamond', Georgia, serif;
   --sg-sans: 'Jost', system-ui, sans-serif;
   --sg-r1: 8px;
@@ -341,11 +344,14 @@ html[data-envelope=base][data-estilo="3"] :is(.sg-manchete h1 em, .sg-realce) {
 html[data-envelope=base][data-estilo="3"] .sg-manchete .sg-meta {
   justify-content: center;
 }
+/* subtítulo: sem itálico e no mesmo eixo do título; só na manchete, centrada, o bloco também centraliza */
 html[data-envelope=base][data-estilo="3"] .sg-lede {
-  margin-inline: auto;
   color: var(--sg-tinta-2);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
+}
+html[data-envelope=base][data-estilo="3"] .sg-manchete .sg-lede {
+  margin-inline: auto;
 }
 html[data-envelope=base][data-estilo="3"] .sg-sobrolho {
   font: 500 .78rem/1.2 var(--sg-sans);
@@ -615,6 +621,9 @@ html[data-envelope=base][data-estilo="5"] {
   --sg-fatos-fundo: #E6F7EC;
   --sg-fatos-borda: #000;
   --sg-fatos-linha: #000;
+  /* caixa «Por que isto é uma boa notícia»: amarelo vivo com tinta preta */
+  --sg-caixa-sol-fundo: #FFE53B;
+  --sg-caixa-sol-borda: #000;
   --sg-serif: 'Archivo Black', 'Arial Black', sans-serif;
   --sg-sans: 'Space Grotesk', system-ui, sans-serif;
   --sg-r1: 0;
