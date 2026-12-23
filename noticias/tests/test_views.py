@@ -99,14 +99,14 @@ class HomeTests(TestCase):
         criar_artigo(titulo="Manchete")
         criar_artigo(titulo="Cartão com luz")
         texto = self.get().content.decode()
-        # cabeçalho uniforme: Assinar e Entrar levam data-luz="botao"
+        # cabeçalho uniforme: Ser avisado e Entrar levam data-luz="botao"
         self.assertIn('class="sg-btn sg-btn--coral" data-luz="botao" href', texto)
         self.assertIn('data-luz="botao" href', texto)
         self.assertIn('data-luz="cartao"', texto)
         # o botão da newsletter, agora ativo, leva a luz como os outros
         self.assertIn(
             '<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">'
-            "Quero receber",
+            "Quero ser avisado",
             texto,
         )
 

@@ -4,8 +4,7 @@
 <section class="sg-wrap pg-cab">
   <span class="sg-sobrolho">Autoria IA</span>
   <h1>{{ autor.nome }}</h1>
-  <p class="sg-meta">Persona de inteligência artificial{% if autor.funcao %} · {{ autor.funcao }}{% endif %}.</p>
-  {% if autor.bio %}<p class="sg-lede">{{ autor.bio }}</p>{% endif %}
+  {% if autor.bio %}<p class="sg-lede">{{ autor.bio }}</p>{% else %}<p class="sg-meta">Persona de inteligência artificial{% if autor.funcao %} · {{ autor.funcao }}{% endif %}.</p>{% endif %}
   {% if not autor.ativo %}<p class="sg-meta">Crédito histórico: esta persona não está ativa.</p>{% endif %}
   <p><a href="{% url 'noticias:home' %}">Voltar às notícias →</a></p>
 </section>
