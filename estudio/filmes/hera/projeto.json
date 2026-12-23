@@ -191,99 +191,99 @@
    "pasta": "videos",
    "arquivo": "batida/saida/d-queda-v4.mp4",
    "sha256": "909b143d05c76ffdc848fcc3f1600ca078a0df02bcf8d86cbb3b34b61ec6c33b",
-   "origem": "cena em 3D filmada pelo Estúdio para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "videos:sonda/saida/sonda-v2.mp4",
    "pasta": "videos",
    "arquivo": "sonda/saida/sonda-v2.mp4",
    "sha256": "a0d3f07663e78eda0a1d2cccf8d8dbcfec0f1d28a9f458a08526f61417ab3f20",
-   "origem": "cena em 3D filmada pelo Estúdio para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "videos:cratera/saida/cratera-v2.mp4",
    "pasta": "videos",
    "arquivo": "cratera/saida/cratera-v2.mp4",
    "sha256": "d01da4dda63dc8cbda51a531ff25e33bd20c3b7e57ee9c226540590973aa2af1",
-   "origem": "cena em 3D filmada pelo Estúdio para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-1.wav",
    "pasta": "voz",
    "arquivo": "cena-1.wav",
    "sha256": "e9d9f60202e748de95c415d4d0364bed3d175d416a21a0fe52e905965b877029",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-2.wav",
    "pasta": "voz",
    "arquivo": "cena-2.wav",
    "sha256": "397dc7ec33cee093813b61421efd1d1d9cbcb9e00058d34807832b530646eec6",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-3.wav",
    "pasta": "voz",
    "arquivo": "cena-3.wav",
    "sha256": "38569a0e500a68835a0b70e7128d76f518fe60fb1773ffeda0c1ea96e5b526bd",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-4.wav",
    "pasta": "voz",
    "arquivo": "cena-4.wav",
    "sha256": "9bcf8a20d205a2478fc3a0f9473b7a51808a554a48f808204ed5401415be88c1",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-5.wav",
    "pasta": "voz",
    "arquivo": "cena-5.wav",
    "sha256": "ec492900f6968d02fed126e23d534f746470428014846bbad61f25162711142e",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-6.wav",
    "pasta": "voz",
    "arquivo": "cena-6.wav",
    "sha256": "bd36394feac9345d12841e1fa77164d6e584fca46cd931b9f2e31ef4ec080bd4",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-7.wav",
    "pasta": "voz",
    "arquivo": "cena-7.wav",
    "sha256": "914ce287c9d5d7afb191b3305d0ef143a3fe47527870aa5565d8f32418396cb5",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   {
    "id": "voz:cena-8.wav",
    "pasta": "voz",
    "arquivo": "cena-8.wav",
    "sha256": "44629f4f28843e45b04ea1a4c13f822b8ef2ea4e1cbd0c41aaa0bb45cbc8a245",
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   }
  ],
  "cenas": [

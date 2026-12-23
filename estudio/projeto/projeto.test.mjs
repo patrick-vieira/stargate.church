@@ -76,7 +76,7 @@ test("origem e licença só pesam na gravação final", () => {
   const p = projeto();
   p.ativos[0].origem = "";
   assert.deepEqual(validar(p, somar), []);
-  recusa(q => { q.ativos[0].origem = ""; }, /^Cenas 3B, 3C: .*sem origem e sem licença/, { final: true });
+  recusa(q => { q.ativos[0].origem = q.ativos[0].licenca = ""; }, /^Cenas 3B, 3C: .*sem origem e sem licença/, { final: true });
 });
 
 test("diz todos os erros de uma vez", () => {

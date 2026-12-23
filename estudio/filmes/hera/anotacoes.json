@@ -167,59 +167,59 @@
  ],
  "ativos": {
   "videos:batida/saida/d-queda-v4.mp4": {
-   "origem": "cena em 3D filmada pelo Estúdio para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "videos:sonda/saida/sonda-v2.mp4": {
-   "origem": "cena em 3D filmada pelo Estúdio para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "videos:cratera/saida/cratera-v2.mp4": {
-   "origem": "cena em 3D filmada pelo Estúdio para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-1.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-2.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-3.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-4.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-5.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-6.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-7.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   },
   "voz:cena-8.wav": {
-   "origem": "narração gravada para este filme",
-   "licenca": "",
-   "autor": ""
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
   }
  },
  "textos": {
