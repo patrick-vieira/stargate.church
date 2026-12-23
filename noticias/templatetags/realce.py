@@ -20,3 +20,16 @@ def realce(titulo):
 def sem_realce(titulo):
     """O título sem os asteriscos de realce (para <title>, cards, etc.)."""
     return _REALCE.sub(r"\1", str(titulo))
+
+
+@register.filter
+def inicio_do_nome(nome):
+    """O nome sem a última palavra, com o espaço final (vazio se for uma só)."""
+    inicio, espaco, _ = str(nome).strip().rpartition(" ")
+    return f"{inicio}{espaco}"
+
+
+@register.filter
+def ultima_palavra(nome):
+    """A última palavra do nome, que fica colada ao aviso de IA."""
+    return str(nome).strip().rpartition(" ")[2]
