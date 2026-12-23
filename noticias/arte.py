@@ -151,6 +151,15 @@ ARTES = (
         ),
         origem="Gerada por IA",
     ),
+    ArtePropria(
+        slug="alphagenome-preve-efeitos-de-variantes-do-dna",
+        alt=(
+            "Ilustração: dupla hélice de DNA dourada sobre fundo verde acinzentado, "
+            "aberta no meio. Ali se veem cinco pares de letras, em blocos creme e "
+            "verde-escuros; um só bloco, no par do centro, é vermelho."
+        ),
+        origem="Gerada por IA",
+    ),
 )
 
 
