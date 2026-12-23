@@ -1,0 +1,957 @@
+{
+ "versao": 1,
+ "revisao": 0,
+ "id": "hera",
+ "titulo": "Hera",
+ "marca": {
+  "nome": "Stargate",
+  "letras": {
+   "fonte": "PlayfairDisplay-latin.ttf",
+   "cor": "#F3E9D2",
+   "tamanho": 64,
+   "base_acima_da_legenda_px": 820,
+   "fade_s": 0.2
+  },
+  "voz_lufs": -18
+ },
+ "fps": 30,
+ "formatos": [
+  {
+   "largura": 1920,
+   "altura": 1080
+  }
+ ],
+ "fatos": [
+  {
+   "id": 1,
+   "afirmacao": "Em 26 de setembro de 2022, a DART bateu de propósito em Dimorphos.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "On 26 September 2022 Dimorphos entered the history books when NASA’s DART spacecraft deliberately impacted it",
+   "conferido_por": ""
+  },
+  {
+   "id": 2,
+   "afirmacao": "Nenhum dos dois asteroides ameaçava a Terra.",
+   "fonte": "NASA, «NASA’s DART Mission Hits Asteroid in First-Ever Planetary Defense Test»",
+   "url": "https://www.nasa.gov/news-release/nasas-dart-mission-hits-asteroid-in-first-ever-planetary-defense-test/",
+   "data": "2022-09-26",
+   "trecho": "Neither asteroid poses a threat to Earth.",
+   "conferido_por": ""
+  },
+  {
+   "id": 3,
+   "afirmacao": "Era um teste de defesa planetária.",
+   "fonte": "ESA, «Hera spacecraft in ‘rectangular orbit’ around target asteroids»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-spacecraft-in-rectangular-orbit-around-target-asteroids",
+   "data": "2026-11-11",
+   "trecho": "Dimorphos became the subject of a grand-scale planetary defence experiment",
+   "conferido_por": ""
+  },
+  {
+   "id": 4,
+   "afirmacao": "Dimorphos tem 151 m e dá voltas em torno de Didymos, de 730 m, a cerca de um quilômetro.",
+   "fonte": "ESA, «Hera closes in on worldlet in motion»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion",
+   "data": "2026-12-17",
+   "trecho": "The smaller 151-m diameter Dimorphos orbits about a kilometre away from the 730-m-diameter Didymos main body",
+   "conferido_por": ""
+  },
+  {
+   "id": 8,
+   "afirmacao": "A DART, da NASA, bateu a 6,1 km/s («mais de seis quilômetros por segundo»).",
+   "fonte": "ESA, «Hera spacecraft in ‘rectangular orbit’ around target asteroids»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-spacecraft-in-rectangular-orbit-around-target-asteroids",
+   "data": "2026-11-11",
+   "trecho": "NASA’s 580-kg DART spacecraft impacted the smaller asteroid at a velocity of 6.1 km/s",
+   "conferido_por": ""
+  },
+  {
+   "id": 10,
+   "afirmacao": "Antes, a volta de Dimorphos levava 11 h 55 min («quase doze horas»).",
+   "fonte": "NASA, «NASA Confirms DART Mission Impact Changed Asteroid’s Motion in Space»",
+   "url": "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+   "data": "2022-10-11",
+   "trecho": "it took Dimorphos 11 hours and 55 minutes to orbit its larger parent asteroid, Didymos",
+   "conferido_por": ""
+  },
+  {
+   "id": 11,
+   "afirmacao": "A volta ficou 33 minutos mais curta e leva 11 h 22 min.",
+   "fonte": "NASA, «NASA Study: Asteroid’s Orbit, Shape Changed After DART Impact»",
+   "url": "https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/",
+   "data": "2024-03-19",
+   "trecho": "finally settling at 11 hours, 22 minutes, and 3 seconds per orbit – 33 minutes and 15 seconds less time than before impact",
+   "conferido_por": ""
+  },
+  {
+   "id": 12,
+   "afirmacao": "Foi a primeira vez que a humanidade mudou de propósito o movimento de um corpo celeste.",
+   "fonte": "NASA, «NASA Confirms DART Mission Impact Changed Asteroid’s Motion in Space»",
+   "url": "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+   "data": "2022-10-11",
+   "trecho": "This marks humanity’s first time purposely changing the motion of a celestial object",
+   "conferido_por": ""
+  },
+  {
+   "id": 13,
+   "afirmacao": "Os telescópios mediram a mudança da órbita, mas não se sabia o que tinha acontecido com Dimorphos.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "while telescopes on Earth measured the orbit change, one fundamental question remained unanswered: what had actually happened to Dimorphos?",
+   "conferido_por": ""
+  },
+  {
+   "id": 14,
+   "afirmacao": "A Hera, da ESA, chegou em 2026, quatro anos depois da batida.",
+   "fonte": "ESA, «Hera spacecraft in ‘rectangular orbit’ around target asteroids»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-spacecraft-in-rectangular-orbit-around-target-asteroids",
+   "data": "2026-11-11",
+   "trecho": "The European Space Agency’s Hera mission for planetary defence has arrived at its target asteroids.",
+   "conferido_por": ""
+  },
+  {
+   "id": 17,
+   "afirmacao": "O lado atingido ficou achatado numa cratera do tamanho de um estádio, que ocupa toda a largura do asteroide.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "The face struck by DART has been flattened into an impact crater the size of a sports stadium, which extends across the asteroid’s entire width.",
+   "conferido_por": ""
+  },
+  {
+   "id": 18,
+   "afirmacao": "Dimorphos agora gira de forma caótica.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "now has one face flattened with a stadium-sized crater and is tumbling chaotically",
+   "conferido_por": ""
+  },
+  {
+   "id": 19,
+   "afirmacao": "A Hera observou centenas de pedras em volta dos dois asteroides.",
+   "fonte": "ESA, «Hera asteroid mission versus boulders: what next?»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-asteroid-mission-versus-boulders-what-next",
+   "data": "2026-12-21",
+   "trecho": "Hera has observed hundreds of boulders moving around these two asteroids",
+   "conferido_por": ""
+  },
+  {
+   "id": 20,
+   "afirmacao": "Ainda não se sabe se as pedras vieram da batida.",
+   "fonte": "ESA, «Hera asteroid mission versus boulders: what next?»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-asteroid-mission-versus-boulders-what-next",
+   "data": "2026-12-21",
+   "trecho": "Whether the boulders are associated with DART’s impact is uncertain for now",
+   "conferido_por": ""
+  },
+  {
+   "id": 22,
+   "afirmacao": "Falta medir a massa de Dimorphos e conhecer a estrutura interna.",
+   "fonte": "ESA, kit de imprensa da Hera (novembro de 2026)",
+   "url": "https://media.esa.int/global/public/common/misc/2026/11/hera-media-kit-november-2026-updated-1795619216.pdf",
+   "data": "2026-11",
+   "trecho": "1. What is the mass of Dimorphos? 2. How is it internally structured?",
+   "conferido_por": ""
+  },
+  {
+   "id": 23,
+   "afirmacao": "Os dados da Hera ajudam a transformar a experiência em técnica que poderia ser usada, se necessário.",
+   "fonte": "ESA, «Hera asteroid mission versus boulders: what next?»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-asteroid-mission-versus-boulders-what-next",
+   "data": "2026-12-21",
+   "trecho": "will turn the kinetic impact method of asteroid deflection from a grand-scale experiment to a well-understood technique that could be employed for real if necessary",
+   "conferido_por": ""
+  },
+  {
+   "id": 24,
+   "afirmacao": "O objetivo é tornar o desvio de asteroides confiável.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "making asteroid deflection a reliable tool for protecting our planet",
+   "conferido_por": ""
+  },
+  {
+   "id": 25,
+   "afirmacao": "A gravidade ali é baixíssima, e a Hera não orbita do modo tradicional.",
+   "fonte": "ESA, «Hera closes in on worldlet in motion»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion",
+   "data": "2026-12-17",
+   "trecho": "Because the gravity fields of the asteroids are so low, Hera cannot orbit in the traditional sense",
+   "conferido_por": ""
+  }
+ ],
+ "ativos": [
+  {
+   "id": "videos:batida/saida/d-queda-v4.mp4",
+   "pasta": "videos",
+   "arquivo": "batida/saida/d-queda-v4.mp4",
+   "sha256": "909b143d05c76ffdc848fcc3f1600ca078a0df02bcf8d86cbb3b34b61ec6c33b",
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "videos:sonda/saida/sonda-v2.mp4",
+   "pasta": "videos",
+   "arquivo": "sonda/saida/sonda-v2.mp4",
+   "sha256": "a0d3f07663e78eda0a1d2cccf8d8dbcfec0f1d28a9f458a08526f61417ab3f20",
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "videos:cratera/saida/cratera-v2.mp4",
+   "pasta": "videos",
+   "arquivo": "cratera/saida/cratera-v2.mp4",
+   "sha256": "d01da4dda63dc8cbda51a531ff25e33bd20c3b7e57ee9c226540590973aa2af1",
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-1.wav",
+   "pasta": "voz",
+   "arquivo": "cena-1.wav",
+   "sha256": "e9d9f60202e748de95c415d4d0364bed3d175d416a21a0fe52e905965b877029",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-2.wav",
+   "pasta": "voz",
+   "arquivo": "cena-2.wav",
+   "sha256": "397dc7ec33cee093813b61421efd1d1d9cbcb9e00058d34807832b530646eec6",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-3.wav",
+   "pasta": "voz",
+   "arquivo": "cena-3.wav",
+   "sha256": "38569a0e500a68835a0b70e7128d76f518fe60fb1773ffeda0c1ea96e5b526bd",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-4.wav",
+   "pasta": "voz",
+   "arquivo": "cena-4.wav",
+   "sha256": "9bcf8a20d205a2478fc3a0f9473b7a51808a554a48f808204ed5401415be88c1",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-5.wav",
+   "pasta": "voz",
+   "arquivo": "cena-5.wav",
+   "sha256": "ec492900f6968d02fed126e23d534f746470428014846bbad61f25162711142e",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-6.wav",
+   "pasta": "voz",
+   "arquivo": "cena-6.wav",
+   "sha256": "bd36394feac9345d12841e1fa77164d6e584fca46cd931b9f2e31ef4ec080bd4",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-7.wav",
+   "pasta": "voz",
+   "arquivo": "cena-7.wav",
+   "sha256": "914ce287c9d5d7afb191b3305d0ef143a3fe47527870aa5565d8f32418396cb5",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  {
+   "id": "voz:cena-8.wav",
+   "pasta": "voz",
+   "arquivo": "cena-8.wav",
+   "sha256": "44629f4f28843e45b04ea1a4c13f822b8ef2ea4e1cbd0c41aaa0bb45cbc8a245",
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  }
+ ],
+ "cenas": [
+  {
+   "id": "1A",
+   "titulo": "Plano 1A",
+   "inicio": 0,
+   "duracao": 4,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1b2538",
+    "frase": "Dimorphos inteiro e intacto, tão perto que não cabe na tela. Recuo lento.",
+    "ficha": "ficha 1"
+   },
+   "textos": [
+    {
+     "texto": "2022",
+     "entrada": 0.5,
+     "saida": 3.8,
+     "ancora": "baixo",
+     "fatos": [
+      1
+     ]
+    },
+    {
+     "texto": "Ilustração",
+     "entrada": 0.5,
+     "saida": 4,
+     "ancora": "canto",
+     "nao_afirma": true
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-1.wav",
+     "texto": "Em dois mil e vinte e dois, batemos num asteroide. De propósito. Ele não ameaçava a Terra. Era um teste.",
+     "fatos": [
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1B",
+   "titulo": "Plano 1B",
+   "inicio": 4,
+   "duracao": 6.166667,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1b2538",
+    "frase": "Por cima do ombro da pedra, um ponto creme parado no céu, que só cresce.",
+    "ficha": "ficha 1"
+   },
+   "textos": [
+    {
+     "texto": "De propósito",
+     "entrada": 0.2,
+     "saida": 2.2,
+     "ancora": "baixo",
+     "fatos": [
+      1
+     ]
+    },
+    {
+     "texto": "Sem risco para a Terra",
+     "entrada": 2.5,
+     "saida": 5.2,
+     "ancora": "baixo",
+     "fatos": [
+      2
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "2",
+   "titulo": "Plano 2",
+   "inicio": 10.166667,
+   "duracao": 7.8,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1a2740",
+    "frase": "O fio traça a volta da lua; surge Didymos, quase cinco vezes maior.",
+    "ficha": "ficha 2"
+   },
+   "textos": [
+    {
+     "texto": "Dimorphos · 151 m",
+     "entrada": 1.933333,
+     "saida": 3.933333,
+     "ancora": "baixo",
+     "fatos": [
+      4
+     ]
+    },
+    {
+     "texto": "Didymos · 730 m",
+     "entrada": 4.133333,
+     "saida": 7.133333,
+     "ancora": "baixo",
+     "fatos": [
+      4
+     ]
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-2.wav",
+     "texto": "O alvo, a pequena lua Dimorphos, gira em torno de Didymos, um asteroide maior.",
+     "fatos": [
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3A",
+   "titulo": "Plano 3A",
+   "inicio": 17.966667,
+   "duracao": 2.033333,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1d2a44",
+    "frase": "A DART de três quartos, com a pedra na mira.",
+    "ficha": "AJUSTE: gravar 61 quadros antes do quadro 0 da queda"
+   },
+   "textos": [
+    {
+     "texto": "DART · NASA",
+     "entrada": 0.833333,
+     "saida": 2.933333,
+     "ancora": "baixo",
+     "fatos": [
+      8
+     ]
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-3.wav",
+     "texto": "A sonda DART, da NASA, chegou a mais de seis quilômetros por segundo.",
+     "fatos": [
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3B",
+   "titulo": "Plano 3B",
+   "inicio": 20,
+   "duracao": 3.6,
+   "motor": "arquivo",
+   "conteudo": {
+    "ativo": "videos:batida/saida/d-queda-v4.mp4",
+    "trecho": [
+     0,
+     3.6
+    ]
+   },
+   "som": {
+    "ganho_db": 0
+   },
+   "textos": [
+    {
+     "texto": "6,1 km/s",
+     "entrada": 1.3,
+     "saida": 3.4,
+     "ancora": "baixo",
+     "fatos": [
+      8
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "3C",
+   "titulo": "Plano 3C",
+   "inicio": 23.6,
+   "duracao": 0.9,
+   "motor": "arquivo",
+   "conteudo": {
+    "ativo": "videos:batida/saida/d-queda-v4.mp4",
+    "trecho": [
+     3.6,
+     4.5
+    ]
+   },
+   "som": {
+    "ganho_db": 0
+   },
+   "textos": [],
+   "falas": []
+  },
+  {
+   "id": "4A",
+   "titulo": "Plano 4A",
+   "inicio": 24.5,
+   "duracao": 2.566667,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#18243a",
+    "frase": "O par inteiro, pequeno; um leque miúdo de tijolo; a onda corre pelo fio.",
+    "ficha": "ficha 3"
+   },
+   "textos": [],
+   "falas": []
+  },
+  {
+   "id": "4B",
+   "titulo": "Plano 4B",
+   "inicio": 27.066667,
+   "duracao": 6.633333,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#18243a",
+    "frase": "O fio se desenrola numa reta com marcas de hora; a ponta recua 4,6%.",
+    "ficha": "ficha 3"
+   },
+   "textos": [
+    {
+     "texto": "Antes: 11 h 55 min",
+     "entrada": 0.933333,
+     "saida": 3.533333,
+     "ancora": "baixo",
+     "fatos": [
+      10
+     ]
+    },
+    {
+     "texto": "Depois: 11 h 22 min\n33 min a menos",
+     "entrada": 4.133333,
+     "saida": 6.633333,
+     "ancora": "baixo",
+     "fatos": [
+      11
+     ]
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-4.wav",
+     "texto": "Cada volta levava quase doze horas. Agora leva trinta e três minutos a menos. Pela primeira vez, mudamos de propósito o movimento de um corpo celeste.",
+     "fatos": [
+      10,
+      11,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4C",
+   "titulo": "Plano 4C",
+   "inicio": 33.7,
+   "duracao": 6.566667,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#18243a",
+    "frase": "De cima: o sulco da volta antiga e, por dentro, o fio da nova.",
+    "ficha": "ficha 3"
+   },
+   "textos": [
+    {
+     "texto": "A primeira vez, de propósito",
+     "entrada": 0.3,
+     "saida": 4.3,
+     "ancora": "baixo",
+     "fatos": [
+      12
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "5A",
+   "titulo": "Plano 5A",
+   "inicio": 40.266667,
+   "duracao": 3.466667,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1b2c48",
+    "frase": "Dimorphos com o lado atingido virado para longe de nós.",
+    "ficha": "ficha 3"
+   },
+   "textos": [
+    {
+     "texto": "O que aconteceu aqui?",
+     "entrada": 0.333333,
+     "saida": 3.233333,
+     "ancora": "baixo",
+     "nao_afirma": true
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-5.wav",
+     "texto": "Faltava saber o que aconteceu com o asteroide. Quatro anos depois, a sonda europeia Hera foi ver de perto.",
+     "fatos": [
+      13,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5B",
+   "titulo": "Plano 5B",
+   "inicio": 43.733333,
+   "duracao": 3.6,
+   "motor": "arquivo",
+   "conteudo": {
+    "ativo": "videos:sonda/saida/sonda-v2.mp4",
+    "trecho": [
+     0,
+     3.6
+    ]
+   },
+   "som": {
+    "ganho_db": -7
+   },
+   "textos": [
+    {
+     "texto": "Quatro anos depois",
+     "entrada": 0.066667,
+     "saida": 2.166667,
+     "ancora": "baixo",
+     "fatos": [
+      14
+     ]
+    },
+    {
+     "texto": "2026 · Hera, da ESA",
+     "entrada": 2.366667,
+     "saida": 4.766667,
+     "ancora": "baixo",
+     "fatos": [
+      14
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "5C",
+   "titulo": "Plano 5C",
+   "inicio": 47.333333,
+   "duracao": 2.7,
+   "motor": "arquivo",
+   "conteudo": {
+    "ativo": "videos:sonda/saida/sonda-v2.mp4",
+    "trecho": [
+     3.6,
+     6.3
+    ]
+   },
+   "som": {
+    "ganho_db": -7
+   },
+   "textos": [],
+   "falas": []
+  },
+  {
+   "id": "6A",
+   "titulo": "Plano 6A",
+   "inicio": 50.033333,
+   "duracao": 3,
+   "motor": "arquivo",
+   "conteudo": {
+    "ativo": "videos:cratera/saida/cratera-v2.mp4",
+    "trecho": [
+     0,
+     3
+    ],
+    "cor": {
+     "ponto": 0.6667,
+     "joelho": 0.6,
+     "aquecer": {
+      "r": 0.06,
+      "b": -0.06
+     },
+     "mascara_rocha_lisa": {
+      "de_s": 1.3,
+      "ate_s": 2.4,
+      "x": [
+       1200,
+       1920
+      ],
+      "y": [
+       400,
+       1080
+      ],
+      "escurece": 0.7
+     }
+    }
+   },
+   "som": {
+    "ganho_db": -3
+   },
+   "textos": [
+    {
+     "texto": "Ilustração: voo imaginado",
+     "entrada": 0.266667,
+     "saida": 2.966667,
+     "ancora": "baixo",
+     "nao_afirma": true
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-6.wav",
+     "texto": "O lado atingido ficou achatado. Virou uma cratera do tamanho de um estádio, de uma borda à outra do asteroide. E Dimorphos agora gira de forma caótica.",
+     "fatos": [
+      17,
+      18
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6B",
+   "titulo": "Plano 6B",
+   "inicio": 53.033333,
+   "duracao": 3.8,
+   "motor": "arquivo",
+   "conteudo": {
+    "ativo": "videos:cratera/saida/cratera-v2.mp4",
+    "trecho": [
+     3,
+     6.8
+    ],
+    "cor": {
+     "ponto": 0.6667,
+     "joelho": 0.6,
+     "aquecer": {
+      "r": 0.06,
+      "b": -0.06
+     },
+     "mascara_rocha_lisa": {
+      "de_s": 1.3,
+      "ate_s": 2.4,
+      "x": [
+       1200,
+       1920
+      ],
+      "y": [
+       400,
+       1080
+      ],
+      "escurece": 0.7
+     }
+    }
+   },
+   "som": {
+    "ganho_db": -3
+   },
+   "textos": [
+    {
+     "texto": "Do tamanho de um estádio",
+     "entrada": 0.366667,
+     "saida": 3.666667,
+     "ancora": "baixo",
+     "fatos": [
+      17
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "7A",
+   "titulo": "Plano 7A",
+   "inicio": 56.833333,
+   "duracao": 7.133333,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#161f33",
+    "frase": "Dimorphos inteiro tomba sem ritmo; o fio dele segue firme.",
+    "ficha": "ficha 4"
+   },
+   "textos": [
+    {
+     "texto": "De uma borda à outra",
+     "entrada": 0.066667,
+     "saida": 2.066667,
+     "ancora": "baixo",
+     "fatos": [
+      17
+     ]
+    },
+    {
+     "texto": "Agora gira de forma caótica",
+     "entrada": 2.366667,
+     "saida": 5.666667,
+     "ancora": "baixo",
+     "fatos": [
+      18
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "7B",
+   "titulo": "Plano 7B",
+   "inicio": 63.966667,
+   "duracao": 6.433333,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#161f33",
+    "frase": "Centenas de pedras em volta dos dois asteroides.",
+    "ficha": "ficha 4"
+   },
+   "textos": [
+    {
+     "texto": "Centenas de pedras",
+     "entrada": 0.633333,
+     "saida": 2.933333,
+     "ancora": "baixo",
+     "fatos": [
+      19
+     ]
+    },
+    {
+     "texto": "Vieram da batida?\nAinda não se sabe",
+     "entrada": 3.133333,
+     "saida": 6.333333,
+     "ancora": "baixo",
+     "fatos": [
+      20
+     ]
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-7.wav",
+     "texto": "Em volta, centenas de pedras. Vieram da batida? Ainda não se sabe. Falta também medir a massa e olhar por dentro.",
+     "fatos": [
+      19,
+      20,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "7C",
+   "titulo": "Plano 7C",
+   "inicio": 70.4,
+   "duracao": 4.4,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#161f33",
+    "frase": "A sombra cobre Dimorphos; resta um contorno branco, aberto.",
+    "ficha": "ficha 4"
+   },
+   "textos": [
+    {
+     "texto": "Massa: ?",
+     "entrada": 0.8,
+     "saida": 4.2,
+     "ancora": "acima",
+     "fatos": [
+      22
+     ]
+    },
+    {
+     "texto": "Interior: ?",
+     "entrada": 1.9,
+     "saida": 4.2,
+     "ancora": "baixo",
+     "fatos": [
+      22
+     ]
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "8A",
+   "titulo": "Plano 8A",
+   "inicio": 74.8,
+   "duracao": 8.2,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1c2a46",
+    "frase": "De perto, o vão entre o sulco antigo e o fio novo, com a lua passando.",
+    "ficha": "ficha 5"
+   },
+   "textos": [
+    {
+     "texto": "De experiência a técnica confiável",
+     "entrada": 1.5,
+     "saida": 6.7,
+     "ancora": "baixo",
+     "fatos": [
+      23,
+      24
+     ]
+    }
+   ],
+   "falas": [
+    {
+     "ativo": "voz:cena-8.wav",
+     "texto": "Entender esse teste ajuda a criar uma técnica confiável, se um dia for preciso desviar um asteroide. Como a Hera voa quase sem gravidade? A resposta está nesta matéria.",
+     "fatos": [
+      23,
+      24,
+      25
+     ]
+    }
+   ]
+  },
+  {
+   "id": "8B",
+   "titulo": "Plano 8B",
+   "inicio": 83,
+   "duracao": 2.7,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1c2a46",
+    "frase": "A Hera percorre um laço em forma de gravata-borboleta, ao lado do par.",
+    "ficha": "ficha 5"
+   },
+   "textos": [
+    {
+     "texto": "Como ela voa?",
+     "entrada": 0.3,
+     "saida": 2.6,
+     "ancora": "baixo",
+     "nao_afirma": true
+    }
+   ],
+   "falas": []
+  },
+  {
+   "id": "8C",
+   "titulo": "Plano 8C",
+   "inicio": 85.7,
+   "duracao": 4,
+   "motor": "cartao",
+   "conteudo": {
+    "azul": "#1c2a46",
+    "frase": "O fio desce e sai pela borda de baixo, no meio da tela.",
+    "ficha": "ficha 5"
+   },
+   "textos": [
+    {
+     "texto": "A resposta está nesta matéria",
+     "entrada": 0.2,
+     "saida": 4,
+     "ancora": "acima",
+     "nao_afirma": true
+    },
+    {
+     "texto": "Ilustração com base em dados da ESA e da NASA",
+     "entrada": 1.7,
+     "saida": 4,
+     "ancora": "baixo",
+     "nao_afirma": true
+    }
+   ],
+   "falas": []
+  }
+ ]
+}

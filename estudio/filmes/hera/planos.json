@@ -1,5 +1,5 @@
 {
- "comentario": "Fonte única do filme. Quadros a 30 fps. Para trocar um cartão por uma cena: troque \"cartao\" por \"arquivo\"+\"trecho\"+\"ganho_db\" (veja o LEIA-ME.md do Estúdio). Fonte: relativa à pasta de fontes. Vídeos e voz: relativos às pastas da configuração.",
+ "comentario": "Fonte do filme. A montagem lê o projeto.json: depois de mudar este arquivo, converta com «node projeto/converter.mjs --filme=hera». Quadros a 30 fps. Para trocar um cartão por uma cena: troque \"cartao\" por \"arquivo\"+\"trecho\"+\"ganho_db\" (veja o LEIA-ME.md do Estúdio). Fonte: relativa à pasta de fontes. Vídeos e voz: relativos às pastas da configuração.",
  "fps": 30,
  "largura": 1920,
  "altura": 1080,

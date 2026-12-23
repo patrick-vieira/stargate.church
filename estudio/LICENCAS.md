@@ -27,3 +27,10 @@ THE SOFTWARE.
 ## Fontes
 
 Nenhuma fonte é copiada para esta pasta. A Fraunces do site (com a licença OFL) está em `static/fonts/fraunces/`.
+
+## Filme da Hera
+
+- **Vídeos e sons:** próprios, feitos por programa. Os sons são sintetizados. São obra própria do Stargate, sem licença pública de uso.
+- **Voz:** voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026. A gravação é própria do Stargate, sem licença pública de uso. O [modelo](https://huggingface.co/openbmb/VoxCPM2) e o [código](https://github.com/OpenBMB/VoxCPM) são Apache-2.0 (lidos em 23/12/2026). O cartão do modelo proíbe falsa identidade, fraude e desinformação, e pede: «AI-generated content should be clearly labeled». Por isso a página que publicar o filme diz que a voz é sintética.
+- **ESA e NASA:** nenhum vídeo, foto, som ou logotipo delas está no filme nem nesta pasta. Delas vêm fatos e números, com link, data e um trecho curto citado em `filmes/hera/`. As duas não participaram do filme e não o endossam. Termos, lidos em 23/12/2026: [ESA](https://www.esa.int/terms-and-conditions) e [NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/). Quem quiser pôr material delas aqui lê esses termos antes e registra a licença daquele arquivo.
+- **Letras:** a Fraunces do site, sob OFL, está em `static/fonts/fraunces/`. O corte de exemplo usa hoje outra, a Playfair Display (`PlayfairDisplay-latin.ttf`, fora do git); a licença dela não está registrada neste repositório.

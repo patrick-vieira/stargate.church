@@ -41,7 +41,8 @@ Os comandos abaixo rodam de dentro de `estudio/`.
 | `naves/` | a sonda Hera (`hera/`) e a DART (`dart.mjs`) |
 | `exemplo/` | uma cena pronta com o mundo da Hera |
 | `montagem/` | `montar.mjs` e `medir.mjs` |
-| `filmes/<filme>/` | o `planos.json`: fonte única do filme |
+| `projeto/` | o formato do `projeto.json`, o conversor, o validador e as revisões |
+| `filmes/<filme>/` | o filme em dados: `planos.json`, `anotacoes.json` e o `projeto.json` gerado |
 
 O que em `motor/` e `montagem/` ainda serve só à Hera:
 - `motor/papel.mjs`: a textura, a luz e as cores servem a tudo; a deformação do golpe (`DEFORMA`, usada por `materialPapel`) é da batida da Hera.
@@ -105,13 +106,38 @@ O servidor é o de `mundos/hera/servir.mjs` (`servirHera`): entrega `estudio/` e
     node montagem/montar.mjs --sem-letras "$(node configuracao.mjs saidas)/trabalho/sem-letras.mp4"
     node montagem/medir.mjs                       # depois dos dois acima: medidas.md e folha de quadros
 
-`--filme=<nome>` escolhe o filme (padrão `hera`). Rodar de novo dá o mesmo arquivo. No `planos.json`, vídeo é relativo a `videos`, voz a `voz` e a fonte das letras a `fontes`.
+`--filme=<nome>` escolhe o filme (padrão `hera`). Rodar de novo dá o mesmo arquivo. A montagem lê o projeto (veja abaixo) e só começa se ele for aceito; `--final` exige origem e licença, `--so-comandos` mostra os comandos sem rodar. O `medir.mjs` ainda lê o `planos.json`. No projeto, vídeo é relativo a `videos`, voz a `voz` e a fonte das letras a `fontes`.
 
-**Trocar um cartão por uma cena pronta:** grave a cena com a duração exata do plano (`ini` e `fim`, em quadros); apague o bloco `cartao` e escreva `"arquivo": "<pasta>/<cena>.mp4", "trecho": [0, N], "ganho_db": -7` (N = `fim` − `ini`; na Hera: batida 0, sonda −7, cratera −3). Para a cor da cratera, some `"cor": "cratera"`. O gravador de cenas ainda não está no repositório: até ele entrar, o plano fica com o cartão liso ou recebe um MP4 gravado por outro meio, na duração exata.
+**Trocar um cartão por uma cena pronta:** grave a cena com a duração exata do plano (`ini` e `fim`, em quadros); apague o bloco `cartao` e escreva `"arquivo": "<pasta>/<cena>.mp4", "trecho": [0, N], "ganho_db": -7` (N = `fim` − `ini`; na Hera: batida 0, sonda −7, cratera −3). Para a cor da cratera, some `"cor": "cratera"`. Depois, converta de novo. O gravador de cenas ainda não está no repositório: até ele entrar, o plano fica com o cartão liso ou recebe um MP4 gravado por outro meio, na duração exata.
 
 **Fonte das letras:** o site usa a Fraunces (`static/fonts/fraunces/`, em `woff2`). O ffmpeg 7.1 usado aqui **lê** esse `woff2` no `drawtext`. O corte da Hera continua na Playfair Display, dita em `letras.fonte`; trocar é decisão de quem decide o produto.
 
 Som: voz a −18 LUFS, sem música, limitador em −3 dBFS. Uma pessoa precisa ouvir.
+
+## O filme num arquivo: `projeto.json`
+
+`projeto { versao, revisao, id, titulo, marca, fps, formatos, fatos, ativos, cenas }`
+
+- Cada cena: `id`, `inicio` e `duracao` em segundos, `motor`, `conteudo`, `som`, `textos` e `falas`. Os tempos de dentro da cena partem do começo dela.
+- Motores: `arquivo` (`ativo`, `trecho`, `cor`) e `cartao` (`frase`, `azul`, `ficha`). `codigo3d` é só um nome reservado.
+- Texto e fala citam `fatos` ou levam `"nao_afirma": true` (pergunta, crédito).
+- Ativo: `pasta` (`videos` ou `voz`), `arquivo`, `sha256`, `origem`, `licenca`, `autor`. A fonte das letras fica em `marca.letras` e ainda não é conferida.
+
+**Converter** (junta o `planos.json` ao `anotacoes.json`, que traz fatos, falas e procedência, e soma os arquivos):
+
+    node projeto/converter.mjs --filme=hera
+
+**Validar** (diz todos os erros de uma vez):
+
+    node projeto/validar.mjs --filme=hera [--final]
+
+**Salvar uma revisão:** edite uma cópia e diga de qual revisão partiu (0 é o `projeto.json`).
+
+    node projeto/salvar.mjs --filme=hera --de=0 --autor=<quem> --frase="o que mudou" editado.json
+
+Cada salvamento é um arquivo novo em `filmes/<filme>/revisoes/` (fora do git). Se já houver revisão mais nova, nada é salvo. A montagem usa a mais nova; converter de novo não passa por cima dela.
+
+Testes: `node --test projeto/*.test.mjs`.
 
 ## Os passos de um filme, em ordem
 
@@ -125,7 +151,7 @@ Som: voz a −18 LUFS, sem música, limitador em −3 dBFS. Uma pessoa precisa o
 | 6. Pedir a aprovação, com quadros, prévias e leituras | quadros → «pode animar» ou ajuste | quem decide o produto | nenhum registrado |
 | 7. Prévia curta em movimento, para quem não leu o roteiro | quadro aprovado → prévia | leitor de fora e quem decide o produto | A régua se lia como desvio de rota, não como volta mais curta |
 | 8. Filmar a cena final, uma cena pesada por vez, pela trava | prévia → MP4 | quem decide o produto | A sonda parecia frear: câmera a 0,90 da velocidade da nave |
-| 9. Montar; falta cena? entra um cartão liso no lugar | cenas, voz, `planos.json` → MP4 | quem decide o produto vê antes de publicar | O corte de trabalho saiu com fonte diferente da do site |
+| 9. Montar; falta cena? entra um cartão liso no lugar | cenas, voz, `planos.json` → `projeto.json` (`node projeto/converter.mjs --filme=hera`) → MP4 | quem decide o produto vê antes de publicar | O corte de trabalho saiu com fonte diferente da do site |
 | 10. Som: voz a −18 LUFS, fundos por cena | montagem → som final | uma pessoa ouve | Pico em +0,1 dBFS |
 | 11. Conferir cortes, volumes e cor (`medir.mjs`); reler os fatos no dia de publicar | filme → `medidas.md`, folha | editorial | Fato «por medir» envelhece |
 

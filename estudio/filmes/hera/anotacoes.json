@@ -1,0 +1,414 @@
+{
+ "titulo": "Hera",
+ "marca": "Stargate",
+ "fatos": [
+  {
+   "id": 1,
+   "afirmacao": "Em 26 de setembro de 2022, a DART bateu de propósito em Dimorphos.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "On 26 September 2022 Dimorphos entered the history books when NASA’s DART spacecraft deliberately impacted it",
+   "conferido_por": ""
+  },
+  {
+   "id": 2,
+   "afirmacao": "Nenhum dos dois asteroides ameaçava a Terra.",
+   "fonte": "NASA, «NASA’s DART Mission Hits Asteroid in First-Ever Planetary Defense Test»",
+   "url": "https://www.nasa.gov/news-release/nasas-dart-mission-hits-asteroid-in-first-ever-planetary-defense-test/",
+   "data": "2022-09-26",
+   "trecho": "Neither asteroid poses a threat to Earth.",
+   "conferido_por": ""
+  },
+  {
+   "id": 3,
+   "afirmacao": "Era um teste de defesa planetária.",
+   "fonte": "ESA, «Hera spacecraft in ‘rectangular orbit’ around target asteroids»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-spacecraft-in-rectangular-orbit-around-target-asteroids",
+   "data": "2026-11-11",
+   "trecho": "Dimorphos became the subject of a grand-scale planetary defence experiment",
+   "conferido_por": ""
+  },
+  {
+   "id": 4,
+   "afirmacao": "Dimorphos tem 151 m e dá voltas em torno de Didymos, de 730 m, a cerca de um quilômetro.",
+   "fonte": "ESA, «Hera closes in on worldlet in motion»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion",
+   "data": "2026-12-17",
+   "trecho": "The smaller 151-m diameter Dimorphos orbits about a kilometre away from the 730-m-diameter Didymos main body",
+   "conferido_por": ""
+  },
+  {
+   "id": 8,
+   "afirmacao": "A DART, da NASA, bateu a 6,1 km/s («mais de seis quilômetros por segundo»).",
+   "fonte": "ESA, «Hera spacecraft in ‘rectangular orbit’ around target asteroids»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-spacecraft-in-rectangular-orbit-around-target-asteroids",
+   "data": "2026-11-11",
+   "trecho": "NASA’s 580-kg DART spacecraft impacted the smaller asteroid at a velocity of 6.1 km/s",
+   "conferido_por": ""
+  },
+  {
+   "id": 10,
+   "afirmacao": "Antes, a volta de Dimorphos levava 11 h 55 min («quase doze horas»).",
+   "fonte": "NASA, «NASA Confirms DART Mission Impact Changed Asteroid’s Motion in Space»",
+   "url": "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+   "data": "2022-10-11",
+   "trecho": "it took Dimorphos 11 hours and 55 minutes to orbit its larger parent asteroid, Didymos",
+   "conferido_por": ""
+  },
+  {
+   "id": 11,
+   "afirmacao": "A volta ficou 33 minutos mais curta e leva 11 h 22 min.",
+   "fonte": "NASA, «NASA Study: Asteroid’s Orbit, Shape Changed After DART Impact»",
+   "url": "https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/",
+   "data": "2024-03-19",
+   "trecho": "finally settling at 11 hours, 22 minutes, and 3 seconds per orbit – 33 minutes and 15 seconds less time than before impact",
+   "conferido_por": ""
+  },
+  {
+   "id": 12,
+   "afirmacao": "Foi a primeira vez que a humanidade mudou de propósito o movimento de um corpo celeste.",
+   "fonte": "NASA, «NASA Confirms DART Mission Impact Changed Asteroid’s Motion in Space»",
+   "url": "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+   "data": "2022-10-11",
+   "trecho": "This marks humanity’s first time purposely changing the motion of a celestial object",
+   "conferido_por": ""
+  },
+  {
+   "id": 13,
+   "afirmacao": "Os telescópios mediram a mudança da órbita, mas não se sabia o que tinha acontecido com Dimorphos.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "while telescopes on Earth measured the orbit change, one fundamental question remained unanswered: what had actually happened to Dimorphos?",
+   "conferido_por": ""
+  },
+  {
+   "id": 14,
+   "afirmacao": "A Hera, da ESA, chegou em 2026, quatro anos depois da batida.",
+   "fonte": "ESA, «Hera spacecraft in ‘rectangular orbit’ around target asteroids»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-spacecraft-in-rectangular-orbit-around-target-asteroids",
+   "data": "2026-11-11",
+   "trecho": "The European Space Agency’s Hera mission for planetary defence has arrived at its target asteroids.",
+   "conferido_por": ""
+  },
+  {
+   "id": 17,
+   "afirmacao": "O lado atingido ficou achatado numa cratera do tamanho de um estádio, que ocupa toda a largura do asteroide.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "The face struck by DART has been flattened into an impact crater the size of a sports stadium, which extends across the asteroid’s entire width.",
+   "conferido_por": ""
+  },
+  {
+   "id": 18,
+   "afirmacao": "Dimorphos agora gira de forma caótica.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "now has one face flattened with a stadium-sized crater and is tumbling chaotically",
+   "conferido_por": ""
+  },
+  {
+   "id": 19,
+   "afirmacao": "A Hera observou centenas de pedras em volta dos dois asteroides.",
+   "fonte": "ESA, «Hera asteroid mission versus boulders: what next?»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-asteroid-mission-versus-boulders-what-next",
+   "data": "2026-12-21",
+   "trecho": "Hera has observed hundreds of boulders moving around these two asteroids",
+   "conferido_por": ""
+  },
+  {
+   "id": 20,
+   "afirmacao": "Ainda não se sabe se as pedras vieram da batida.",
+   "fonte": "ESA, «Hera asteroid mission versus boulders: what next?»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-asteroid-mission-versus-boulders-what-next",
+   "data": "2026-12-21",
+   "trecho": "Whether the boulders are associated with DART’s impact is uncertain for now",
+   "conferido_por": ""
+  },
+  {
+   "id": 22,
+   "afirmacao": "Falta medir a massa de Dimorphos e conhecer a estrutura interna.",
+   "fonte": "ESA, kit de imprensa da Hera (novembro de 2026)",
+   "url": "https://media.esa.int/global/public/common/misc/2026/11/hera-media-kit-november-2026-updated-1795619216.pdf",
+   "data": "2026-11",
+   "trecho": "1. What is the mass of Dimorphos? 2. How is it internally structured?",
+   "conferido_por": ""
+  },
+  {
+   "id": 23,
+   "afirmacao": "Os dados da Hera ajudam a transformar a experiência em técnica que poderia ser usada, se necessário.",
+   "fonte": "ESA, «Hera asteroid mission versus boulders: what next?»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-asteroid-mission-versus-boulders-what-next",
+   "data": "2026-12-21",
+   "trecho": "will turn the kinetic impact method of asteroid deflection from a grand-scale experiment to a well-understood technique that could be employed for real if necessary",
+   "conferido_por": ""
+  },
+  {
+   "id": 24,
+   "afirmacao": "O objetivo é tornar o desvio de asteroides confiável.",
+   "fonte": "ESA, «Hera reveals stadium-sized asteroid crater from spacecraft impact»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact",
+   "data": "2026-11-25",
+   "trecho": "making asteroid deflection a reliable tool for protecting our planet",
+   "conferido_por": ""
+  },
+  {
+   "id": 25,
+   "afirmacao": "A gravidade ali é baixíssima, e a Hera não orbita do modo tradicional.",
+   "fonte": "ESA, «Hera closes in on worldlet in motion»",
+   "url": "https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-closes-in-on-worldlet-in-motion",
+   "data": "2026-12-17",
+   "trecho": "Because the gravity fields of the asteroids are so low, Hera cannot orbit in the traditional sense",
+   "conferido_por": ""
+  }
+ ],
+ "ativos": {
+  "videos:batida/saida/d-queda-v4.mp4": {
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "videos:sonda/saida/sonda-v2.mp4": {
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "videos:cratera/saida/cratera-v2.mp4": {
+   "origem": "cena em 3D feita por programa para este filme; não contém imagem nem vídeo de terceiros",
+   "licenca": "obra própria do Stargate; sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-1.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-2.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-3.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-4.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-5.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-6.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-7.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  },
+  "voz:cena-8.wav": {
+   "origem": "voz sintética, gerada no computador com o modelo VoxCPM2 (openbmb/VoxCPM2); a voz de partida foi criada só por descrição, sem áudio de pessoa, em 22/12/2026",
+   "licenca": "modelo sob Apache-2.0; gravação própria do Stargate, sem licença pública de uso",
+   "autor": "equipe Stargate (stargate.church)"
+  }
+ },
+ "textos": {
+  "2022": {
+   "fatos": [
+    1
+   ]
+  },
+  "Ilustração": {
+   "nao_afirma": true
+  },
+  "De propósito": {
+   "fatos": [
+    1
+   ]
+  },
+  "Sem risco para a Terra": {
+   "fatos": [
+    2
+   ]
+  },
+  "Dimorphos · 151 m": {
+   "fatos": [
+    4
+   ]
+  },
+  "Didymos · 730 m": {
+   "fatos": [
+    4
+   ]
+  },
+  "DART · NASA": {
+   "fatos": [
+    8
+   ]
+  },
+  "6,1 km/s": {
+   "fatos": [
+    8
+   ]
+  },
+  "Antes: 11 h 55 min": {
+   "fatos": [
+    10
+   ]
+  },
+  "Depois: 11 h 22 min\n33 min a menos": {
+   "fatos": [
+    11
+   ]
+  },
+  "A primeira vez, de propósito": {
+   "fatos": [
+    12
+   ]
+  },
+  "O que aconteceu aqui?": {
+   "nao_afirma": true
+  },
+  "Quatro anos depois": {
+   "fatos": [
+    14
+   ]
+  },
+  "2026 · Hera, da ESA": {
+   "fatos": [
+    14
+   ]
+  },
+  "Ilustração: voo imaginado": {
+   "nao_afirma": true
+  },
+  "Do tamanho de um estádio": {
+   "fatos": [
+    17
+   ]
+  },
+  "De uma borda à outra": {
+   "fatos": [
+    17
+   ]
+  },
+  "Agora gira de forma caótica": {
+   "fatos": [
+    18
+   ]
+  },
+  "Centenas de pedras": {
+   "fatos": [
+    19
+   ]
+  },
+  "Vieram da batida?\nAinda não se sabe": {
+   "fatos": [
+    20
+   ]
+  },
+  "Massa: ?": {
+   "fatos": [
+    22
+   ]
+  },
+  "Interior: ?": {
+   "fatos": [
+    22
+   ]
+  },
+  "De experiência a técnica confiável": {
+   "fatos": [
+    23,
+    24
+   ]
+  },
+  "Como ela voa?": {
+   "nao_afirma": true
+  },
+  "A resposta está nesta matéria": {
+   "nao_afirma": true
+  },
+  "Ilustração com base em dados da ESA e da NASA": {
+   "nao_afirma": true
+  }
+ },
+ "falas": {
+  "cena-1.wav": {
+   "cena": "1A",
+   "texto": "Em dois mil e vinte e dois, batemos num asteroide. De propósito. Ele não ameaçava a Terra. Era um teste.",
+   "fatos": [
+    1,
+    2,
+    3
+   ]
+  },
+  "cena-2.wav": {
+   "cena": "2",
+   "texto": "O alvo, a pequena lua Dimorphos, gira em torno de Didymos, um asteroide maior.",
+   "fatos": [
+    4
+   ]
+  },
+  "cena-3.wav": {
+   "cena": "3A",
+   "texto": "A sonda DART, da NASA, chegou a mais de seis quilômetros por segundo.",
+   "fatos": [
+    8
+   ]
+  },
+  "cena-4.wav": {
+   "cena": "4B",
+   "texto": "Cada volta levava quase doze horas. Agora leva trinta e três minutos a menos. Pela primeira vez, mudamos de propósito o movimento de um corpo celeste.",
+   "fatos": [
+    10,
+    11,
+    12
+   ]
+  },
+  "cena-5.wav": {
+   "cena": "5A",
+   "texto": "Faltava saber o que aconteceu com o asteroide. Quatro anos depois, a sonda europeia Hera foi ver de perto.",
+   "fatos": [
+    13,
+    14
+   ]
+  },
+  "cena-6.wav": {
+   "cena": "6A",
+   "texto": "O lado atingido ficou achatado. Virou uma cratera do tamanho de um estádio, de uma borda à outra do asteroide. E Dimorphos agora gira de forma caótica.",
+   "fatos": [
+    17,
+    18
+   ]
+  },
+  "cena-7.wav": {
+   "cena": "7B",
+   "texto": "Em volta, centenas de pedras. Vieram da batida? Ainda não se sabe. Falta também medir a massa e olhar por dentro.",
+   "fatos": [
+    19,
+    20,
+    22
+   ]
+  },
+  "cena-8.wav": {
+   "cena": "8A",
+   "texto": "Entender esse teste ajuda a criar uma técnica confiável, se um dia for preciso desviar um asteroide. Como a Hera voa quase sem gravidade? A resposta está nesta matéria.",
+   "fatos": [
+    23,
+    24,
+    25
+   ]
+  }
+ }
+}
