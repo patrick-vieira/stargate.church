@@ -57,6 +57,8 @@ def home(request):
     )
     series = list(series)
     for serie in series:
+        # A abertura da série (número 0) não entra na conta dos episódios.
+        serie.n_episodios = sum(1 for e in serie.episodios_publicados if e.numero > 0)
         serie.percurso_publico = episodios_disponiveis(
             serie, serie.episodios_publicados
         )

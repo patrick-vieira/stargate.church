@@ -5,7 +5,8 @@ from leitores.forms import BaseA11yFormMixin
 from .models import normalizar_email
 
 CONSENTIMENTO = (
-    "Aceito receber a newsletter do Stargate; posso sair a qualquer momento."
+    "Aceito que guardem o meu e-mail para me avisar quando a primeira edição sair; "
+    "posso sair a qualquer momento."
 )
 
 
@@ -27,7 +28,9 @@ class InscricaoForm(BaseA11yFormMixin, forms.Form):
     )
     consentimento = forms.BooleanField(
         label=CONSENTIMENTO,
-        error_messages={"required": "Marque a caixa para aceitar a newsletter."},
+        error_messages={
+            "required": "Marque a caixa para aceitar que guardemos o seu e-mail."
+        },
     )
     # Honeypot: escondido de pessoas (CSS, aria-hidden e fora do Tab); um robô
     # que o preenche recebe a mesma resposta, mas nada é gravado.

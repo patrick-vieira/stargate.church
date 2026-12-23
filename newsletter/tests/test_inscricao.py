@@ -10,12 +10,13 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from newsletter.admin import InscricaoAdmin
+from newsletter.forms import CONSENTIMENTO
 from newsletter.models import Inscricao
 from newsletter.views import SESSAO_TOKEN
 
 OBRIGADO = (
-    "Inscrição guardada. Ainda não enviamos e-mails; "
-    "avisamos quando a primeira edição sair."
+    "Inscrição guardada. A newsletter ainda não começou: ainda não enviamos "
+    "e-mails, nem de confirmação; avisamos quando a primeira edição sair."
 )
 
 
@@ -57,7 +58,9 @@ class InscreverTests(Base):
         self.assertEqual(r.status_code, 200)
         self.assertFalse(Inscricao.objects.exists())
         self.assertContains(r, 'role="alert" id="erro-consentimento"')
-        self.assertContains(r, "Marque a caixa para aceitar a newsletter.")
+        self.assertContains(
+            r, "Marque a caixa para aceitar que guardemos o seu e-mail."
+        )
         self.assertContains(r, 'aria-invalid="true"')
 
     def test_email_invalido_falha(self):
@@ -117,7 +120,7 @@ class InscreverTests(Base):
         self.assertContains(r, 'class="sg-mel" aria-hidden="true"')
         self.assertContains(
             r,
-            "Aceito receber a newsletter do Stargate; posso sair a qualquer momento.",
+            CONSENTIMENTO,
         )
         self.assertContains(r, 'name="origem" value="/"')
 

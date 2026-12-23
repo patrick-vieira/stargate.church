@@ -10,6 +10,7 @@
 <p><a href="{% url 'noticias:apagar_comentario' c.pk %}">Apagar este comentário</a></p></li>{% endfor %}</ul>
 {% else %}<p class="sg-meta">Você ainda não comentou nenhuma notícia.</p>{% endif %}
 <h2 id="newsletter">Newsletter</h2>
+<p class="sg-meta">A newsletter ainda não começou: ainda não enviamos e-mails. Guardamos o endereço para avisar quando a primeira edição sair.</p>
 {% if inscricoes %}<ul class="sg-lista-conta">{% for i in inscricoes %}<li><p>{{ i.email }}</p><p>O seu link pessoal de saída: <a class="sg-news-sair" href="{% url 'newsletter:sair' i.token %}">sair da newsletter</a>. Sair apaga a inscrição.</p></li>{% endfor %}</ul>
 {% else %}<p class="sg-meta">Nenhuma inscrição guardada nesta conta. As inscrições feitas com a sessão iniciada aparecem aqui, com o link de saída. Se você se inscreveu sem sessão, abra o seu link de saída com a sessão iniciada e escolha «Guardar na minha conta».</p>{% endif %}
 <h2 id="apagar">Apagar a conta</h2>
