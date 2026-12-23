@@ -14,7 +14,7 @@ from .test_series import FIXTURES
 
 
 class MidiaIsoladaMixin:
-    """Dá a cada teste a sua pasta de mídia, apagada no fim.
+    """Dá a cada teste uma pasta de mídia própria, apagada no fim.
 
     Uma pasta única por módulo seria dividida entre os processos da suíte em
     paralelo, e um teste gravaria por cima do arquivo do outro.
