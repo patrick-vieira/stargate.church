@@ -9,16 +9,19 @@ export function comparar(a, b) {
   return [...new Set([...antes.keys(), ...depois.keys()])].sort().map((url) => {
     const x = antes.get(url),
       y = depois.get(url);
+    const chave = (c) => `${c.viewport}|${c.modo ?? ""}|${c.hora ?? ""}`;
     const telas = [
       ...new Set([
-        ...(x?.capturas || []).map((c) => c.viewport),
-        ...(y?.capturas || []).map((c) => c.viewport),
+        ...(x?.capturas || []).map(chave),
+        ...(y?.capturas || []).map(chave),
       ]),
-    ].map((viewport) => {
-      const p = x?.capturas.find((c) => c.viewport === viewport),
-        q = y?.capturas.find((c) => c.viewport === viewport);
+    ].map((k) => {
+      const p = x?.capturas.find((c) => chave(c) === k),
+        q = y?.capturas.find((c) => chave(c) === k);
       return {
-        viewport,
+        viewport: (p || q).viewport,
+        hora: (p || q).hora ?? null,
+        modo: (p || q).modo ?? null,
         antes: p?.imagem || null,
         depois: q?.imagem || null,
         mudou:

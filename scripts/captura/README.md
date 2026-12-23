@@ -1,6 +1,6 @@
 # STAR-119 — captura para direção criativa
 
-O capturador automático, sem IA ou cliques, parte da home e do sitemap, percorre links internos deduplicados e escreve uma pasta inédita por rodada com `index.html` imprimível, `manifest.json`, imagens e vídeos. Cada página pública é visitada em 1920×1080 e 390×844. O manifesto informa horário UTC, HTTP, viewports, falhas, a referência do código, hashes e bytes. O vídeo percorre a página automaticamente e o WebP registra a página inteira.
+O capturador automático, sem IA ou cliques, parte da home e do sitemap, percorre links internos deduplicados e escreve uma pasta inédita por rodada com `index.html` imprimível, `manifest.json`, imagens e vídeos. Por padrão, cada página pública é visitada em 1920×1080 e 390×844; as opções abaixo mudam larguras, hora do céu, páginas e vídeo. O manifesto informa horário UTC, HTTP, viewports, falhas, a referência do código, hashes e bytes. O vídeo percorre a página automaticamente e o WebP registra a página inteira.
 
 ## Preparar e executar
 
@@ -17,6 +17,36 @@ Informe o SHA só quando houver evidência da versão em execução; sem ele o m
 Cada viewport registra URL final normalizada, HTTP final e cadeia de redirecionamentos internos observada pelo navegador; aliases registram a cadeia na página. A versão implantada fica explicitamente desconhecida sem SHA fornecido, e um SHA informado pelo operador não é verificado automaticamente. A URL final descreve a navegação observada, não autentica o conteúdo ou a versão servida.
 
 Espera-se o HTML, fontes por até 3 s, uma passagem pelo fim da página para acionar lazy loading, retorno ao topo e 0,5 s de assentamento. Um ponto de 1 px quase transparente força quadros do vídeo em páginas estáticas, depois da imagem. As capturas não comprovam interações, conteúdo além do limite, autenticidade do SHA informado ou desempenho. Se houver erros ou ativos bloqueados, revise-os antes de usar o catálogo como evidência.
+
+## Larguras, hora do céu, páginas e vídeo
+
+Todas opcionais; sem elas a rodada é a de sempre (1920 e 390, sem hora, site inteiro, com vídeo).
+
+- `--larguras 1440,1920,390`: larguras em px (200–4000, até 8, sem repetir). Alturas fixas e registradas no manifesto (`largura`, `altura`): 1920→1080, 1440→900, 390→844; outras larguras: 844 abaixo de 768 e 16:9 acima. Com a opção, os arquivos levam a largura no nome.
+- `--horas 12,22`: repete cada página em cada hora do céu, por `?hora=HH` posto pela ferramenta (inteiros de 0 a 23). Só esse parâmetro é aceito; os que vierem nos links continuam descartados. O arquivo leva `-h12`, `-h22` e o manifesto registra `hora`. A hora muda a fase do céu da home (madrugada 0–5, manhã 6–11, tarde 12–16, crepúsculo 17–19, noite 20–23); o estilo padrão «Noite estrelada» do site é escuro em qualquer fase.
+- `--modos claro,escuro`: repete cada página em cada modo, por uma tabela fixa no código: `claro` = `?estilo=0&hora=12` (estilo Original) e `escuro` = `?estilo=3&hora=22` («Noite estrelada»). Quem roda só escolhe o nome do modo, nunca o valor do estilo. Não se junta com `--horas` (dá erro). O arquivo leva `-claro` ou `-escuro`; o manifesto registra `modo`, `estilo` e `hora`, e o índice, o verificador e o comparador usam o modo. Sem a opção, nada muda.
+- `--paginas /noticias/,/`: só essas páginas, sem sitemap nem descoberta por links. Só caminhos da mesma origem, sem `?`/`#`, com as mesmas recusas de segurança (admin, conta, Membros etc.) e o `robots.txt`.
+- `--sem-video`: pula o vídeo; o manifesto registra `sem_video` e o verificador não o exige.
+
+Rodada completa (site inteiro, três larguras, claro e escuro por `--modos`, com vídeo; demora e gera muitos arquivos):
+
+```sh
+node scripts/captura/capturar.mjs --url https://stargate.church \
+  --saida /caminho/fora-do-repo/STAR-119 --larguras 1440,1920,390 --modos claro,escuro
+```
+
+Prova de PR (poucas páginas, só fotos):
+
+```sh
+node scripts/captura/capturar.mjs --url https://stargate.church \
+  --saida /caminho/fora-do-repo/prova --paginas /,/noticias/ \
+  --larguras 1440,1920,390 --modos claro,escuro --sem-video
+node scripts/captura/verificar.mjs /caminho/fora-do-repo/prova/RODADA/manifest.json
+```
+
+Rode de novo depois da mudança e compare as duas rodadas com `comparar.mjs`; a comparação casa cada página por viewport, modo e hora, e rodadas antigas (sem modo ou hora) continuam legíveis.
+
+Segue de fora: a área de Membros (captura autenticada, `--storage-state` recusado), outros parâmetros de endereço (só os da tabela de `--modos` e `?hora=`), interações e a CI não rodar uma captura real.
 
 ## Membros
 
