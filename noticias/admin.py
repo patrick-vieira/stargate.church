@@ -77,7 +77,7 @@ class ArtigoAdmin(admin.ModelAdmin):
             super()
             .get_queryset(request)
             .select_related("verificado_por")
-            .prefetch_related("fontes", "revisoes")
+            .prefetch_related("fontes")
         )
 
     @admin.display(boolean=True, description="selo Verificado")
