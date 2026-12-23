@@ -91,7 +91,7 @@ export function htmlSobrio(d) {
       const n = String(e.numero).padStart(2, '0');
       o.push(e.url
         ? `<li><a href="${esc(e.url)}"><small>${n}</small>${etiquetar(e.titulo)}</a></li>`
-        : `<li><span class="sem-post"><small>${n}</small>${etiquetar(e.titulo)} <em>(rascunho, sem post)</em></span></li>`);
+        : `<li><span class="sem-post"><small>${n}</small>${etiquetar(e.titulo)} <em>(rascunho, sem episódio publicado)</em></span></li>`);
     }
     o.push('</ol></article>');
   }

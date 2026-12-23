@@ -129,3 +129,26 @@ class ContagemDosEpisodiosTests(TestCase):
                 self.assertIn(f"Episódio {numero}", texto)
                 self.assertNotRegex(texto, r"\b[Pp]osts?\b")
                 self.assertNotRegex(texto, r"\b[Hh]ub\b")
+
+
+class MuseuContaOitoEpisodiosTests(TestCase):
+    fixtures = FIXTURES
+
+    def test_museu_lista_de_01_a_08_sem_a_abertura(self):
+        r = self.client.get("/museu/")
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        secao = re.search(
+            r'(?s)<article class="card" id="serie-ia-na-ficcao".*?</article>', html
+        )
+        self.assertIsNotNone(secao)
+        numeros = re.findall(r"<small>(\d+)</small>", secao.group(0))
+        self.assertEqual(numeros, [f"{n:02d}" for n in range(1, 9)])
+
+    def test_dados_do_museu_trazem_oito_episodios_e_nenhum_post_visivel(self):
+        r = self.client.get("/museu/")
+        serie = next(
+            s for s in r.context["dados"]["series"] if s["slug"] == "ia-na-ficcao"
+        )
+        self.assertEqual([e["numero"] for e in serie["episodios"]], list(range(1, 9)))
+        self.assertNotRegex(_visivel(r.content.decode()), r"\b[Pp]osts?\b")

@@ -346,7 +346,7 @@ def museu(request):
                         else "",
                     }
                     for ep in serie_obj.episodios.all()
-                    if ep.publicado
+                    if ep.publicado and ep.numero > 0
                 ],
             }
         )
