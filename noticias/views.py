@@ -100,7 +100,7 @@ def _render_artigo(request, publicado, form, status=200):
 
 def _publicado(slug):
     return get_object_or_404(
-        servicos.artigos_publicados().prefetch_related("fontes"), slug=slug
+        servicos.artigos_publicados().prefetch_related("fontes", "revisoes"), slug=slug
     )
 
 
