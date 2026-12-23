@@ -1,5 +1,6 @@
 """Arte própria por slug (STAR-139): ordem das fontes de imagem e catálogo."""
 
+import struct
 from unittest import mock
 
 from django.conf import settings
@@ -16,7 +17,31 @@ LEGENDA = "Ilustração gerada por IA"
 EXTERNA = "https://imagens.exemplo.org/capa.jpg"
 
 
+def largura_webp(caminho):
+    """Largura em px de um WebP (lê só o cabeçalho; o Pillow não é do site)."""
+    with open(caminho, "rb") as arquivo:
+        cabeca = arquivo.read(30)
+    tipo = cabeca[12:16]
+    if tipo == b"VP8 ":
+        return struct.unpack("<H", cabeca[26:28])[0] & 0x3FFF
+    if tipo == b"VP8L":
+        return (struct.unpack("<I", cabeca[21:25])[0] & 0x3FFF) + 1
+    if tipo == b"VP8X":
+        return int.from_bytes(cabeca[24:27], "little") + 1
+    raise AssertionError(f"WebP desconhecido: {caminho}")
+
+
 class CatalogoTests(TestCase):
+    def test_toda_capa_tem_as_duas_versoes_com_a_largura_certa(self):
+        pasta = settings.BASE_DIR / "static"
+        for item in arte.ARTES:
+            with self.subTest(slug=item.slug):
+                self.assertEqual(largura_webp(pasta / item.caminho), arte.LARGURA_ARTE)
+                self.assertEqual(
+                    largura_webp(pasta / item.caminho_pequeno),
+                    arte.LARGURA_ARTE_PEQUENA,
+                )
+
     def test_todo_item_tem_arquivo_alt_e_origem(self):
         for item in arte.ARTES:
             with self.subTest(slug=item.slug):
@@ -85,6 +110,30 @@ class OrdemDasImagensTests(TestCase):
             f'<meta property="og:image" content="http://testserver{self.arquivo}">',
             html,
         )
+
+    def test_arte_propria_oferece_as_duas_larguras_e_url_segue_a_grande(self):
+        dado = arte.arte_do_artigo(self.artigo)
+        pequena = self.arquivo.replace(".webp", "-800.webp")
+        self.assertEqual(dado["url"], self.arquivo)
+        self.assertEqual(dado["srcset"], f"{pequena} 800w, {self.arquivo} 1600w")
+        for nome in ("manchete", "cartao", "artigo"):
+            with self.subTest(pagina=nome):
+                html = self.paginas()[nome]
+                self.assertIn(f'srcset="{pequena} 800w, {self.arquivo} 1600w"', html)
+                self.assertIn(f'src="{self.arquivo}"', html)
+                self.assertRegex(html, r'srcset="[^"]*" sizes="[^"]+" alt=')
+
+    def test_imagem_url_e_ilustracao_do_tema_saem_sem_srcset(self):
+        self.artigo.imagem_url = EXTERNA
+        self.artigo.save()
+        self.assertEqual(arte.arte_do_artigo(self.artigo)["srcset"], "")
+        for nome, html in self.paginas().items():
+            with self.subTest(pagina=nome):
+                self.assertNotIn("srcset=", html)
+                self.assertNotRegex(html, r"<img[^>]* sizes=")
+        with mock.patch.object(arte, "ARTES", ()):
+            self.assertEqual(arte.arte_do_artigo(self.artigo)["srcset"], "")
+            self.assertEqual(arte.arte_do_artigo(None)["srcset"], "")
 
     def test_regra_sem_consulta_nova(self):
         with self.assertNumQueries(0):

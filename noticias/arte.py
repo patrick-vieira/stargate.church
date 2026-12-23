@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from django.templatetags.static import static
 
 PASTA_ARTES = "img/noticias"
+LARGURA_ARTE = 1600
+LARGURA_ARTE_PEQUENA = 800
 LEGENDA_ARTE_IA = "Ilustração gerada por IA"
 
 
@@ -25,9 +27,22 @@ class ArtePropria:
     def caminho(self):
         return f"{PASTA_ARTES}/{self.slug}.webp"
 
+    @property
+    def caminho_pequeno(self):
+        return f"{PASTA_ARTES}/{self.slug}-{LARGURA_ARTE_PEQUENA}.webp"
+
+    @property
+    def conjunto(self):
+        """Valor de `srcset`: a versão pequena e a grande, com a largura de cada uma."""
+        return (
+            f"{static(self.caminho_pequeno)} {LARGURA_ARTE_PEQUENA}w, "
+            f"{static(self.caminho)} {LARGURA_ARTE}w"
+        )
+
 
 # Catálogo das artes próprias. Para acrescentar uma: ponha o arquivo em
-# static/img/noticias/<slug>.webp e inclua aqui uma linha, por exemplo
+# static/img/noticias/<slug>.webp (1600 px de largura), gere a de 800 px com
+# `python3 scripts/capas_800.py` (STAR-152) e inclua aqui uma linha, por exemplo
 #     ArtePropria(slug="o-slug", alt="Descrição", origem="Gerada por IA"),
 ARTES = (
     ArtePropria(
@@ -99,16 +114,24 @@ def _por_slug():
 
 
 def arte_do_artigo(artigo):
-    """Qual imagem vale para o artigo: dict com url, alt e propria.
+    """Qual imagem vale para o artigo: dict com url, srcset, alt e propria.
 
     `url` vazia = sem imagem, vale a ilustração do tema. `alt` só vem preenchido
-    na arte própria; `propria` é verdadeiro só nela.
+    na arte própria; `propria` é verdadeiro só nela. `srcset` (as versões de 800 e
+    1600 px) só existe na arte própria; vazio quando a imagem vem de `imagem_url`.
+    `url` é sempre a de 1600 px (serve também à imagem de compartilhamento).
     """
+    vazio = {"url": "", "srcset": "", "alt": "", "propria": False}
     if artigo is None:
-        return {"url": "", "alt": "", "propria": False}
+        return vazio
     if artigo.imagem_url:
-        return {"url": artigo.imagem_url, "alt": "", "propria": False}
+        return {**vazio, "url": artigo.imagem_url}
     arte = _por_slug().get(artigo.slug)
     if arte:
-        return {"url": static(arte.caminho), "alt": arte.alt, "propria": True}
-    return {"url": "", "alt": "", "propria": False}
+        return {
+            "url": static(arte.caminho),
+            "srcset": arte.conjunto,
+            "alt": arte.alt,
+            "propria": True,
+        }
+    return vazio
