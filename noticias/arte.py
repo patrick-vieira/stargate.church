@@ -133,6 +133,33 @@ ARTES = (
         ),
         origem="Gerada por IA",
     ),
+    ArtePropria(
+        slug="blue-ghost-pousou-na-lua-com-10-instrumentos-da-nasa",
+        alt=(
+            "Ilustração: módulo cor de cobre, de quatro pernas, em pé sobre o solo "
+            "cinzento da Lua sob céu azul escuro. Um fio dourado desce do alto e "
+            "vira uma linha nivelada sob os quatro pés."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="bebe-recebeu-edicao-genetica-desenhada-so-para-ele",
+        alt=(
+            "Ilustração: um fio dourado atravessa um fígado sobre fundo violeta. "
+            "Sob o fio, nove barras como letras de DNA: oito brancas e a do meio "
+            "verde-azulada."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="alphagenome-preve-efeitos-de-variantes-do-dna",
+        alt=(
+            "Ilustração: dupla hélice de DNA dourada sobre fundo verde acinzentado, "
+            "aberta no meio. Ali se veem cinco pares de letras, em blocos creme e "
+            "verde-escuros; um só bloco, no par do centro, é vermelho."
+        ),
+        origem="Gerada por IA",
+    ),
 )
 
 
