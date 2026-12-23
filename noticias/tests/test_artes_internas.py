@@ -214,7 +214,8 @@ FRASE_NOVA = (
 
 class AlphaGenomeTests(TestCase):
     def test_texto_no_ar_nao_mostra_o_segundo_desenho_e_fica_inteiro(self):
-        # A arte 1 (gerada) ainda não está no catálogo; no corpo só pode entrar o desenho 2.
+        # A arte 1 (gerada) ainda não está no catálogo;
+        # no corpo só pode entrar o desenho 2.
         corpo = CORPO_ALPHA.format(frase=FRASE_NO_AR)
         saida = inserir_artes(corpo, ALPHA)
         self.assertNotIn("sg-interna", saida)
