@@ -67,14 +67,14 @@ img,svg{display:block;max-width:100%}
 .sg-card--lat h3{font-size:1.3rem}
 /* Última linha da grade sem buraco (STAR-139): o cartão que sobra sozinho ocupa a largura, deitado; dois que sobram dividem a linha. */
 @media (min-width:1025px){
-  .sg-grade--3>.sg-card:last-child:nth-child(3n+1){flex-direction:row;gap:1.6rem;align-items:center}
-  .sg-grade--3>.sg-card:last-child:nth-child(3n+1) .sg-art{width:50%;flex:none}
-  .sg-grade--3>.sg-card:last-child:nth-child(3n+1)>div{flex:1;min-width:0}
-  .sg-grade--3>.sg-card:last-child:nth-child(3n+1) h3{font-size:1.6rem}
+  .sg-grade--3>a.sg-card:last-child:nth-child(3n+1){flex-direction:row;gap:1.6rem;align-items:center}
+  .sg-grade--3>a.sg-card:last-child:nth-child(3n+1) .sg-art{width:50%;flex:none}
+  .sg-grade--3>a.sg-card:last-child:nth-child(3n+1)>div{flex:1;min-width:0}
+  .sg-grade--3>a.sg-card:last-child:nth-child(3n+1) h3{font-size:1.6rem}
   .sg-grade--3{grid-template-columns:repeat(6,minmax(0,1fr))}
   .sg-grade--3>*{grid-column:span 2}
-  .sg-grade--3>:last-child:nth-child(3n+1){grid-column:1/-1}
-  .sg-grade--3>:last-child:nth-child(3n+2),.sg-grade--3>:nth-last-child(2):nth-child(3n+1){grid-column:span 3}
+  .sg-grade--3>a.sg-card:last-child:nth-child(3n+1){grid-column:1/-1}
+  .sg-grade--3>a.sg-card:last-child:nth-child(3n+2),.sg-grade--3>a.sg-card:nth-last-child(2):nth-child(3n+1){grid-column:span 3}
 }
 
 /* destaque "O futuro, hoje" */
@@ -174,16 +174,16 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
   .sg-indice{position:static}
   .sg-manchete{grid-template-columns:1fr}
   .sg-grade--3{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sg-grade--3>:last-child:nth-child(odd){grid-column:1/-1}
+  .sg-grade--3>a.sg-card:last-child:nth-child(odd){grid-column:1/-1}
   .sg-news,.sg-rodape__g{grid-template-columns:1fr 1fr}
   .sg-nav{display:none}.sg-burger{display:block}.sg-cab .sg-btn{display:none}
   .sg-aside{display:grid;grid-template-columns:1fr 1fr;gap:var(--sg-s5)}
 }
 @media (min-width:641px) and (max-width:1024px){
-  .sg-grade--3>.sg-card:last-child:nth-child(odd){flex-direction:row;gap:1.6rem;align-items:center}
-  .sg-grade--3>.sg-card:last-child:nth-child(odd) .sg-art{width:50%;flex:none}
-  .sg-grade--3>.sg-card:last-child:nth-child(odd)>div{flex:1;min-width:0}
-  .sg-grade--3>.sg-card:last-child:nth-child(odd) h3{font-size:1.6rem}
+  .sg-grade--3>a.sg-card:last-child:nth-child(odd){flex-direction:row;gap:1.6rem;align-items:center}
+  .sg-grade--3>a.sg-card:last-child:nth-child(odd) .sg-art{width:50%;flex:none}
+  .sg-grade--3>a.sg-card:last-child:nth-child(odd)>div{flex:1;min-width:0}
+  .sg-grade--3>a.sg-card:last-child:nth-child(odd) h3{font-size:1.6rem}
 }
 @media (max-width:640px){
   body{font-size:1.0625rem}
