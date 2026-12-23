@@ -26,7 +26,8 @@ FIXTURES = [
 ]
 
 # Consultas por página com as fixtures acima (inclui o menu de temas do cabeçalho).
-CONSULTAS_PORTAL = 4  # +1: link do rodapé (STAR-140)
+# +4: a abertura (STAR-184): manchete, temas dela, três seguintes e temas delas.
+CONSULTAS_PORTAL = 8
 CONSULTAS_SERIE = 8  # Inclui destinos do hub (STAR-108) e o link do rodapé (STAR-140).
 CONSULTAS_EPISODIO = 6  # +1: link do rodapé (STAR-140)
 

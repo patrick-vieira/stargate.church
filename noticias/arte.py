@@ -18,10 +18,26 @@ LEGENDA_ARTE_IA = "Ilustração gerada por IA"
 
 
 @dataclass(frozen=True)
+class PontosFio:
+    """Onde o fio da página inicial toca a capa, em coordenadas 800×534.
+
+    `entra` e `sai` são «x y x2 y2»: o ponto na borda lateral e um segundo ponto
+    da linha, que dá a direção. `entrada` é a altura do fio na borda da página.
+    """
+
+    entra: str
+    sai: str
+    entrada: int
+    espessura: int
+
+
+@dataclass(frozen=True)
 class ArtePropria:
     slug: str
     alt: str
     origem: str
+    # Só para capa com linha desenhada de borda a borda; sem isto, altura padrão.
+    fio: PontosFio | None = None
 
     @property
     def caminho(self):
@@ -53,6 +69,12 @@ ARTES = (
             "arco largo por cima da Terra, azul-esverdeada e com nuvens claras."
         ),
         origem="Gerada por IA",
+        fio=PontosFio(
+            entra="0 361 25 343",
+            sai="800 368.3 794 365.3",
+            entrada=398,
+            espessura=8,
+        ),
     ),
     ArtePropria(
         slug="bepicolombo-entra-em-orbita-de-mercurio",
@@ -165,6 +187,14 @@ ARTES = (
 
 def _por_slug():
     return {arte.slug: arte for arte in ARTES}
+
+
+def fio_do_artigo(artigo):
+    """Pontos do fio na capa própria do artigo; None quando vale outra imagem."""
+    if artigo.imagem_url:
+        return None
+    arte = _por_slug().get(artigo.slug)
+    return arte.fio if arte else None
 
 
 def arte_do_artigo(artigo):

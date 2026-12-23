@@ -19,6 +19,7 @@ from .models import Artigo, NumeroDestaque, Tema
 from .templatetags.realce import sem_realce
 
 TOTAL_FUTURO_HOJE = 4
+TOTAL_SEGUINTES_ABERTURA = 3
 POR_PAGINA_ULTIMAS = 6
 TOTAL_RELACIONADOS = 3
 TOTAL_NUMEROS = 4
@@ -102,6 +103,22 @@ def futuro_hoje(manchete_atual, limite=TOTAL_FUTURO_HOJE):
     if manchete_atual:
         recentes = recentes.exclude(pk=manchete_atual.pk)
     return list(recentes[:limite])
+
+
+def abertura_do_dia():
+    """A manchete e as três seguintes, para a abertura da página inicial.
+
+    Mesma regra de `manchete()` e `futuro_hoje()`; a manchete sai numa consulta
+    só (destaque primeiro, depois a data), sem a segunda quando não há destaque.
+    """
+    atual = (
+        artigos_publicados()
+        .order_by("-destaque", F("publicado_em").desc(nulls_last=True), "-pk")
+        .first()
+    )
+    if atual is None:
+        return []
+    return [atual, *futuro_hoje(atual, TOTAL_SEGUINTES_ABERTURA)]
 
 
 def ultimas(excluidos, pagina, por_pagina=POR_PAGINA_ULTIMAS):

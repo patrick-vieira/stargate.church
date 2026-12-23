@@ -22,7 +22,7 @@
 .pg-cab {
   padding-block: var(--sg-s7) var(--sg-s5);
 }
-.pg-cab h1 {
+.pg-cab :is(h1, h2) {
   font: 600 var(--sg-fs-h1)/var(--sg-lh-titulo) var(--sg-serif);
   letter-spacing: -.025em;
   margin: 1rem 0 1.2rem;
@@ -332,7 +332,7 @@ html[data-envelope=base][data-estilo="3"] .sg-manchete > a::after {
   transform: rotate(-12deg) scaleY(.82);
 }
 
-html[data-envelope=base][data-estilo="3"] :is(.sg-manchete h1, .pg-cab h1) {
+html[data-envelope=base][data-estilo="3"] :is(.sg-manchete h1, .pg-cab h1, .pg-cab h2) {
   font-weight: 500;
   letter-spacing: -.01em;
   font-variation-settings: normal;
@@ -852,7 +852,7 @@ html[data-envelope=base][data-estilo="5"] .sg-manchete > div:first-child {
   padding: var(--sg-s6) var(--sg-s6) var(--sg-s6) 0;
   border-right: 3px solid #000;
 }
-html[data-envelope=base][data-estilo="5"] :is(.sg-manchete h1, .pg-cab h1) {
+html[data-envelope=base][data-estilo="5"] :is(.sg-manchete h1, .pg-cab h1, .pg-cab h2) {
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: -.035em;
