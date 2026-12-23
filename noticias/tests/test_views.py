@@ -275,7 +275,10 @@ class ArtigoTests(TestCase):
             self.assertContains(resposta, fonte.descricao)
         self.assertContains(resposta, "Fontes verificadas")
         self.assertContains(resposta, "Validação de fatos")
-        self.assertContains(resposta, "verificado</span>", count=3)
+        self.assertNotContains(
+            resposta, "verificado</span>"
+        )  # só o selo único, com a data
+        self.assertContains(resposta, "Verificado em <time", count=1)
 
     def test_fonte_nao_confiavel_tira_o_selo_e_nao_aparece(self):
         misto = criar_artigo(fontes=2)
