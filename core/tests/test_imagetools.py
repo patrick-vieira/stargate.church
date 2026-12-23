@@ -6,11 +6,12 @@ from unittest import mock
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 
 from core.models import Episodio
 from core.servicos import imagetools
 
+from .test_midia import MidiaIsoladaMixin
 from .test_series import FIXTURES
 
 HTTP = "core.servicos.imagetools._http"
@@ -153,14 +154,11 @@ class ClienteTests(SimpleTestCase):
         self.assertNotIn("https://", fonte)
 
 
-TMP = tempfile.mkdtemp(prefix="it-media-")
-
-
-@override_settings(MEDIA_ROOT=TMP)
-class ImportarImageToolsTests(TestCase):
+class ImportarImageToolsTests(MidiaIsoladaMixin, TestCase):
     fixtures = FIXTURES
 
     def setUp(self):
+        super().setUp()
         self.origem = Path(tempfile.mkdtemp(prefix="it-origem-"))
         for n in (0, 1):
             p = self.origem / "videos" / f"ia-ficcao-{n:02d}"
@@ -246,8 +244,7 @@ class ImportarImageToolsTests(TestCase):
         http.assert_not_called()
 
 
-@override_settings(MEDIA_ROOT=TMP)
-class PlayerUrlTests(TestCase):
+class PlayerUrlTests(MidiaIsoladaMixin, TestCase):
     fixtures = FIXTURES
 
     URL = "/series/ia-na-ficcao/a-maquina-fria/"
