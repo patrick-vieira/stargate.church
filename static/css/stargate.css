@@ -121,6 +121,7 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 
 /* ARTIGO */
 .sg-art-hero{padding-block:var(--sg-s7) var(--sg-s5);max-width:1200px}
+.sg-art-hero .sg-lede{max-width:40em}
 .sg-art-hero h1{font:600 var(--sg-fs-h1)/1.06 var(--sg-serif);letter-spacing:-.025em;margin:1rem 0 1.2rem;font-variation-settings:'opsz' 144}
 .sg-autor{display:flex;align-items:center;gap:.9rem;margin-top:1.4rem}
 .sg-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--sg-sol),var(--sg-coral));display:grid;place-items:center;font:700 1.1rem var(--sg-serif);color:#2a140c}
@@ -153,13 +154,15 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 .sg-fig figcaption{font-size:.9375rem;color:var(--sg-tinta-3);margin-top:.8rem}
 .sg-fig strong{font:600 1.2rem var(--sg-serif);display:block;margin-bottom:.8rem}
 .sg-caixa{background:var(--sg-papel);border:1px solid var(--sg-linha);border-radius:var(--sg-r2);padding:1.4rem;margin-bottom:var(--sg-s5);font-size:1.0625rem;line-height:1.5}
-.sg-caixa--sol{background:linear-gradient(160deg,#FFF1D6,#FDE3D8);border-color:#F3C9A9}
+/* fundo, borda e tinta vêm do estilo ativo (estilos.css); o padrão claro é o creme-sol */
+.sg-caixa--sol{background:var(--sg-caixa-sol-fundo,linear-gradient(160deg,#FFF1D6,#FDE3D8));border-color:var(--sg-caixa-sol-borda,#F3C9A9);color:var(--sg-tinta)}
+.sg-caixa--sol h2{color:var(--sg-tinta-2)}
 .sg-caixa ul{margin:0;padding:0;list-style:none;display:grid;gap:.9rem}
 .sg-caixa li a{font-weight:600;text-decoration:underline;text-decoration-color:var(--sg-coral);text-underline-offset:3px}
 .sg-caixa li span{display:block;color:var(--sg-tinta-3);font-size:.9375rem}
 .sg-caixa p{margin:0 0 .7rem}
 /* fundo, borda e linhas vêm do envelope ativo (estilos.css); o texto usa a tinta do mesmo tema */
-.sg-fatos{margin-top:var(--sg-s7);border:1.5px solid var(--sg-fatos-borda,#9FD3BC);background:var(--sg-fatos-fundo,#EEF8F2);color:var(--sg-tinta);border-radius:var(--sg-r3);padding:var(--sg-s5) var(--sg-s6)}
+.sg-fatos{margin-top:var(--sg-s7);border:1.5px solid var(--sg-fatos-borda,#9FD3BC);background:var(--sg-fatos-fundo,#EEF8F2);color:var(--sg-tinta);border-radius:var(--sg-r2);padding:var(--sg-s5) var(--sg-s6)}
 .sg-fatos h3{font:600 1.6rem var(--sg-serif);margin:.5rem 0 1rem}
 .sg-fatos table{width:100%;border-collapse:collapse;font-size:1.0625rem}
 .sg-fatos td,.sg-fatos th{text-align:left;padding:.75rem .5rem;border-top:1px solid var(--sg-fatos-linha,#C6E2D4);vertical-align:top}

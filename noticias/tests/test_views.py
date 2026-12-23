@@ -99,14 +99,14 @@ class HomeTests(TestCase):
         criar_artigo(titulo="Manchete")
         criar_artigo(titulo="Cartão com luz")
         texto = self.get().content.decode()
-        # cabeçalho uniforme: Assinar e Entrar levam data-luz="botao"
+        # cabeçalho uniforme: Ser avisado e Entrar levam data-luz="botao"
         self.assertIn('class="sg-btn sg-btn--coral" data-luz="botao" href', texto)
         self.assertIn('data-luz="botao" href', texto)
         self.assertIn('data-luz="cartao"', texto)
         # o botão da newsletter, agora ativo, leva a luz como os outros
         self.assertIn(
             '<button class="sg-btn sg-btn--coral" type="submit" data-luz="botao">'
-            "Quero receber",
+            "Quero ser avisado",
             texto,
         )
 
@@ -275,7 +275,10 @@ class ArtigoTests(TestCase):
             self.assertContains(resposta, fonte.descricao)
         self.assertContains(resposta, "Fontes verificadas")
         self.assertContains(resposta, "Validação de fatos")
-        self.assertContains(resposta, "verificado</span>", count=3)
+        self.assertNotContains(
+            resposta, "verificado</span>"
+        )  # só o selo único, com a data
+        self.assertContains(resposta, "Verificado em <time", count=1)
 
     def test_fonte_nao_confiavel_tira_o_selo_e_nao_aparece(self):
         misto = criar_artigo(fontes=2)

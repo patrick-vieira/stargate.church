@@ -6,10 +6,10 @@
 {% include "core/_narrador.html" %}
 <section class="sg-sec"><div class="sg-wrap">
 {% if serie and serie.hub_id == post.id %}
-<span class="sg-sobrolho">Série · {{ n_posts }} posts · 1920 → 2026</span>
+<span class="sg-sobrolho">Série · {{ n_posts }} episódio{{ n_posts|pluralize }} · 1920 → 2026</span>
 <h1 class="im-titulo-hub">{{ post.titulo }}</h1>
 {% else %}
-<span class="sg-sobrolho">Post imersivo</span>
+<span class="sg-sobrolho">Reportagem imersiva</span>
 <h1>{{ post.titulo }}</h1>
 {% endif %}
 </div></section>
@@ -90,10 +90,10 @@
         {% endfor %}
       </svg>
       {% endlocalize %}
-      <figcaption>Só uma prévia: no post 8 («O placar») cada obra ganha o seu lugar neste mapa, e você pode mover as suas.</figcaption>
+      <figcaption>Só uma prévia: no episódio 8 («O placar») cada obra ganha o seu lugar neste mapa, e você pode mover as suas.</figcaption>
     </figure>
     {% if ato.episodios_serie %}
-    <ol class="im-grelha" aria-label="Posts da série">
+    <ol class="im-grelha" aria-label="Episódios da série">
       {% for e in ato.episodios_serie %}
       <li class="im-post{% if not e.url %} im-post--breve{% endif %}{% if e.numero == 1 %} im-post--capa-1{% endif %}">
         <span class="im-post-num">{{ e.numero }}</span>
@@ -102,10 +102,10 @@
       {% endfor %}
     </ol>
     {% endif %}
-    {% if ato.comecar_url %}<p class="im-comecar-p"><a class="im-comecar" href="{{ ato.comecar_url }}">Começar pelo post 1 →</a></p>{% endif %}
+    {% if ato.comecar_url %}<p class="im-comecar-p"><a class="im-comecar" href="{{ ato.comecar_url }}">Começar pelo episódio 1 →</a></p>{% endif %}
     <div class="im-tabelas">
       <table class="im-tabela">
-        <caption>Posts da série e o seu estado</caption>
+        <caption>Episódios da série e o seu estado</caption>
         <thead><tr><th scope="col">Número</th><th scope="col">Título</th><th scope="col">Estado</th></tr></thead>
         <tbody>
           {% for e in ato.episodios_serie %}

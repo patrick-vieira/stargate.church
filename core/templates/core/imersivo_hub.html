@@ -28,7 +28,7 @@
 <div class="hb-conteudo" data-ato data-efeito="atmosfera:hub" data-parametros="{{ ato.parametros_json }}" data-reduzido="{{ ato.reduzido }}">
   <section class="hb-hero" aria-labelledby="hb-t-hub">
     <div class="hb-miolo">
-      <p class="hb-sobrolho">{% if n_posts %}Série · {{ n_posts }} posts · {% endif %}1920 → 2026</p>
+      <p class="hb-sobrolho">{% if n_posts %}Série · {{ n_posts }} episódio{{ n_posts|pluralize }} · {% endif %}1920 → 2026</p>
       <h1 id="hb-t-hub" class="hb-sombra-txt">Do Golem ao <em>ChatGPT</em></h1>
       <p class="hb-lead hb-sombra-txt">{{ ato.texto }}</p>
       <p class="hb-rolar" aria-hidden="true">Mova o cursor: a névoa abre &nbsp;·&nbsp; role: a linha do tempo anda</p>
@@ -95,7 +95,7 @@
         <div class="hb-era" data-era="0" style="--k:0">
           <p class="hb-ano">1920</p><p class="hb-era-nome">Papel · tinta e teatro</p>
           <article class="hb-cartao hb-lit hb-cima" style="--x:44vw;--c:#8A6D3B" data-post="5" data-temas="manda">
-            <p class="hb-post">Post 5</p><h3>Leis, robôs e livros</h3><p class="hb-quando">R.U.R. (1920) · Asimov · Neuromancer</p>
+            <p class="hb-post">Episódio 5</p><h3>Leis, robôs e livros</h3><p class="hb-quando">R.U.R. (1920) · Asimov · Neuromancer</p>
             <p class="hb-res">Regras simples em histórias complexas: instrução, objetivo e efeito real podem divergir.</p>{% include "core/_hub_entrar.html" with slug="leis-robos-e-livros" %}
           </article>
           <span class="hb-fio hb-fio-cima" style="--x:44vw"></span>
@@ -104,7 +104,7 @@
         <div class="hb-era" data-era="1" style="--k:1">
           <p class="hb-ano">1960</p><p class="hb-era-nome">Válvulas · salas de máquinas</p>
           <article class="hb-cartao hb-lit hb-baixo" style="--x:42vw;--c:#8A9099" data-post="1" data-temas="manda">
-            <p class="hb-post">Post 1</p><h3>A máquina fria</h3><p class="hb-quando">2001 (1968) · Colossus · WarGames</p>
+            <p class="hb-post">Episódio 1</p><h3>A máquina fria</h3><p class="hb-quando">2001 (1968) · Colossus · WarGames</p>
             <p class="hb-res">A falha dramática não exige uma máquina má: basta delegar uma decisão crítica sem forma de contestá-la.</p>{% include "core/_hub_entrar.html" with slug="a-maquina-fria" %}
           </article>
           <span class="hb-fio hb-fio-baixo" style="--x:42vw"></span>
@@ -113,12 +113,12 @@
         <div class="hb-era" data-era="2" style="--k:2">
           <p class="hb-ano">1980</p><p class="hb-era-nome">Fósforo · telas verdes</p>
           <article class="hb-cartao hb-lit hb-cima" style="--x:22vw;--c:#2F8F9D" data-post="3" data-temas="sente">
-            <p class="hb-post">Post 3</p><h3>O que é ser humano?</h3><p class="hb-quando">Blade Runner (1982) · Ex Machina · Westworld</p>
+            <p class="hb-post">Episódio 3</p><h3>O que é ser humano?</h3><p class="hb-quando">Blade Runner (1982) · Ex Machina · Westworld</p>
             <p class="hb-res">Uma conversa convincente testa quem observa; não decide, sozinha, consciência ou direitos.</p>{% include "core/_hub_entrar.html" with slug="o-que-e-ser-humano" %}
           </article>
           <span class="hb-fio hb-fio-cima" style="--x:22vw"></span>
           <article class="hb-cartao hb-lit hb-baixo" style="--x:74vw;--c:#C2412D" data-post="2" data-temas="luta">
-            <p class="hb-post">Post 2</p><h3>O medo da guerra das máquinas</h3><p class="hb-quando">O Exterminador (1984) · Matrix</p>
+            <p class="hb-post">Episódio 2</p><h3>O medo da guerra das máquinas</h3><p class="hb-quando">O Exterminador (1984) · Matrix</p>
             <p class="hb-res">Guerra automática e mundo simulado: a questão atual é o controle humano de sistemas de decisão.</p>{% include "core/_hub_entrar.html" with slug="o-medo-da-guerra-das-maquinas" %}
           </article>
           <span class="hb-fio hb-fio-baixo" style="--x:74vw"></span>
@@ -127,12 +127,12 @@
         <div class="hb-era" data-era="3" style="--k:3">
           <p class="hb-ano">2000</p><p class="hb-era-nome">Pixels · jogos e cidades</p>
           <article class="hb-cartao hb-lit hb-cima" style="--x:24vw;--c:#7A3FB0" data-post="6" data-temas="luta sente">
-            <p class="hb-post">Post 6</p><h3>Escolhas da máquina</h3><p class="hb-quando">Anime e games · anos 1990–2010</p>
+            <p class="hb-post">Episódio 6</p><h3>Escolhas da máquina</h3><p class="hb-quando">Anime e games · anos 1990–2010</p>
             <p class="hb-res">Jogar uma decisão torna visível quem definiu as opções e quem recebe a consequência.</p>{% include "core/_hub_entrar.html" with slug="escolhas-da-maquina" %}
           </article>
           <span class="hb-fio hb-fio-cima" style="--x:24vw"></span>
           <article class="hb-cartao hb-lit hb-baixo" style="--x:76vw;--c:#2E5E8C" data-post="7" data-temas="ve">
-            <p class="hb-post">Post 7</p><h3>O quase-presente</h3><p class="hb-quando">Minority Report (2002) · Person of Interest</p>
+            <p class="hb-post">Episódio 7</p><h3>O quase-presente</h3><p class="hb-quando">Minority Report (2002) · Person of Interest</p>
             <p class="hb-res">Prever o futuro individual com certeza segue ficção; vigilância e inferência estatística já não.</p>{% include "core/_hub_entrar.html" with slug="o-quase-presente" %}
           </article>
           <span class="hb-fio hb-fio-baixo" style="--x:76vw"></span>
@@ -141,12 +141,12 @@
         <div class="hb-era" data-era="4" style="--k:4">
           <p class="hb-ano">2026</p><p class="hb-era-nome">Vidro · conversa e tela</p>
           <article class="hb-cartao hb-lit hb-baixo" style="--x:20vw;--c:#D98A5B" data-post="4" data-temas="sente cuida">
-            <p class="hb-post">Post 4</p><h3>A IA afetiva</h3><p class="hb-quando">Her (2013) · Be Right Back · Klara e o Sol</p>
+            <p class="hb-post">Episódio 4</p><h3>A IA afetiva</h3><p class="hb-quando">Her (2013) · Be Right Back · Klara e o Sol</p>
             <p class="hb-res">O vínculo mediado por software é o acerto mais próximo; reciprocidade e consentimento seguem em aberto.</p>{% include "core/_hub_entrar.html" with slug="a-ia-afetiva" %}
           </article>
           <span class="hb-fio hb-fio-baixo" style="--x:20vw"></span>
           <article class="hb-cartao hb-lit hb-cima" style="--x:66vw;--c:#B3321A" data-post="8" data-temas="manda luta sente cuida ve">
-            <p class="hb-post">Post 8</p><h3>O placar</h3><p class="hb-quando">Perto ou longe? Quanto preocupar?</p>
+            <p class="hb-post">Episódio 8</p><h3>O placar</h3><p class="hb-quando">Perto ou longe? Quanto preocupar?</p>
             <p class="hb-res">Se preocupar bem é distinguir capacidade demonstrada, dano possível e imaginação útil.</p>{% include "core/_hub_entrar.html" with slug="o-placar" %}
           </article>
           <span class="hb-fio hb-fio-cima" style="--x:66vw"></span>

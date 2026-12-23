@@ -69,7 +69,7 @@ class RotasTests(TestCase):
         import re
 
         html = self.client.get("/series/ia-na-ficcao/").content.decode()
-        n = int(re.search(r"Série · (\d+) posts", html).group(1))
+        n = int(re.search(r"Série · (\d+) episódios", html).group(1))
         grelha = html.split('class="im-grelha"')[1].split("</ol>")[0]
         self.assertEqual(n, grelha.count("<li "))
 
@@ -81,8 +81,8 @@ class RotasTests(TestCase):
 
     def test_hub_sobrolho_e_h1_da_serie(self):
         r = self.client.get("/series/ia-na-ficcao/")
-        self.assertContains(r, "Série · 8 posts · 1920 → 2026")
-        self.assertNotContains(r, "Post imersivo")
+        self.assertContains(r, "Série · 8 episódios · 1920 → 2026")
+        self.assertNotContains(r, "Reportagem imersiva")
         self.assertContains(r, '<h1 class="im-titulo-hub">')
 
     def test_hub_arte_distinta_por_estacao(self):

@@ -18,7 +18,7 @@ FIXTURES = ["stargate_demo"]
 # Consultas por página com a fixture (inclui o menu de temas do cabeçalho).
 CONSULTAS_HOME = 10  # +1: existe número ativo? (link do rodapé, STAR-140)
 CONSULTAS_TEMA = 7  # inclui o noindex (STAR-128) e +1 do link do rodapé (STAR-140)
-CONSULTAS_ARTIGO = 8  # +1: link do rodapé (STAR-140)
+CONSULTAS_ARTIGO = 9  # +1: link do rodapé (STAR-140); +1: revisões (STAR-150)
 
 
 def duplicar_artigos():

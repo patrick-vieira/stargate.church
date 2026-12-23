@@ -27,7 +27,7 @@
 <div class="pl-conteudo" data-ato data-efeito="atmosfera:placar" data-parametros="{{ ato.parametros_json }}" data-reduzido="{{ ato.reduzido }}">
   <section class="pl-hero" id="pl-hero" aria-labelledby="pl-t-post">
     <div class="pl-miolo">
-      <p class="pl-sobrolho">Post 8 · Perto, longe, preocupação</p>
+      <p class="pl-sobrolho">Episódio 8 · Perto, longe, preocupação</p>
       <h1 id="pl-t-post">O placar</h1>
       <p class="pl-lead">{{ ato.texto }}</p>
       <p class="pl-rolar" aria-hidden="true">Role: a luz sobe e o mapa assenta</p>
@@ -140,11 +140,11 @@
   <section class="pl-fecho" aria-label="Fecho da série">
     <div class="pl-miolo">
       <p>A melhor pergunta não é se a ficção acertou o futuro inteiro. É qual escolha ela nos ajuda a fazer agora.</p>
-      <a href="{% url 'core:serie' 'ia-na-ficcao' %}">← Voltar ao hub da série</a>
-      <a href="{% if serie %}{% url 'core:episodio' serie.slug 'o-quase-presente' %}{% else %}{% url 'core:imersivo' 'o-quase-presente' %}{% endif %}">← Post anterior: <em>O quase-presente</em></a>
-      <nav class="pl-indice" aria-label="Os 9 pontos da série">
+      <a href="{% url 'core:serie' 'ia-na-ficcao' %}">← Voltar à abertura da série</a>
+      <a href="{% if serie %}{% url 'core:episodio' serie.slug 'o-quase-presente' %}{% else %}{% url 'core:imersivo' 'o-quase-presente' %}{% endif %}">← Episódio anterior: <em>O quase-presente</em></a>
+      <nav class="pl-indice" aria-label="Abertura e episódios da série">
         <ol>
-          <li><a href="{% url 'core:serie' 'ia-na-ficcao' %}">O hub da série</a></li>
+          <li value="0"><a href="{% url 'core:serie' 'ia-na-ficcao' %}">A abertura da série</a></li>
           {% for e in ato.episodios_serie %}<li>{% if e.url %}<a href="{{ e.url }}">{{ e.titulo }}</a>{% else %}{{ e.titulo }}{% endif %}</li>
           {% endfor %}
         </ol>

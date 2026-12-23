@@ -25,9 +25,7 @@ class AutoriaTests(TestCase):
         self.autor.save()
         util.criar_artigo(autor=self.autor)
         response = self.client.get(self.url)
-        self.assertContains(response, "Persona de inteligência artificial")
         self.assertContains(response, "&lt;b&gt;Persona &amp; exemplo&lt;/b&gt;")
-        self.assertContains(response, "&lt;i&gt;repórter&lt;/i&gt;")
         self.assertContains(
             response, "&lt;script&gt;alert(&quot;exemplo&quot;)&lt;/script&gt;"
         )
@@ -147,3 +145,27 @@ class AssinaturaPersonaIATests(TestCase):
         trecho = self.assinatura(artigo)
         self.assertIn(f">{nome}</a>", trecho)
         self.assertIn(self.SELO, trecho)
+
+
+class SubtituloDoAutorTests(TestCase):
+    """STAR-143: o subtítulo não repete a linha de cima."""
+
+    def test_com_bio_a_linha_de_persona_nao_repete(self):
+        autor = util.criar_autor()
+        autor.funcao = "repórter de ciência espacial"
+        autor.bio = "Persona de IA que cobre astronomia e exploração espacial."
+        autor.save()
+        util.criar_artigo(autor=autor)
+        r = self.client.get(reverse("noticias:autor", args=[autor.slug]))
+        self.assertContains(r, autor.bio)
+        self.assertNotContains(r, "Persona de inteligência artificial")
+
+    def test_sem_bio_a_linha_de_persona_continua(self):
+        autor = util.criar_autor()
+        autor.bio = ""
+        autor.funcao = "<i>repórter</i>"
+        autor.save()
+        util.criar_artigo(autor=autor)
+        r = self.client.get(reverse("noticias:autor", args=[autor.slug]))
+        self.assertContains(r, "Persona de inteligência artificial")
+        self.assertContains(r, "&lt;i&gt;repórter&lt;/i&gt;")

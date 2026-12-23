@@ -219,6 +219,14 @@ class Artigo(models.Model):
         return pendencias
 
     @property
+    def revisado_em(self):
+        """Data da revisão mais recente (None se nunca foi revisado).
+
+        Usa as revisões pré-carregadas (``prefetch_related("revisoes")``).
+        """
+        return max((r.data for r in self.revisoes.all()), default=None)
+
+    @property
     def selo_verificado(self):
         """Mostra o selo «Verificado»? Ver ``pendencias_verificado``.
 
@@ -258,6 +266,39 @@ class Artigo(models.Model):
         self.estado = self.Estado.PUBLICADO
         self.publicado_em = timezone.now()
         self.save(update_fields=["estado", "publicado_em", "atualizado_em"])
+
+
+class Revisao(models.Model):
+    """Uma revisão (correção) de um artigo já publicado.
+
+    ``atualizado_em`` não serve para isto: muda ao gerar áudio e ao salvar no
+    painel. A data aqui é a que o leitor vê; ``motivo`` é só interno e nunca
+    sai nas páginas, no RSS nem no mapa do site.
+    """
+
+    artigo = models.ForeignKey(
+        Artigo, on_delete=models.CASCADE, related_name="revisoes"
+    )
+    data = models.DateField("data da revisão")
+    frase = models.CharField(
+        "frase para o leitor",
+        max_length=300,
+        blank=True,
+        help_text="Opcional. Ainda não aparece na página.",
+    )
+    motivo = models.TextField(
+        "motivo interno",
+        blank=True,
+        help_text="Opcional. Só para a equipe: nunca é publicado.",
+    )
+
+    class Meta:
+        ordering = ["-data", "-pk"]
+        verbose_name = "revisão"
+        verbose_name_plural = "revisões"
+
+    def __str__(self):
+        return f"Revisão de {self.data:%d/%m/%Y}"
 
 
 class NumeroDestaque(models.Model):

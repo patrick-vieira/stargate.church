@@ -530,7 +530,7 @@ class HubTests(TestCase):
         self.assertContains(
             self.r,
             '<a class="im-comecar" href="/series/ia-na-ficcao/a-maquina-fria/">'
-            "Começar pelo post 1 →</a>",
+            "Começar pelo episódio 1 →</a>",
         )
 
     def test_previa_svg_acessivel(self):
@@ -538,7 +538,7 @@ class HubTests(TestCase):
         self.assertContains(self.r, '<title id="im-previa-t-403">', count=1)
         svg = self.html.split('aria-labelledby="im-previa-t-403"')[1].split("</svg>")[0]
         self.assertEqual(svg.count("<circle"), 3)
-        self.assertContains(self.r, "no post 8")
+        self.assertContains(self.r, "no episódio 8")
 
     def test_tabelas_acessiveis(self):
         self.assertContains(self.r, "<caption>", count=2)
@@ -575,7 +575,7 @@ class HubSemEpisodiosTests(TestCase):
         )
         r = self.client.get("/series/ia-na-ficcao/")
         self.assertEqual(r.status_code, 200)
-        self.assertNotContains(r, "Começar pelo post 1")
+        self.assertNotContains(r, "Começar pelo episódio 1")
         self.assertNotContains(r, 'class="im-grelha"')
 
 
@@ -1254,7 +1254,7 @@ class AtmosferaLeisRobosLivrosTests(TestCase):
         self.assertContains(r, 'id="lr-pista"')
         self.assertContains(r, 'id="lr-regra"')
         self.assertContains(r, "A IA na ficção · 5")
-        self.assertContains(r, 'lr-curto">Post 5<')
+        self.assertContains(r, 'lr-curto">Episódio 5<')
         self.assertContains(r, "A IA na ficção · 5")
         self.assertContains(r, "Regras desta série · não as leis do livro")
         self.assertContains(r, "Conferir a regra")
@@ -1354,7 +1354,9 @@ class AtmosferaQuasePresenteTests(TestCase):
             r,
             f'href="{url_placar}">Próxima estação: <em>O placar</em>',
         )
-        self.assertContains(r, 'href="/series/ia-na-ficcao/">← Voltar ao hub da série')
+        self.assertContains(
+            r, 'href="/series/ia-na-ficcao/">← Voltar à abertura da série'
+        )
         self.assertNotContains(r, "nesta onda")
         self.assertNotContains(r, "cdn.")
         # STAR-101: o fallback de tokens.css agora aparece no CSS inline.
@@ -1463,7 +1465,7 @@ class NavegacaoEntrePostsTests(TestCase):
 
     def test_8_para_7_e_indice(self):
         r = self._passo("o-placar", "o-quase-presente")
-        self.assertContains(r, 'aria-label="Os 9 pontos da série"')
+        self.assertContains(r, 'aria-label="Abertura e episódios da série"')
         self.assertContains(r, "A máquina fria")
         self.assertContains(
             r,
@@ -1557,7 +1559,7 @@ class AtmosferaHubTests(TestCase):
         r = self.client.get("/series/ia-na-ficcao/")
         self.assertEqual(r.status_code, 200)
         self.assertTemplateUsed(r, "core/imersivo_hub.html")
-        self.assertContains(r, "Série · 2 posts · 1920 → 2026")
+        self.assertContains(r, "Série · 2 episódios · 1920 → 2026")
         self.assertContains(r, 'href="/series/ia-na-ficcao/a-maquina-fria/"')
         self.assertContains(r, "Abrir o placar")
         self.assertNotContains(r, 'href="/imersivo/')

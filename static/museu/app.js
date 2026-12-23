@@ -102,7 +102,7 @@ function aoAtivarAlvo(a) {
 
 // ---------- transição para um post ----------
 function abrirPost(n) {
-  if (!n.url) { aviso(`${n.titulo}: ainda sem post publicado.`); return; }
+  if (!n.url) { aviso(`${n.titulo}: ainda sem episódio publicado.`); return; }
   guardar();
   const destino = new URL(n.url, location.href).href;
   const ir = () => { if (window.__stargateTeste && window.__stargateTeste.navegar) window.__stargateTeste.navegar(destino); else location.href = destino; };   // gancho só para a prova (print da transição)
@@ -163,7 +163,7 @@ function atualizarCartao() {
       partes.push(ul);
     } else partes.push(el(d, 'p', { class: 'prov', text: 'Sem escolhas aqui. Use ▼ ou Esc para voltar.' }));
     if (n.url) {
-      const ap = el(d, 'button', { type: 'button', class: 'btn acao abrir-post', id: 'abrir-post', text: 'Abrir o post' });
+      const ap = el(d, 'button', { type: 'button', class: 'btn acao abrir-post', id: 'abrir-post', text: 'Abrir o episódio' });
       ap.addEventListener('click', () => abrirPost(n));
       partes.push(el(d, 'p', null, ap));
     }

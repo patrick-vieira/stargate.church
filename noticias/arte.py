@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from django.templatetags.static import static
 
 PASTA_ARTES = "img/noticias"
+LARGURA_ARTE = 1600
+LARGURA_ARTE_PEQUENA = 800
 LEGENDA_ARTE_IA = "Ilustração gerada por IA"
 
 
@@ -25,11 +27,86 @@ class ArtePropria:
     def caminho(self):
         return f"{PASTA_ARTES}/{self.slug}.webp"
 
+    @property
+    def caminho_pequeno(self):
+        return f"{PASTA_ARTES}/{self.slug}-{LARGURA_ARTE_PEQUENA}.webp"
+
+    @property
+    def conjunto(self):
+        """Valor de `srcset`: a versão pequena e a grande, com a largura de cada uma."""
+        return (
+            f"{static(self.caminho_pequeno)} {LARGURA_ARTE_PEQUENA}w, "
+            f"{static(self.caminho)} {LARGURA_ARTE}w"
+        )
+
 
 # Catálogo das artes próprias. Para acrescentar uma: ponha o arquivo em
-# static/img/noticias/<slug>.webp e inclua aqui uma linha, por exemplo
+# static/img/noticias/<slug>.webp (1600 px de largura), gere a de 800 px com
+# `python3 scripts/capas_800.py` (STAR-152) e inclua aqui uma linha, por exemplo
 #     ArtePropria(slug="o-slug", alt="Descrição", origem="Gerada por IA"),
-ARTES = ()
+ARTES = (
+    ArtePropria(
+        slug="europa-clipper-passa-rente-a-terra-a-caminho-de-jupiter",
+        alt=(
+            "Ilustração: a sonda Europa Clipper, com antena redonda e duas longas "
+            "asas de cinco painéis solares cada, segue um fio dourado que faz um "
+            "arco largo por cima da Terra, azul-esverdeada e com nuvens claras."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="bepicolombo-entra-em-orbita-de-mercurio",
+        alt=(
+            "Ilustração: Mercúrio, cinza-acastanhado e cheio de crateras, numa "
+            "ponta de uma órbita dourada muito alongada; na outra, duas naves "
+            "claras, uma atrás da outra, sobre o fio."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="hera-chega-aos-asteroides-didymos-e-dimorphos",
+        alt=(
+            "Ilustração: uma sonda no canto de um percurso dourado em forma de "
+            "gravata-borboleta, abaixo de um asteroide grande e de outro bem menor."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="dragonfly-ganha-olhos-para-explorar-tita",
+        alt=(
+            "Ilustração: uma aeronave robótica de rotores, com duas câmeras "
+            "redondas na frente, paira sobre dunas escuras, sob névoa alaranjada; "
+            "um fio dourado desenha a crista de uma duna."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="lhcb-indicios-decaimento-um-em-dez-bilhoes",
+        alt=(
+            "Ilustração: de um ponto claro saem dois traços dourados, em V deitado,"
+            " que atravessam por fendas quatro placas largas, azul-escuras e "
+            "vermelhas, uma atrás da outra; em volta do ponto, oito bolinhas lilás."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="mapa-mundial-dos-tipos-de-floresta-a-10-metros",
+        alt=(
+            "Ilustração: floresta vista de cima, com copas irregulares de um lado e"
+            " árvores plantadas em fileiras do outro, separadas por um fio dourado."
+        ),
+        origem="Gerada por IA",
+    ),
+    ArtePropria(
+        slug="primeira-terapia-genetica-para-sindrome-de-sanfilippo-tipo-a",
+        alt=(
+            "Ilustração: um tecido trançado em tons de framboesa e vinho em que "
+            "falta uma faixa; um fio dourado, de ponta enrolada, começa a ocupar o "
+            "lugar vazio e ainda não chega ao fim."
+        ),
+        origem="Gerada por IA",
+    ),
+)
 
 
 def _por_slug():
@@ -37,16 +114,24 @@ def _por_slug():
 
 
 def arte_do_artigo(artigo):
-    """Qual imagem vale para o artigo: dict com url, alt e propria.
+    """Qual imagem vale para o artigo: dict com url, srcset, alt e propria.
 
     `url` vazia = sem imagem, vale a ilustração do tema. `alt` só vem preenchido
-    na arte própria; `propria` é verdadeiro só nela.
+    na arte própria; `propria` é verdadeiro só nela. `srcset` (as versões de 800 e
+    1600 px) só existe na arte própria; vazio quando a imagem vem de `imagem_url`.
+    `url` é sempre a de 1600 px (serve também à imagem de compartilhamento).
     """
+    vazio = {"url": "", "srcset": "", "alt": "", "propria": False}
     if artigo is None:
-        return {"url": "", "alt": "", "propria": False}
+        return vazio
     if artigo.imagem_url:
-        return {"url": artigo.imagem_url, "alt": "", "propria": False}
+        return {**vazio, "url": artigo.imagem_url}
     arte = _por_slug().get(artigo.slug)
     if arte:
-        return {"url": static(arte.caminho), "alt": arte.alt, "propria": True}
-    return {"url": "", "alt": "", "propria": False}
+        return {
+            "url": static(arte.caminho),
+            "srcset": arte.conjunto,
+            "alt": arte.alt,
+            "propria": True,
+        }
+    return vazio
