@@ -26,20 +26,20 @@ class LinhaDoSeloTests(TestCase):
 
     def test_com_selo_e_revisao_mostra_as_duas_datas(self):
         artigo = criar_artigo(fontes=1)
-        self.revisar(artigo, datetime.date(2026, 12, 23))
+        self.revisar(artigo, datetime.date(2026, 11, 17))
         self.assertContains(self.pagina(artigo), "Verificado em ")
         self.assertContains(self.pagina(artigo), ", revisado em ")
         self.assertContains(
             self.pagina(artigo),
-            '<time datetime="2026-12-23">23 de dezembro de 2026</time>',
+            '<time datetime="2026-11-17">17 de novembro de 2026</time>',
         )
 
     def test_usa_a_revisao_mais_recente(self):
         artigo = criar_artigo(fontes=1)
-        self.revisar(artigo, datetime.date(2026, 12, 20), datetime.date(2026, 12, 23))
+        self.revisar(artigo, datetime.date(2026, 11, 12), datetime.date(2026, 11, 17))
         corpo = self.pagina(artigo).content.decode()
-        self.assertIn("23 de dezembro de 2026", corpo)
-        self.assertNotIn("20 de dezembro de 2026", corpo)
+        self.assertIn("17 de novembro de 2026", corpo)
+        self.assertNotIn("12 de novembro de 2026", corpo)
 
     def test_com_selo_sem_revisao_fica_como_estava(self):
         artigo = criar_artigo(fontes=1)
@@ -49,23 +49,23 @@ class LinhaDoSeloTests(TestCase):
 
     def test_sem_selo_e_com_revisao_so_diz_revisado(self):
         artigo = criar_artigo(fontes=0)
-        self.revisar(artigo, datetime.date(2026, 12, 23))
+        self.revisar(artigo, datetime.date(2026, 11, 17))
         resposta = self.pagina(artigo)
         self.assertContains(resposta, "Revisado em ")
-        self.assertContains(resposta, "23 de dezembro de 2026")
+        self.assertContains(resposta, "17 de novembro de 2026")
         self.assertNotContains(resposta, "Verificado em")
         self.assertNotContains(resposta, "Verificado ·")
 
     def test_ficcao_nao_mostra_nada(self):
         artigo = criar_artigo(fontes=0, ficcao=True)
-        self.revisar(artigo, datetime.date(2026, 12, 23))
+        self.revisar(artigo, datetime.date(2026, 11, 17))
         resposta = self.pagina(artigo)
         self.assertNotContains(resposta, "evisado em")
-        self.assertNotContains(resposta, "23 de dezembro")
+        self.assertNotContains(resposta, "17 de novembro")
 
     def test_motivo_e_frase_nao_saem_em_html_rss_nem_mapa(self):
         artigo = criar_artigo(fontes=1)
-        self.revisar(artigo, datetime.date(2026, 12, 23), motivo=MOTIVO, frase=FRASE)
+        self.revisar(artigo, datetime.date(2026, 11, 17), motivo=MOTIVO, frase=FRASE)
         for url in (
             reverse("noticias:artigo", args=[artigo.slug]),
             reverse("noticias:rss"),
@@ -78,7 +78,7 @@ class LinhaDoSeloTests(TestCase):
 
     def test_pagina_consulta_as_revisoes_uma_vez(self):
         artigo = criar_artigo(fontes=1)
-        self.revisar(artigo, datetime.date(2026, 12, 23))
+        self.revisar(artigo, datetime.date(2026, 11, 17))
         with CaptureQueriesContext(connection) as ctx:
             self.pagina(artigo)
         revisoes = [q for q in ctx.captured_queries if "noticias_revisao" in q["sql"]]
