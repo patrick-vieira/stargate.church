@@ -1,3 +1,4 @@
+import shutil
 import tempfile
 from io import StringIO
 from pathlib import Path
@@ -11,7 +12,21 @@ from core.models import Episodio, Serie
 
 from .test_series import FIXTURES
 
-TMP = tempfile.mkdtemp(prefix="midia-teste-")
+
+class MidiaIsoladaMixin:
+    """Dá a cada teste uma pasta de mídia própria, apagada no fim.
+
+    Uma pasta única por módulo seria dividida entre os processos da suíte em
+    paralelo, e um teste gravaria por cima do arquivo do outro.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.media = Path(tempfile.mkdtemp(prefix="midia-teste-"))
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+        ajuste = override_settings(MEDIA_ROOT=self.media)
+        ajuste.enable()
+        self.addCleanup(ajuste.disable)
 
 
 def _origem(raiz):
@@ -39,11 +54,11 @@ def _origem(raiz):
         (t / nome).write_bytes(b"t")
 
 
-@override_settings(MEDIA_ROOT=TMP)
-class ImportarMidiaTests(TestCase):
+class ImportarMidiaTests(MidiaIsoladaMixin, TestCase):
     fixtures = FIXTURES
 
     def setUp(self):
+        super().setUp()
         self.origem = Path(tempfile.mkdtemp(prefix="origem-teste-"))
         _origem(self.origem)
 
@@ -54,7 +69,7 @@ class ImportarMidiaTests(TestCase):
         self._importar()
         e = Episodio.objects.get(serie__slug="ia-na-ficcao", numero=1)
         self.assertEqual(e.video.name, "episodios/ia-na-ficcao/01/video.mp4")
-        self.assertTrue((Path(TMP) / e.video.name).is_file())
+        self.assertTrue((self.media / e.video.name).is_file())
         self.assertTrue(e.audio and e.audio_ogg and e.poster and e.legenda)
         self.assertFalse(e.video_vertical)
 
@@ -89,8 +104,7 @@ class ImportarMidiaTests(TestCase):
             call_command("importar_midia", origem="/nao/existe")
 
 
-@override_settings(MEDIA_ROOT=TMP)
-class PlayerTests(TestCase):
+class PlayerTests(MidiaIsoladaMixin, TestCase):
     fixtures = FIXTURES
 
     def _com_midia(self, numero=1, **extra):
@@ -211,11 +225,11 @@ def _falso(caminho, tamanho):
         f.truncate(tamanho)
 
 
-@override_settings(MEDIA_ROOT=TMP)
-class MultiOrigemERecompressaoTests(TestCase):
+class MultiOrigemERecompressaoTests(MidiaIsoladaMixin, TestCase):
     fixtures = FIXTURES
 
     def setUp(self):
+        super().setUp()
         self.a = Path(tempfile.mkdtemp(prefix="origem-a-"))
         self.b = Path(tempfile.mkdtemp(prefix="origem-b-"))
 
@@ -263,7 +277,7 @@ class MultiOrigemERecompressaoTests(TestCase):
             p = self._pasta(raiz, "videos", "ia-ficcao-01")
             (p / "video.mp4").write_bytes(conteudo)
         self._cmd([self.a, self.b])
-        copiado = Path(TMP) / "episodios/ia-na-ficcao/01/video.mp4"
+        copiado = self.media / "episodios/ia-na-ficcao/01/video.mp4"
         self.assertEqual(copiado.read_bytes(), b"A")
 
     def test_no_limite_copia_sem_recomprimir(self):
