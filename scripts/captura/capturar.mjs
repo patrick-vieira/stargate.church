@@ -77,10 +77,31 @@ export function listaPaginas(texto, base) {
   });
   return [...new Set(urls)];
 }
-export function enderecoHora(url, hora) {
-  return hora == null ? url : `${url}?hora=${hora}`;
+export const MODOS = Object.freeze({
+  claro: Object.freeze({ estilo: 0, hora: 12 }),
+  escuro: Object.freeze({ estilo: 3, hora: 22 }),
+});
+export function listaModos(texto) {
+  const partes = String(texto).split(",");
+  if (
+    partes.length > Object.keys(MODOS).length ||
+    !partes.every((p) => Object.hasOwn(MODOS, p)) ||
+    new Set(partes).size !== partes.length
+  )
+    throw new Error("--modos inválido.");
+  return partes;
 }
-export function permitirRequisicao(req, base, robot, hora = null) {
+export function consultaDe(hora, modo = null) {
+  if (modo != null) {
+    if (!Object.hasOwn(MODOS, modo)) throw new Error("--modos inválido.");
+    return `?estilo=${MODOS[modo].estilo}&hora=${MODOS[modo].hora}`;
+  }
+  return hora == null ? "" : `?hora=${hora}`;
+}
+export function enderecoHora(url, hora, modo = null) {
+  return url + consultaDe(hora, modo);
+}
+export function permitirRequisicao(req, base, robot, hora = null, modo = null) {
   const url = normalizar(req.url(), base);
   if (
     !url ||
@@ -97,7 +118,7 @@ export function permitirRequisicao(req, base, robot, hora = null) {
     return false;
   return (
     !req.isNavigationRequest() ||
-    ((!query || (hora != null && query === `?hora=${hora}`)) &&
+    ((!query || (consultaDe(hora, modo) !== "" && query === consultaDe(hora, modo))) &&
       robot.isAllowed(url, "StargateCaptura"))
   );
 }
@@ -182,6 +203,7 @@ export async function sitemaps(base, robot) {
   return paginas;
 }
 export function rotuloTela(c) {
+  if (c.modo) return `${c.viewport} · ${c.modo}`;
   return Number.isInteger(c.hora) ? `${c.viewport} · ${c.hora}h` : c.viewport;
 }
 export function htmlIndice(catalogo) {
@@ -232,6 +254,7 @@ async function rodar(opts) {
     limite: opts.limite,
     larguras: opts.larguras,
     horas: opts.horas,
+    modos: opts.modos,
     paginas_escolhidas: opts.paginas
       ? opts.paginas.map((u) => new URL(u).pathname)
       : null,
@@ -278,9 +301,12 @@ async function rodar(opts) {
       let descobriu = Boolean(opts.paginas);
       const combinacoes = [];
       for (const largura of opts.larguras)
-        for (const hora of opts.horas || [null])
-          combinacoes.push([telaDe(largura), hora]);
-      for (const [tela, hora] of combinacoes) {
+        for (const variante of opts.modos ||
+          opts.horas || [null])
+          combinacoes.push([telaDe(largura), variante]);
+      for (const [tela, variante] of combinacoes) {
+        const modo = opts.modos ? variante : null;
+        const hora = modo ? MODOS[modo].hora : variante;
         const { rotulo, largura: width, altura: height } = tela;
         const ctx = await browser.createBrowserContext(),
           page = await ctx.newPage();
@@ -289,6 +315,7 @@ async function rodar(opts) {
           largura: width,
           altura: height,
           hora,
+          ...(modo ? { modo, estilo: MODOS[modo].estilo } : {}),
           imagem: null,
           video: null,
           falha: null,
@@ -341,14 +368,14 @@ async function rodar(opts) {
               captura.recursos_falhos++;
           });
           page.on("request", (req) => {
-            const permitido = permitirRequisicao(req, base, robot, hora);
+            const permitido = permitirRequisicao(req, base, robot, hora, modo);
             if (permitido) req.continue().catch(() => {});
             else {
               captura.recursos_bloqueados++;
               req.abort("blockedbyclient").catch(() => {});
             }
           });
-          const resposta = await page.goto(enderecoHora(url, hora), {
+          const resposta = await page.goto(enderecoHora(url, hora, modo), {
             waitUntil: "domcontentloaded",
             timeout: opts.timeout,
           });
@@ -429,7 +456,7 @@ async function rodar(opts) {
           await new Promise((r) => setTimeout(r, 500));
           const prefixo =
             `${nome(url)}-${opts.larguraPersonalizada ? `${rotulo}-${width}` : rotulo}` +
-            (hora == null ? "" : `-h${hora}`);
+            (modo ? `-${modo}` : hora == null ? "" : `-h${hora}`);
           const imagem = `${prefixo}.webp`;
           await page.screenshot({
             path: path.join(rodada, imagem),
@@ -520,6 +547,7 @@ export function argumentos(argv) {
     sha: null,
     larguras: null,
     horas: null,
+    modos: null,
     paginas: null,
     semVideo: false,
   };
@@ -533,6 +561,7 @@ export function argumentos(argv) {
     "--sha": "sha",
     "--larguras": "larguras",
     "--horas": "horas",
+    "--modos": "modos",
     "--paginas": "paginas",
   };
   for (let i = 0; i < argv.length; i++) {
@@ -574,6 +603,11 @@ export function argumentos(argv) {
       ? LARGURAS_PADRAO
       : listaInteiros(o.larguras, "--larguras", 200, 4000, LIMITE_LARGURAS);
   if (o.horas !== null) o.horas = listaInteiros(o.horas, "--horas", 0, 23, 24);
+  if (o.modos !== null) {
+    if (o.horas !== null)
+      throw new Error("--modos e --horas não podem ser usados juntos.");
+    o.modos = listaModos(o.modos);
+  }
   if (o.paginas !== null) {
     o.paginas = listaPaginas(o.paginas, u.origin);
     if (o.paginas.length > o.limite)

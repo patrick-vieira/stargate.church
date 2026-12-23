@@ -317,3 +317,61 @@ test("índice, verificador e comparador entendem hora e rodada sem vídeo", asyn
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("--modos: tabela fixa, valor inválido e uso junto de --horas", async () => {
+  const { argumentos, MODOS, consultaDe, enderecoHora } = await import("./capturar.mjs");
+  const base = ["--url", origem, "--saida", "/tmp/x"];
+  assert.equal(argumentos(base).modos, null);
+  assert.deepEqual(argumentos([...base, "--modos", "claro,escuro"]).modos, ["claro", "escuro"]);
+  assert.deepEqual(argumentos([...base, "--modos", "escuro"]).modos, ["escuro"]);
+  for (const ruim of ["sepia", "claro,claro", "claro,", "0", "claro,escuro,claro", "CLARO", "constructor"])
+    assert.throws(() => argumentos([...base, "--modos", ruim]), /--modos inválido/, ruim);
+  assert.throws(() => argumentos([...base, "--modos", "claro", "--horas", "12"]), /não podem ser usados juntos/);
+  assert.throws(() => argumentos([...base, "--horas", "12", "--modos", "claro"]), /não podem ser usados juntos/);
+  assert.equal(consultaDe(null, "claro"), "?estilo=0&hora=12");
+  assert.equal(consultaDe(null, "escuro"), "?estilo=3&hora=22");
+  assert.equal(enderecoHora(origem + "a/", 12, "escuro"), origem + "a/?estilo=3&hora=22");
+  assert.throws(() => consultaDe(null, "sepia"), /--modos inválido/);
+  assert.equal(Object.isFrozen(MODOS), true);
+});
+
+test("navegação em modo aceita só a consulta fixa do modo", async () => {
+  const { permitirRequisicao } = await import("./capturar.mjs");
+  const robot = { isAllowed: () => true };
+  const req = (url) => ({ url: () => url, method: () => "GET", resourceType: () => "document", isNavigationRequest: () => true });
+  assert.equal(permitirRequisicao(req(origem + "?estilo=0&hora=12"), origem, robot, 12, "claro"), true);
+  assert.equal(permitirRequisicao(req(origem + "?estilo=3&hora=22"), origem, robot, 22, "escuro"), true);
+  assert.equal(permitirRequisicao(req(origem + "?estilo=3&hora=22"), origem, robot, 12, "claro"), false);
+  assert.equal(permitirRequisicao(req(origem + "?estilo=1&hora=22"), origem, robot, 22, "escuro"), false);
+  assert.equal(permitirRequisicao(req(origem + "?estilo=3"), origem, robot, 22, "escuro"), false);
+  assert.equal(permitirRequisicao(req(origem + "?estilo=0&hora=12"), origem, robot, null, null), false);
+});
+
+test("índice e comparador distinguem o modo; manifesto antigo segue legível", async () => {
+  const { htmlIndice } = await import("./capturar.mjs");
+  const { comparar } = await import("./comparar.mjs");
+  const cap = (modo, hash) => ({
+    viewport: "computador 1440x900",
+    hora: modo === "claro" ? 12 : 22,
+    modo,
+    estilo: modo === "claro" ? 0 : 3,
+    imagem: `a-${modo}.webp`,
+    imagem_sha256: hash,
+  });
+  const html = htmlIndice({
+    inicio: "i", escopo: "público", versao_fonte: "v", limite_atingido: false, sem_video: true,
+    paginas: [{ url: "https://exemplo.test/", horario: "h", http: 200, capturas: [cap("claro", "a"), cap("escuro", "b")] }],
+  });
+  assert.match(html, /1440x900 · claro/);
+  assert.match(html, /1440x900 · escuro/);
+  const r = comparar(
+    { paginas: [{ url: "u", capturas: [cap("claro", "a"), cap("escuro", "b")] }] },
+    { paginas: [{ url: "u", capturas: [cap("claro", "a"), cap("escuro", "c")] }] },
+  );
+  assert.deepEqual(r[0].telas.map((t) => [t.modo, t.mudou]), [["claro", false], ["escuro", true]]);
+  // rodada antiga (só hora) contra rodada nova com modo: não casam por engano
+  const antiga = { paginas: [{ url: "u", capturas: [{ viewport: "computador 1440x900", hora: 12, imagem: "x", imagem_sha256: "a" }] }] };
+  const mista = comparar(antiga, { paginas: [{ url: "u", capturas: [cap("claro", "a")] }] });
+  assert.equal(mista[0].telas.length, 2);
+  assert.deepEqual(mista[0].telas.map((t) => t.mudou), [null, null]);
+});

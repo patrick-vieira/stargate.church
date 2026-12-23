@@ -24,14 +24,15 @@ Todas opcionais; sem elas a rodada é a de sempre (1920 e 390, sem hora, site in
 
 - `--larguras 1440,1920,390`: larguras em px (200–4000, até 8, sem repetir). Alturas fixas e registradas no manifesto (`largura`, `altura`): 1920→1080, 1440→900, 390→844; outras larguras: 844 abaixo de 768 e 16:9 acima. Com a opção, os arquivos levam a largura no nome.
 - `--horas 12,22`: repete cada página em cada hora do céu, por `?hora=HH` posto pela ferramenta (inteiros de 0 a 23). Só esse parâmetro é aceito; os que vierem nos links continuam descartados. O arquivo leva `-h12`, `-h22` e o manifesto registra `hora`. A hora muda a fase do céu da home (madrugada 0–5, manhã 6–11, tarde 12–16, crepúsculo 17–19, noite 20–23); o estilo padrão «Noite estrelada» do site é escuro em qualquer fase.
+- `--modos claro,escuro`: repete cada página em cada modo, por uma tabela fixa no código: `claro` = `?estilo=0&hora=12` (estilo Original) e `escuro` = `?estilo=3&hora=22` («Noite estrelada»). Quem roda só escolhe o nome do modo, nunca o valor do estilo. Não se junta com `--horas` (dá erro). O arquivo leva `-claro` ou `-escuro`; o manifesto registra `modo`, `estilo` e `hora`, e o índice, o verificador e o comparador usam o modo. Sem a opção, nada muda.
 - `--paginas /noticias/,/`: só essas páginas, sem sitemap nem descoberta por links. Só caminhos da mesma origem, sem `?`/`#`, com as mesmas recusas de segurança (admin, conta, Membros etc.) e o `robots.txt`.
 - `--sem-video`: pula o vídeo; o manifesto registra `sem_video` e o verificador não o exige.
 
-Rodada completa (site inteiro, três larguras, claro e escuro, com vídeo; demora e gera muitos arquivos):
+Rodada completa (site inteiro, três larguras, claro e escuro por `--modos`, com vídeo; demora e gera muitos arquivos):
 
 ```sh
 node scripts/captura/capturar.mjs --url https://stargate.church \
-  --saida /caminho/fora-do-repo/STAR-119 --larguras 1440,1920,390 --horas 12,22
+  --saida /caminho/fora-do-repo/STAR-119 --larguras 1440,1920,390 --modos claro,escuro
 ```
 
 Prova de PR (poucas páginas, só fotos):
@@ -39,13 +40,13 @@ Prova de PR (poucas páginas, só fotos):
 ```sh
 node scripts/captura/capturar.mjs --url https://stargate.church \
   --saida /caminho/fora-do-repo/prova --paginas /,/noticias/ \
-  --larguras 1440,1920,390 --horas 12,22 --sem-video
+  --larguras 1440,1920,390 --modos claro,escuro --sem-video
 node scripts/captura/verificar.mjs /caminho/fora-do-repo/prova/RODADA/manifest.json
 ```
 
-Rode de novo depois da mudança e compare as duas rodadas com `comparar.mjs`; a comparação casa cada página por viewport e hora, e rodadas antigas (sem hora) continuam legíveis.
+Rode de novo depois da mudança e compare as duas rodadas com `comparar.mjs`; a comparação casa cada página por viewport, modo e hora, e rodadas antigas (sem modo ou hora) continuam legíveis.
 
-Segue de fora: a área de Membros (captura autenticada, `--storage-state` recusado), outros parâmetros de endereço (por exemplo `?estilo=`), interações e a CI não rodar uma captura real.
+Segue de fora: a área de Membros (captura autenticada, `--storage-state` recusado), outros parâmetros de endereço (só os da tabela de `--modos` e `?hora=`), interações e a CI não rodar uma captura real.
 
 ## Membros
 
