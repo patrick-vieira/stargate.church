@@ -18,8 +18,9 @@ def legenda_arte_ia():
 
 # Largura pintada da capa do cartão (STAR-152). No celular o cartão fica em 260 px de
 # propósito: a capa de 800 px basta e a lista não volta a pesar. A partir de 641 px o
-# cartão comum pinta cerca de 20% da janela (46% até 1024 px, com duas colunas); o
-# cartão que a última linha da grade estica ocupa cerca de 46%.
+# cartão comum declara 20vw (46vw até 1024 px, com duas colunas). Na grade de três
+# colunas ele pinta cerca de 30% da janela: em tela densa e larga a capa de 800 px fica
+# um pouco esticada. O cartão que a última linha da grade estica ocupa cerca de 46%.
 SIZES_CELULAR = "(max-width: 640px) 260px"
 SIZES_CARTAO = f"{SIZES_CELULAR}, (max-width: 1024px) 46vw, 20vw"
 SIZES_CARTAO_LARGO = f"{SIZES_CELULAR}, 46vw"
