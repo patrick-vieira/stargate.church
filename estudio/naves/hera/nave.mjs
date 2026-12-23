@@ -1,7 +1,7 @@
 // A sonda Hera, pronta para qualquer cena do filme. Metros; +y convés dos instrumentos, -y motores, +z antena, x asas.
 //   const u = uniformesNave(), nave = criarNave({ u, tex }); cena.add(nave.grupo); nave.pose({ sol, asa, torce, ant });
 //   u.uT = tempo; u.uLente = (abertura, foco, altura/2/tan(fov/2)); u.uBrilho = brilho das células (0 a 1).
-// A luz é de nave/luz.mjs (luzes(cena, { ..., LUZ: LUZP })). BOCAS: a saída dos seis motores, no eixo da nave; o jato vai para -y.
+// A luz é de naves/hera/luz.mjs (luzes(cena, { ..., LUZ: LUZP })). BOCAS: a saída dos seis motores, no eixo da nave; o jato vai para -y.
 import * as THREE from "../../motor/three.module.js"; import { materialPerto } from "./materia-perto.mjs"; import * as fino from "./modelo.mjs"; import * as bruto from "./bruto.mjs";
 export const BOCAS = fino.MOTORES.map(([x, y]) => [x, -1.09, y]), TRIO = [[0,2,4],[1,3,5]];
 export const uniformesNave = () => ({ uT: { value: 0 }, uLente: { value: new THREE.Vector3(.05,10,2000) }, uBrilho: { value: 1 } });

@@ -27,8 +27,10 @@ class EstudioTests(SimpleTestCase):
         return nomes
 
     def test_imagem_do_site_nao_leva_o_estudio(self):
-        linhas = (RAIZ / ".dockerignore").read_text().split()
-        self.assertIn("estudio/", linhas)
+        texto = (RAIZ / ".dockerignore").read_text()
+        linhas = [linha.strip() for linha in texto.splitlines()]
+        regras = [linha for linha in linhas if not linha.startswith("#")]
+        self.assertIn("estudio/", regras)
 
     def test_sem_caminho_de_maquina(self):
         achados = [

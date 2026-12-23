@@ -107,7 +107,7 @@ O servidor é o de `mundos/hera/servir.mjs` (`servirHera`): entrega `estudio/` e
 
 `--filme=<nome>` escolhe o filme (padrão `hera`). Rodar de novo dá o mesmo arquivo. No `planos.json`, vídeo é relativo a `videos`, voz a `voz` e a fonte das letras a `fontes`.
 
-**Trocar um cartão por uma cena pronta:** grave a cena com a duração exata do plano (`ini` e `fim`, em quadros); apague o bloco `cartao` e escreva `"arquivo": "<pasta>/<cena>.mp4", "trecho": [0, N], "ganho_db": -7` (N = `fim` − `ini`; na Hera: batida 0, sonda −7, cratera −3). Para a cor da cratera, some `"cor": "cratera"`.
+**Trocar um cartão por uma cena pronta:** grave a cena com a duração exata do plano (`ini` e `fim`, em quadros); apague o bloco `cartao` e escreva `"arquivo": "<pasta>/<cena>.mp4", "trecho": [0, N], "ganho_db": -7` (N = `fim` − `ini`; na Hera: batida 0, sonda −7, cratera −3). Para a cor da cratera, some `"cor": "cratera"`. O gravador de cenas ainda não está no repositório: até ele entrar, o plano fica com o cartão liso ou recebe um MP4 gravado por outro meio, na duração exata.
 
 **Fonte das letras:** o site usa a Fraunces (`static/fonts/fraunces/`, em `woff2`). O ffmpeg 7.1 usado aqui **lê** esse `woff2` no `drawtext`. O corte da Hera continua na Playfair Display, dita em `letras.fonte`; trocar é decisão de quem decide o produto.
 
