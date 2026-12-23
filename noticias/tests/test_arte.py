@@ -138,3 +138,35 @@ class OrdemDasImagensTests(TestCase):
     def test_regra_sem_consulta_nova(self):
         with self.assertNumQueries(0):
             self.assertTrue(arte.arte_do_artigo(self.artigo)["propria"])
+
+
+class SizesCartaoTests(TestCase):
+    """STAR-152: o `sizes` da capa acompanha a largura que o cartão pinta."""
+
+    def laco(self, indice, total):
+        return {"counter0": indice, "revcounter0": total - 1 - indice}
+
+    def test_cartao_comum_usa_a_largura_pequena(self):
+        from noticias.templatetags.arte import SIZES_CARTAO, sizes_cartao
+
+        self.assertEqual(sizes_cartao(self.laco(0, 9)), SIZES_CARTAO)
+        self.assertEqual(sizes_cartao(self.laco(7, 9)), SIZES_CARTAO)
+
+    def test_ultimo_cartao_sozinho_ou_em_metade_da_linha_e_largo(self):
+        from noticias.templatetags.arte import SIZES_CARTAO_LARGO, sizes_cartao
+
+        self.assertEqual(sizes_cartao(self.laco(9, 10)), SIZES_CARTAO_LARGO)
+        self.assertEqual(sizes_cartao(self.laco(10, 11)), SIZES_CARTAO_LARGO)
+        self.assertEqual(sizes_cartao(self.laco(9, 11)), SIZES_CARTAO_LARGO)
+
+    def test_destaque_e_fora_de_laco_ficam_no_comum(self):
+        from noticias.templatetags.arte import SIZES_CARTAO, sizes_cartao
+
+        self.assertEqual(sizes_cartao(self.laco(3, 4), destaque=True), SIZES_CARTAO)
+        self.assertEqual(sizes_cartao(""), SIZES_CARTAO)
+
+    def test_celular_nunca_pede_a_capa_de_1600(self):
+        from noticias.templatetags.arte import SIZES_CARTAO, SIZES_CARTAO_LARGO
+
+        for sizes in (SIZES_CARTAO, SIZES_CARTAO_LARGO):
+            self.assertTrue(sizes.startswith("(max-width: 640px) 260px"))
