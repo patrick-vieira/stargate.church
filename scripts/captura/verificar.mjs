@@ -17,7 +17,7 @@ try {
     if (pagina.falha && !pagina.capturas.some((c) => c.falha)) falhas++;
     for (const captura of pagina.capturas) {
       if (captura.falha) falhas++;
-      for (const tipo of ["imagem", "video"]) {
+      for (const tipo of dados.sem_video ? ["imagem"] : ["imagem", "video"]) {
         const nome = captura[tipo];
         if (!nome) {
           if (!captura.falha) falhas++;

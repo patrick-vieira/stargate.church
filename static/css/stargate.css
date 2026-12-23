@@ -11,8 +11,9 @@ img,svg{display:block;max-width:100%}
 [data-t=saude]{--tc:var(--sg-t-saude)}[data-t=espaco]{--tc:var(--sg-t-espaco)}[data-t=clima]{--tc:var(--sg-t-clima)}
 .sg-meta{font-size:.9375rem;color:var(--sg-tinta-3)}
 .sg-meta b{color:var(--sg-tinta);font-weight:600}
-.sg-ia{display:inline-block;margin-left:.2rem;padding:.05rem .35rem;border:1px solid currentColor;border-radius:.3rem;font:600 .75rem/1.2 var(--sg-sans);letter-spacing:.04em;color:inherit;vertical-align:.05em}
-.sg-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sg-junto{white-space:nowrap}
+.sg-ia{display:inline-flex;align-items:center;justify-content:center;margin-left:.2rem;padding:.11rem .35rem 0;border:1px solid currentColor;border-radius:.3rem;font:600 .75rem/1 var(--sg-sans);letter-spacing:.04em;color:inherit;vertical-align:.05em}
+.sg-so-leitor{font-size:0;line-height:0;clip-path:inset(50%);white-space:nowrap}
 .sg-dot::before{content:"·";margin-inline:.45em}
 
 /* topbar + cabeçalho */

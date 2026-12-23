@@ -40,7 +40,68 @@ export function normalizar(endereco, base) {
     return null;
   }
 }
-export function permitirRequisicao(req, base, robot) {
+export const LARGURAS_PADRAO = [1920, 390];
+const LIMITE_LARGURAS = 8;
+export function alturaDe(largura) {
+  if (largura === 1920) return 1080;
+  if (largura === 1440) return 900;
+  if (largura === 390) return 844;
+  return largura < 768 ? 844 : Math.round((largura * 9) / 16);
+}
+export function telaDe(largura) {
+  const rotulo = largura < 768 ? "celular" : "computador",
+    altura = alturaDe(largura);
+  return { rotulo, largura, altura, viewport: `${rotulo} ${largura}x${altura}` };
+}
+export function listaInteiros(texto, nomeOpcao, minimo, maximo, maxItens) {
+  const partes = String(texto).split(",");
+  if (
+    partes.length > maxItens ||
+    !partes.every((p) => /^\d{1,5}$/.test(p)) ||
+    new Set(partes).size !== partes.length
+  )
+    throw new Error(`${nomeOpcao} inválido.`);
+  const nums = partes.map(Number);
+  if (nums.some((n) => n < minimo || n > maximo))
+    throw new Error(`${nomeOpcao} inválido.`);
+  return nums;
+}
+export function listaPaginas(texto, base) {
+  const partes = String(texto).split(",");
+  const urls = partes.map((p) => {
+    if (!p.startsWith("/") || p.startsWith("//") || /[?#\\\s]/.test(p))
+      throw new Error("--paginas inválido.");
+    const url = normalizar(p, base);
+    if (!url) throw new Error("--paginas inválido.");
+    return url;
+  });
+  return [...new Set(urls)];
+}
+export const MODOS = Object.freeze({
+  claro: Object.freeze({ estilo: 0, hora: 12 }),
+  escuro: Object.freeze({ estilo: 3, hora: 22 }),
+});
+export function listaModos(texto) {
+  const partes = String(texto).split(",");
+  if (
+    partes.length > Object.keys(MODOS).length ||
+    !partes.every((p) => Object.hasOwn(MODOS, p)) ||
+    new Set(partes).size !== partes.length
+  )
+    throw new Error("--modos inválido.");
+  return partes;
+}
+export function consultaDe(hora, modo = null) {
+  if (modo != null) {
+    if (!Object.hasOwn(MODOS, modo)) throw new Error("--modos inválido.");
+    return `?estilo=${MODOS[modo].estilo}&hora=${MODOS[modo].hora}`;
+  }
+  return hora == null ? "" : `?hora=${hora}`;
+}
+export function enderecoHora(url, hora, modo = null) {
+  return url + consultaDe(hora, modo);
+}
+export function permitirRequisicao(req, base, robot, hora = null, modo = null) {
   const url = normalizar(req.url(), base);
   if (
     !url ||
@@ -57,7 +118,8 @@ export function permitirRequisicao(req, base, robot) {
     return false;
   return (
     !req.isNavigationRequest() ||
-    (!query && robot.isAllowed(url, "StargateCaptura"))
+    ((!query || (consultaDe(hora, modo) !== "" && query === consultaDe(hora, modo))) &&
+      robot.isAllowed(url, "StargateCaptura"))
   );
 }
 export function redirecionamento(resposta, final, original) {
@@ -140,11 +202,15 @@ export async function sitemaps(base, robot) {
   }
   return paginas;
 }
+export function rotuloTela(c) {
+  if (c.modo) return `${c.viewport} · ${c.modo}`;
+  return Number.isInteger(c.hora) ? `${c.viewport} · ${c.hora}h` : c.viewport;
+}
 export function htmlIndice(catalogo) {
   const linhas = catalogo.paginas
     .map(
       (p) =>
-        `<section><h2>${escapar(p.url)}</h2><p>HTTP ${p.http ?? "indisponível"} · ${escapar(p.horario)} · ${escapar(p.redireciona ? `redireciona para ${p.redireciona}` : p.falha || "OK")}</p>${p.capturas.map((c) => `<p>${escapar(c.viewport)}: ${c.imagem ? `<a href="${escapar(c.imagem)}"><img src="${escapar(c.imagem)}" alt="Captura ${escapar(c.viewport)}"></a>` : "imagem indisponível"} · ${c.video ? `<a href="${escapar(c.video)}">vídeo</a>` : "vídeo indisponível"}</p>`).join("")}</section>`,
+        `<section><h2>${escapar(p.url)}</h2><p>HTTP ${p.http ?? "indisponível"} · ${escapar(p.horario)} · ${escapar(p.redireciona ? `redireciona para ${p.redireciona}` : p.falha || "OK")}</p>${p.capturas.map((c) => `<p>${escapar(rotuloTela(c))}: ${c.imagem ? `<a href="${escapar(c.imagem)}"><img src="${escapar(c.imagem)}" alt="Captura ${escapar(rotuloTela(c))}"></a>` : "imagem indisponível"}${catalogo.sem_video ? "" : ` · ${c.video ? `<a href="${escapar(c.video)}">vídeo</a>` : "vídeo indisponível"}`}</p>`).join("")}</section>`,
     )
     .join("");
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Catálogo Stargate</title><style>body{font:16px sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}section{break-inside:avoid;border-top:1px solid #bbb;padding:1rem 0}img{display:block;max-width:100%;height:auto;border:1px solid #bbb}a{color:#164b43}</style><h1>Catálogo Stargate</h1><p>${escapar(catalogo.inicio)} · ${escapar(catalogo.versao || "SHA indisponível")} · ${escapar(catalogo.escopo)}</p><p>${escapar(catalogo.versao_fonte)} · ${catalogo.paginas.length} páginas · ${catalogo.limite_atingido ? "limite atingido; mapa possivelmente incompleto" : "limite não atingido"}</p><p>${(catalogo.lacunas || []).map(escapar).join(" ")}</p><p><a href="manifest.json">Manifesto e detalhes da rodada</a></p>${linhas}</html>`;
@@ -186,6 +252,13 @@ async function rodar(opts) {
     escopo: "público",
     lacunas: ["A captura autenticada de Membros está indisponível."],
     limite: opts.limite,
+    larguras: opts.larguras,
+    horas: opts.horas,
+    modos: opts.modos,
+    paginas_escolhidas: opts.paginas
+      ? opts.paginas.map((u) => new URL(u).pathname)
+      : null,
+    sem_video: opts.semVideo,
     limite_atingido: false,
     paginas: [],
   };
@@ -194,7 +267,7 @@ async function rodar(opts) {
   catalogo.limite_atingido = juntar(
     fila,
     vistos,
-    [opts.url, ...(await sitemaps(base, robot))],
+    opts.paginas || [opts.url, ...(await sitemaps(base, robot))],
     base,
     opts.limite,
   );
@@ -225,14 +298,24 @@ async function rodar(opts) {
         capturas: [],
       };
       catalogo.paginas.push(item);
-      for (const [rotulo, width, height] of [
-        ["computador", 1920, 1080],
-        ["celular", 390, 844],
-      ]) {
+      let descobriu = Boolean(opts.paginas);
+      const combinacoes = [];
+      for (const largura of opts.larguras)
+        for (const variante of opts.modos ||
+          opts.horas || [null])
+          combinacoes.push([telaDe(largura), variante]);
+      for (const [tela, variante] of combinacoes) {
+        const modo = opts.modos ? variante : null;
+        const hora = modo ? MODOS[modo].hora : variante;
+        const { rotulo, largura: width, altura: height } = tela;
         const ctx = await browser.createBrowserContext(),
           page = await ctx.newPage();
         const captura = {
-          viewport: `${rotulo} ${width}x${height}`,
+          viewport: tela.viewport,
+          largura: width,
+          altura: height,
+          hora,
+          ...(modo ? { modo, estilo: MODOS[modo].estilo } : {}),
           imagem: null,
           video: null,
           falha: null,
@@ -285,14 +368,14 @@ async function rodar(opts) {
               captura.recursos_falhos++;
           });
           page.on("request", (req) => {
-            const permitido = permitirRequisicao(req, base, robot);
+            const permitido = permitirRequisicao(req, base, robot, hora, modo);
             if (permitido) req.continue().catch(() => {});
             else {
               captura.recursos_bloqueados++;
               req.abort("blockedbyclient").catch(() => {});
             }
           });
-          const resposta = await page.goto(url, {
+          const resposta = await page.goto(enderecoHora(url, hora, modo), {
             waitUntil: "domcontentloaded",
             timeout: opts.timeout,
           });
@@ -327,7 +410,8 @@ async function rodar(opts) {
             throw new Error("redirecionamento ou URL final diferente");
           if (!resposta || resposta.status() >= 400)
             throw new Error(`HTTP ${resposta?.status() ?? "indisponível"}`);
-          if (rotulo === "computador") {
+          if (!descobriu) {
+            descobriu = true;
             const excedeu = juntar(
               fila,
               vistos,
@@ -370,7 +454,9 @@ async function rodar(opts) {
           await new Promise((r) => setTimeout(r, 500));
           await page.evaluate(() => window.scrollTo(0, 0));
           await new Promise((r) => setTimeout(r, 500));
-          const prefixo = `${nome(url)}-${rotulo}`;
+          const prefixo =
+            `${nome(url)}-${opts.larguraPersonalizada ? `${rotulo}-${width}` : rotulo}` +
+            (modo ? `-${modo}` : hora == null ? "" : `-h${hora}`);
           const imagem = `${prefixo}.webp`;
           await page.screenshot({
             path: path.join(rodada, imagem),
@@ -382,44 +468,46 @@ async function rodar(opts) {
           const bytesImagem = await readFile(path.join(rodada, imagem));
           captura.imagem_sha256 = hash(bytesImagem);
           captura.imagem_bytes = bytesImagem.length;
-          await page.evaluate(() => {
-            const ponto = document.createElement("div");
-            ponto.style.cssText =
-              "position:fixed;left:0;top:0;width:1px;height:1px;z-index:2147483647;pointer-events:none";
-            document.documentElement.append(ponto);
-            let i = 0;
-            function quadro() {
-              ponto.style.background =
-                i++ % 2 ? "rgba(0,0,0,.01)" : "rgba(0,0,0,.02)";
+          if (!opts.semVideo) {
+            await page.evaluate(() => {
+              const ponto = document.createElement("div");
+              ponto.style.cssText =
+                "position:fixed;left:0;top:0;width:1px;height:1px;z-index:2147483647;pointer-events:none";
+              document.documentElement.append(ponto);
+              let i = 0;
+              function quadro() {
+                ponto.style.background =
+                  i++ % 2 ? "rgba(0,0,0,.01)" : "rgba(0,0,0,.02)";
+                requestAnimationFrame(quadro);
+              }
               requestAnimationFrame(quadro);
-            }
-            requestAnimationFrame(quadro);
-          });
-          const video = `${prefixo}.webm`;
-          const gravador = await page.screencast({
-            path: path.join(rodada, video),
-            fps: 15,
-            quality: 50,
-          });
-          await page.evaluate((ms) => {
-            const inicio = performance.now();
-            function rolar(t) {
-              const p = Math.min((t - inicio) / ms, 1);
-              window.scrollTo(
-                0,
-                (document.documentElement.scrollHeight - innerHeight) * p,
-              );
-              if (p < 1) requestAnimationFrame(rolar);
-            }
-            requestAnimationFrame(rolar);
-          }, opts.duracao * 1000);
-          await new Promise((r) => setTimeout(r, opts.duracao * 1000));
-          await gravador.stop();
-          const bytesVideo = await readFile(path.join(rodada, video));
-          if (bytesVideo.length < 1024) throw new Error("vídeo vazio");
-          captura.video = video;
-          captura.video_sha256 = hash(bytesVideo);
-          captura.video_bytes = bytesVideo.length;
+            });
+            const video = `${prefixo}.webm`;
+            const gravador = await page.screencast({
+              path: path.join(rodada, video),
+              fps: 15,
+              quality: 50,
+            });
+            await page.evaluate((ms) => {
+              const inicio = performance.now();
+              function rolar(t) {
+                const p = Math.min((t - inicio) / ms, 1);
+                window.scrollTo(
+                  0,
+                  (document.documentElement.scrollHeight - innerHeight) * p,
+                );
+                if (p < 1) requestAnimationFrame(rolar);
+              }
+              requestAnimationFrame(rolar);
+            }, opts.duracao * 1000);
+            await new Promise((r) => setTimeout(r, opts.duracao * 1000));
+            await gravador.stop();
+            const bytesVideo = await readFile(path.join(rodada, video));
+            if (bytesVideo.length < 1024) throw new Error("vídeo vazio");
+            captura.video = video;
+            captura.video_sha256 = hash(bytesVideo);
+            captura.video_bytes = bytesVideo.length;
+          }
         } catch (e) {
           captura.falha =
             e.message.startsWith("HTTP ") || e.message === "vídeo vazio"
@@ -448,7 +536,7 @@ async function rodar(opts) {
   );
   return catalogo;
 }
-function argumentos(argv) {
+export function argumentos(argv) {
   const o = {
     url: null,
     saida: null,
@@ -457,6 +545,11 @@ function argumentos(argv) {
     duracao: 3,
     chromium: process.env.CHROMIUM_PATH || "/usr/bin/google-chrome",
     sha: null,
+    larguras: null,
+    horas: null,
+    modos: null,
+    paginas: null,
+    semVideo: false,
   };
   const nomes = {
     "--url": "url",
@@ -466,6 +559,10 @@ function argumentos(argv) {
     "--duracao": "duracao",
     "--chromium": "chromium",
     "--sha": "sha",
+    "--larguras": "larguras",
+    "--horas": "horas",
+    "--modos": "modos",
+    "--paginas": "paginas",
   };
   for (let i = 0; i < argv.length; i++) {
     const argumento = argv[i];
@@ -474,6 +571,10 @@ function argumentos(argv) {
       argumento.startsWith("--storage-state=")
     )
       throw new Error("Captura autenticada de Membros indisponível.");
+    if (argumento === "--sem-video") {
+      o.semVideo = true;
+      continue;
+    }
     if (!Object.hasOwn(nomes, argumento) || !argv[i + 1])
       throw new Error("Argumento inválido ou sem valor.");
     o[nomes[argumento]] = argv[++i];
@@ -496,6 +597,22 @@ function argumentos(argv) {
   const u = new URL(o.url);
   if (!normalizar(u.href, u.origin) || u.search || u.hash)
     throw new Error("URL inicial inválida.");
+  o.larguraPersonalizada = o.larguras !== null;
+  o.larguras =
+    o.larguras === null
+      ? LARGURAS_PADRAO
+      : listaInteiros(o.larguras, "--larguras", 200, 4000, LIMITE_LARGURAS);
+  if (o.horas !== null) o.horas = listaInteiros(o.horas, "--horas", 0, 23, 24);
+  if (o.modos !== null) {
+    if (o.horas !== null)
+      throw new Error("--modos e --horas não podem ser usados juntos.");
+    o.modos = listaModos(o.modos);
+  }
+  if (o.paginas !== null) {
+    o.paginas = listaPaginas(o.paginas, u.origin);
+    if (o.paginas.length > o.limite)
+      throw new Error("--paginas excede --limite.");
+  }
   if (o.sha && !/^[a-f0-9]{7,64}$/i.test(o.sha))
     throw new Error("SHA informado inválido.");
   return o;
