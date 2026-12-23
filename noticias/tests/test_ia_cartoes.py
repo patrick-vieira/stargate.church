@@ -12,7 +12,17 @@ from noticias.tests import util
 
 AVISO = '<span class="sg-ia" aria-hidden="true">IA</span>'
 LEITOR = '<span class="sg-so-leitor">, persona de IA</span>'
-CONJUNTO = f"{LEITOR} {AVISO}"
+# Tudo vai num só elemento (senão a linha flex do estilo «Noite estrelada» o
+# parte em itens soltos); a última palavra, o texto do leitor e o aviso ficam
+# sem quebra: o «IA» nunca cai sozinho na linha de baixo.
+CONJUNTO = f"{LEITOR} {AVISO}</span></span>"
+JUNTO = '<span class="sg-junto">'
+ABRE = '<span class="sg-autor-ia">'
+
+
+def com_aviso(nome):
+    inicio, espaco, ultima = nome.rpartition(" ")
+    return f"{ABRE}{inicio}{espaco}{JUNTO}{ultima}{CONJUNTO}"
 
 
 class AvisoDeIaNosCartoesTests(TestCase):
@@ -51,16 +61,20 @@ class AvisoDeIaNosCartoesTests(TestCase):
         for tela, url in self.urls().items():
             with self.subTest(tela=tela):
                 html = self.corpo(self.client.get(url).content.decode())
+                conferidos = 0
                 for artigo in self.artigos:
                     nome = artigo.autor.nome
-                    nomes = html.count(nome)
-                    avisos = html.count(f"{nome}{CONJUNTO}")
+                    avisos = html.count(com_aviso(nome))
+                    # O nome inteiro, sem o aviso, não pode aparecer.
+                    soltos = html.count(nome)
                     if tela in ("autor",):
                         # O título da página já diz «Autoria IA».
-                        nomes -= html.count(f"<h1>{nome}</h1>")
-                        nomes -= html.count(f"{nome} — Autoria IA")
-                    if nomes:
-                        self.assertEqual(avisos, nomes, nome)
+                        soltos -= html.count(f"<h1>{nome}</h1>")
+                        soltos -= html.count(f"{nome} — Autoria IA")
+                    self.assertEqual(soltos, 0, f"{nome} sem o aviso de IA")
+                    conferidos += avisos
+            with self.subTest(tela=tela, exigencia="ao menos um cartão"):
+                self.assertGreater(conferidos, 0, f"«{tela}» não trouxe nenhum cartão")
 
     def test_manchete_da_capa_tem_o_aviso(self):
         html = self.client.get(reverse("noticias:home")).content.decode()
@@ -75,6 +89,8 @@ class AvisoDeIaNosCartoesTests(TestCase):
         lido = re.sub(r"<[^>]+>", "", lido)
         self.assertEqual(lido.count("persona de IA"), 1)
         self.assertNotRegex(lido, r"\bIA\b.*persona de IA")
+        # A vírgula cola no nome: «Helena Aragão, persona de IA».
+        self.assertRegex(lido, r"[^\s], persona de IA")
 
     def test_aviso_nao_usa_o_selo_verificado(self):
         html = self.client.get(reverse("noticias:home")).content.decode()
@@ -104,3 +120,39 @@ class CorDoAvisoDeIaTests(TestCase):
         self.assertIsNotNone(cor, "o aviso precisa declarar a cor")
         self.assertEqual(cor.group(1), "inherit")
         self.assertIn("border:1px solid currentColor", regra)
+
+
+def regra(css, seletor):
+    return re.search(re.escape(seletor) + r"\{([^}]*)\}", css).group(1)
+
+
+class LeituraEQuebraDoAvisoDeIaTests(TestCase):
+    def setUp(self):
+        self.css = (settings.BASE_DIR / "static/css/stargate.css").read_text()
+
+    def test_texto_do_leitor_nao_vira_caixa_que_o_leitor_de_tela_separa(self):
+        """Posição absoluta ou caixa própria fazem o navegador pôr um espaço
+        antes da vírgula: «Helena Aragão , persona de IA»."""
+        corpo = regra(self.css, ".sg-so-leitor")
+        for proibido in (
+            r"position:\s*(absolute|fixed)",
+            r"display:\s*(block|inline-block|flex|inline-flex|grid)",
+            r"float:",
+        ):
+            self.assertNotRegex(corpo, proibido)
+        # E continua escondido da vista.
+        self.assertRegex(corpo, r"font-size:0|clip-path:inset\(50%\)")
+
+    def test_ultima_palavra_do_nome_e_o_aviso_nao_se_separam(self):
+        self.assertIn("white-space:nowrap", regra(self.css, ".sg-junto"))
+
+    def test_aviso_fica_centrado_na_caixa(self):
+        corpo = regra(self.css, ".sg-ia")
+        self.assertIn("align-items:center", corpo)
+        self.assertRegex(corpo, r"font:[^;]*/1 ")
+
+    def test_nome_de_uma_palavra_so_tambem_leva_o_aviso(self):
+        tema = util.criar_tema("Energia")
+        util.criar_artigo(temas=[tema], autor=util.criar_autor(nome="Aurora"))
+        html = self.client.get(reverse("noticias:home")).content.decode()
+        self.assertIn(com_aviso("Aurora"), html)
