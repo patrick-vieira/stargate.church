@@ -213,17 +213,16 @@ FRASE_NOVA = (
 
 
 class AlphaGenomeTests(TestCase):
-    def test_texto_no_ar_mostra_so_o_primeiro_desenho_e_fica_inteiro(self):
+    def test_texto_no_ar_nao_mostra_o_segundo_desenho_e_fica_inteiro(self):
+        # O primeiro desenho é a capa, fora do corpo; no corpo só entra o segundo.
         corpo = CORPO_ALPHA.format(frase=FRASE_NO_AR)
         saida = inserir_artes(corpo, ALPHA)
-        self.assertIn(f'data-interna="{ALPHA}-1"', saida)
-        self.assertNotIn(f'data-interna="{ALPHA}-2"', saida)
+        self.assertNotIn("sg-interna", saida)
         self.assertEqual(_texto(_sem_figuras(saida)), _texto(corpo))
 
-    def test_frase_nova_mostra_os_dois_o_segundo_depois_do_paragrafo(self):
+    def test_frase_nova_mostra_o_segundo_logo_depois_do_paragrafo(self):
         corpo = CORPO_ALPHA.format(frase=FRASE_NOVA)
         saida = inserir_artes(corpo, ALPHA)
-        self.assertIn(f'data-interna="{ALPHA}-1"', saida)
         pos = saida.index(f'data-interna="{ALPHA}-2"')
         self.assertGreater(pos, saida.index(FRASE_NOVA))
         self.assertLess(pos, saida.index("Fim da matéria."))
