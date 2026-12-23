@@ -59,7 +59,7 @@ class InscreverTests(Base):
         self.assertFalse(Inscricao.objects.exists())
         self.assertContains(r, 'role="alert" id="erro-consentimento"')
         self.assertContains(
-            r, "Marque a caixa para aceitar que guardemos o seu e-mail."
+            r, "Marque a caixa para aceitar que salvemos o seu e-mail."
         )
         self.assertContains(r, 'aria-invalid="true"')
 

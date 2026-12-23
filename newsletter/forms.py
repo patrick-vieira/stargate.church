@@ -5,7 +5,7 @@ from leitores.forms import BaseA11yFormMixin
 from .models import normalizar_email
 
 CONSENTIMENTO = (
-    "Aceito que guardem o meu e-mail para me avisar quando a primeira edição sair; "
+    "Aceito que salvem o meu e-mail para me avisar quando a primeira edição sair; "
     "posso sair a qualquer momento."
 )
 
@@ -29,7 +29,7 @@ class InscricaoForm(BaseA11yFormMixin, forms.Form):
     consentimento = forms.BooleanField(
         label=CONSENTIMENTO,
         error_messages={
-            "required": "Marque a caixa para aceitar que guardemos o seu e-mail."
+            "required": "Marque a caixa para aceitar que salvemos o seu e-mail."
         },
     )
     # Honeypot: escondido de pessoas (CSS, aria-hidden e fora do Tab); um robô

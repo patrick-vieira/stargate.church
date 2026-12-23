@@ -6,7 +6,7 @@
 {% include "core/_narrador.html" %}
 <section class="sg-sec"><div class="sg-wrap">
 {% if serie and serie.hub_id == post.id %}
-<span class="sg-sobrolho">Série · {{ n_posts }} episódios · 1920 → 2026</span>
+<span class="sg-sobrolho">Série · {{ n_posts }} episódio{{ n_posts|pluralize }} · 1920 → 2026</span>
 <h1 class="im-titulo-hub">{{ post.titulo }}</h1>
 {% else %}
 <span class="sg-sobrolho">Reportagem imersiva</span>
