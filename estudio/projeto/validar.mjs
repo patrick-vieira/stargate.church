@@ -18,7 +18,11 @@ export function validar(projeto, somar, { final = false } = {}) {
   if (!(f?.largura > 0 && f?.altura > 0)) erros.push("Projeto: falta o formato. Diga largura e altura em «formatos».");
   if (!lista(projeto.cenas).length) erros.push("Projeto: não há nenhuma cena. Acrescente as cenas em «cenas».");
 
-  const fatos = new Set(lista(projeto.fatos).map(x => x.id));
+  for (const x of lista(projeto.fatos)) {
+    const falta = ["afirmacao", "fonte", "url", "data", "trecho"].filter(k => !x?.[k]);
+    if (falta.length) erros.push(`Fato ${x?.id ?? "sem número"}: falta ${falta.join(", ")}. Preencha em «fatos».`);
+  }
+  const fatos = new Set(lista(projeto.fatos).map(x => x?.id));
   const ativos = new Map(lista(projeto.ativos).map(a => [a.id, a]));
   const usos = new Map([...ativos.keys()].map(id => [id, new Set()]));
   const quadros = s => Math.round(s * fps);
@@ -40,9 +44,15 @@ export function validar(projeto, somar, { final = false } = {}) {
     else erros.push(`${onde}: usa o ativo «${id}», que não está em «ativos». Declare o ativo ou corrija o nome.`);
   };
 
+  const total = Math.max(0, ...lista(projeto.cenas).map(c => quadros(c?.inicio) + quadros(c?.duracao)).filter(numero));
+
   let fim = 0; // em quadros
   const vistas = new Set();
   for (const c of lista(projeto.cenas)) {
+    if (!c) {
+      erros.push("Projeto: há uma cena vazia (null) em «cenas». Apague-a ou preencha-a.");
+      continue;
+    }
     const onde = `Cena ${c.id}`;
     if (vistas.has(c.id)) erros.push(`${onde}: há duas cenas com este nome. Dê um nome diferente a cada uma.`);
     vistas.add(c.id);
@@ -50,6 +60,11 @@ export function validar(projeto, somar, { final = false } = {}) {
       afirmacao(onde, t, "texto");
       if (!(numero(t.entrada) && numero(t.saida) && t.saida > t.entrada)) {
         erros.push(`${onde}: o texto «${t.texto}» precisa sair depois de entrar. Corrija «entrada» e «saida».`);
+        continue;
+      }
+      if (t.entrada < 0) erros.push(`${onde}: o texto «${t.texto}» entra antes do zero. Use «entrada» de zero em diante.`);
+      if (quadros(c.inicio + t.saida) > total) {
+        erros.push(`${onde}: o texto «${t.texto}» sai depois do fim do filme (${s(total)}). Diminua «saida».`);
       }
     }
     for (const fala of lista(c.falas)) {
@@ -62,6 +77,9 @@ export function validar(projeto, somar, { final = false } = {}) {
     if (c.motor === "cartao" && !(c.conteudo?.frase && c.conteudo?.azul)) {
       erros.push(`${onde}: o cartão precisa de «frase» e «azul» (a cor). Preencha os dois.`);
     }
+    if (final && c.motor === "cartao") {
+      erros.push(`${onde}: ainda é um cartão de «falta filmar». Troque-o pelo vídeo da cena antes da gravação final.`);
+    }
     if (!(numero(c.inicio) && numero(c.duracao) && quadros(c.duracao) > 0)) {
       erros.push(`${onde}: falta «inicio» ou «duracao» maior que zero, em segundos. Preencha os dois.`);
       continue;
@@ -73,6 +91,7 @@ export function validar(projeto, somar, { final = false } = {}) {
     if (c.motor === "arquivo") {
       const [a, b] = lista(c.conteudo?.trecho);
       if (!(numero(a) && numero(b))) erros.push(`${onde}: falta o «trecho» do vídeo: [começo, fim] em segundos.`);
+      else if (a < 0) erros.push(`${onde}: o trecho começa antes do zero. Use tempos de zero em diante em «trecho».`);
       else if (quadros(b) - quadros(a) !== n) {
         const d = quadros(b) - quadros(a) - n;
         erros.push(`${onde}: o trecho ${d < 0 ? `deixa um buraco de ${s(-d)}` : `sobra ${s(d)} e invadiria a próxima cena`}. Ajuste «trecho» para durar ${s(n)}.`);

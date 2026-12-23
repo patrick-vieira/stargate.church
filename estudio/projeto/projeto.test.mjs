@@ -43,6 +43,35 @@ test("recusa fala sem fato", () => recusa(p => { cena(p, "2").falas[0].fatos = [
 test("recusa fato que não existe", () => recusa(p => { cena(p, "1A").textos[0].fatos = [99]; }, /^Cena 1A: «2022» cita o fato 99/));
 test("recusa o motor reservado", () => recusa(p => { cena(p, "1A").motor = "codigo3d"; }, /^Cena 1A: o motor «codigo3d»/));
 
+test("o conversor recusa fala sem cena ou com cena que não existe", () => {
+  const anotacoes = hera("anotacoes.json");
+  delete anotacoes.falas["cena-5.wav"].cena;
+  anotacoes.falas["cena-6.wav"].cena = "9Z";
+  assert.throws(() => converter(hera("planos.json"), anotacoes, somar, "hera"), e =>
+    /^Fala cena-5\.wav: não diz em que cena entra\. Ponha «cena»/m.test(e.message) &&
+    /^Fala cena-6\.wav: a cena «9Z» não existe\. Corrija «cena»/m.test(e.message));
+});
+
+test("recusa trecho que começa antes do zero", () =>
+  recusa(p => { const t = cena(p, "3B").conteudo.trecho; [t[0], t[1]] = [-1, -1 + t[1] - t[0]]; }, /^Cena 3B: o trecho começa antes do zero/));
+test("recusa texto que entra antes do zero", () =>
+  recusa(p => { cena(p, "1A").textos[0].entrada = -50; }, /^Cena 1A: o texto «2022» entra antes do zero/));
+test("recusa texto que sai depois do fim do filme", () =>
+  recusa(p => { cena(p, "1A").textos[0].saida = 999; }, /^Cena 1A: o texto «2022» sai depois do fim do filme/));
+
+test("cartão passa no ensaio e é recusado na gravação final", () => {
+  const cartao = p => Object.assign(cena(p, "1A"), { motor: "cartao", conteudo: { frase: "falta", azul: "#000000" } });
+  const p = projeto();
+  cartao(p);
+  assert.deepEqual(validar(p, somar), []);
+  recusa(cartao, /^Cena 1A: ainda é um cartão de «falta filmar»/, { final: true });
+});
+
+test("recusa fato só com o número", () =>
+  recusa(p => { p.fatos.push({ id: 99 }); }, /^Fato 99: falta afirmacao, fonte, url, data, trecho\./));
+test("recusa cena vazia com frase, sem estourar", () =>
+  recusa(p => { p.cenas.push(null); }, /^Projeto: há uma cena vazia/));
+
 test("origem e licença só pesam na gravação final", () => {
   const p = projeto();
   p.ativos[0].origem = "";

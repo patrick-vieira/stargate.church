@@ -44,11 +44,15 @@ export function converter(planos, anotacoes, somar, id) {
     cena.falas = [];
     return cena;
   });
+  const soltas = []; // fala sem lugar certo mudaria a ordem da narração
   for (const arquivo of planos.voz.arquivos) {
     const a = anotacoes.falas?.[arquivo];
-    const cena = cenas.find(c => c.id === a?.cena) ?? cenas[0];
-    cena.falas.push({ ativo: ativo("voz", arquivo), texto: a?.texto ?? "", ...marcas(a) });
+    const cena = cenas.find(c => c.id === a?.cena);
+    if (cena) cena.falas.push({ ativo: ativo("voz", arquivo), texto: a.texto ?? "", ...marcas(a) });
+    else if (a?.cena) soltas.push(`Fala ${arquivo}: a cena «${a.cena}» não existe. Corrija «cena» no anotacoes.json com um nome de plano do planos.json.`);
+    else soltas.push(`Fala ${arquivo}: não diz em que cena entra. Ponha «cena» nela, em «falas» no anotacoes.json.`);
   }
+  if (soltas.length) throw new Error(soltas.join("\n"));
   return {
     versao: VERSAO, revisao: 0, id,
     titulo: anotacoes.titulo ?? id,

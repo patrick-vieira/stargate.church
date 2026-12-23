@@ -151,7 +151,7 @@ Testes: `node --test projeto/*.test.mjs`.
 | 6. Pedir a aprovação, com quadros, prévias e leituras | quadros → «pode animar» ou ajuste | quem decide o produto | nenhum registrado |
 | 7. Prévia curta em movimento, para quem não leu o roteiro | quadro aprovado → prévia | leitor de fora e quem decide o produto | A régua se lia como desvio de rota, não como volta mais curta |
 | 8. Filmar a cena final, uma cena pesada por vez, pela trava | prévia → MP4 | quem decide o produto | A sonda parecia frear: câmera a 0,90 da velocidade da nave |
-| 9. Montar; falta cena? entra um cartão liso no lugar | cenas, voz, `planos.json` → MP4 | quem decide o produto vê antes de publicar | O corte de trabalho saiu com fonte diferente da do site |
+| 9. Montar; falta cena? entra um cartão liso no lugar | cenas, voz, `planos.json` → `projeto.json` (`node projeto/converter.mjs --filme=hera`) → MP4 | quem decide o produto vê antes de publicar | O corte de trabalho saiu com fonte diferente da do site |
 | 10. Som: voz a −18 LUFS, fundos por cena | montagem → som final | uma pessoa ouve | Pico em +0,1 dBFS |
 | 11. Conferir cortes, volumes e cor (`medir.mjs`); reler os fatos no dia de publicar | filme → `medidas.md`, folha | editorial | Fato «por medir» envelhece |
 

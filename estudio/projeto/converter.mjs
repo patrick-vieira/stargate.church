@@ -11,7 +11,13 @@ const nome = (args.find(a => a.startsWith("--filme=")) ?? "--filme=hera").slice(
 const pasta = pastaDoFilme(nome);
 const ler = arquivo => JSON.parse(readFileSync(join(pasta, arquivo), "utf8"));
 const anotacoes = existsSync(join(pasta, "anotacoes.json")) ? ler("anotacoes.json") : {};
-const projeto = converter(ler("planos.json"), anotacoes, somador(nome), nome);
+let projeto;
+try {
+  projeto = converter(ler("planos.json"), anotacoes, somador(nome), nome);
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}
 const saida = resolve(args.find(a => !a.startsWith("--")) ?? join(pasta, "projeto.json"));
 writeFileSync(saida, JSON.stringify(projeto, null, 1) + "\n");
 console.log("pronto:", saida);
