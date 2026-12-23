@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Exemplo</title><canvas></canvas><script type="module">
+import { pagina } from "../motor/pagina.mjs"; import { mundo } from "../mundos/hera/mundo.mjs";
+pagina(async tela => {
+  const m = (await mundo(tela)).ceu();
+  await m.dimorphos("depois"); await m.didymos(); await m.soltos();
+  m.sol([-.72,.42,.52]); m.orbita(); const borda = await m.borda();
+  return m.pronta({ duracao: 6, cada: t => { borda.cabeca = t/5;
+    return { pos: [-1+t*.2,-.5,7.4], alvo: [0,0,.9], fov: 34 }; } });
+});
+</script></html>

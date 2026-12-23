@@ -11,3 +11,5 @@ __pycache__/
 .github/
 .ruff_cache/
 .pytest_cache/
+# O Estúdio de vídeo não vai na imagem do site.
+estudio/
