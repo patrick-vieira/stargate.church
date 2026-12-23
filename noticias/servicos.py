@@ -14,6 +14,7 @@ from django.utils.text import slugify
 from core import seo
 
 from .arte import arte_do_artigo
+from .artes_internas import inserir_artes
 from .models import Artigo, NumeroDestaque, Tema
 from .templatetags.realce import sem_realce
 
@@ -138,11 +139,12 @@ def ha_numeros_destaque():
     return _numeros_ativos().exists()
 
 
-def processar_corpo(corpo):
+def processar_corpo(corpo, slug=None):
     """Garante um id em cada <h2> e devolve (html, [(id, texto), ...]).
 
     O corpo é HTML editorial confiável (escrito pela redação), por isso é
-    marcado como seguro.
+    marcado como seguro. Com `slug`, as artes internas do catálogo entram depois
+    do bloco da sua frase (STAR-146); o corpo gravado não muda.
     """
     indice = []
     usados = set()
@@ -168,6 +170,8 @@ def processar_corpo(corpo):
         return f"<h2{attrs}>{encontrado.group('texto')}</h2>"
 
     html = _H2.sub(com_id, corpo or "")
+    if slug:
+        html = inserir_artes(html, slug)
     return mark_safe(html), indice
 
 

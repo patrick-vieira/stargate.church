@@ -68,7 +68,7 @@ def tema(request, slug):
 
 
 def _render_artigo(request, publicado, form, status=200):
-    corpo, indice = servicos.processar_corpo(publicado.corpo)
+    corpo, indice = servicos.processar_corpo(publicado.corpo, publicado.slug)
     # As fontes vêm pré-carregadas (_publicado): a regra do selo e a lista
     # partilham a mesma consulta.
     fontes = [fonte for fonte in publicado.fontes.all() if fonte.confiavel]
