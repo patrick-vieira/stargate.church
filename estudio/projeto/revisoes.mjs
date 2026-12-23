@@ -23,7 +23,7 @@ export function ler(pasta, arquivo) {
 export function salvar(pasta, projeto, { de, autor, frase, data = new Date().toISOString() }) {
   if (!autor?.trim() || !frase?.trim()) throw new Error("Diga quem salva (--autor) e o que mudou, numa frase (--frase).");
   const atual = revisoes(pasta).at(-1) ?? 0;
-  const recusa = `Nada foi salvo: você partiu da revisão ${de}, mas a mais nova é outra. Abra a mais nova, refaça a sua mudança nela e salve de novo.`;
+  const recusa = `Nada foi salvo: você partiu da revisão ${de}, mas a mais nova é outra. Abra a mais nova, refaça sua mudança nela e salve de novo.`;
   if (de !== atual) throw new Error(recusa);
   const nova = { ...projeto, revisao: atual + 1, autor, data, frase };
   mkdirSync(join(pasta, "revisoes"), { recursive: true });
