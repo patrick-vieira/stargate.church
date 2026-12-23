@@ -149,6 +149,7 @@ body:has([data-imersivo]) .sg-rodape{margin-top:0}
 .sg-pagina .sg-corpo :is(ul,ol){margin:0 0 1.35em;padding-left:1.4em}.sg-pagina .sg-corpo li{margin:0 0 .55em}.sg-pagina .sg-corpo li::marker{color:var(--sg-coral-ink)}.sg-pagina .sg-corpo a{text-decoration:underline;text-decoration-color:var(--sg-coral);text-underline-offset:3px}.sg-pagina .sg-art-hero{max-width:68ch;margin-inline:auto;font-size:1.1875rem}.sg-pagina .sg-art-hero h1{font-size:clamp(2.4rem,4.6vw,4rem)}html[data-envelope] .sg-pagina .sg-art-hero .sg-lede{margin-inline:0;max-width:none}
 .sg-pagina-aviso{border:1px solid var(--sg-linha);border-left:5px solid var(--sg-coral);border-radius:0 var(--sg-r2) var(--sg-r2) 0;padding:1rem 1.25rem;margin:0 0 1.35em}.sg-pagina-aviso p{margin:0}
 .sg-corpo blockquote footer{font:500 .9375rem var(--sg-sans);color:var(--sg-tinta-3);margin-top:.8rem;letter-spacing:0}
+.sg-interna{margin:2em 0}.sg-interna picture{display:block}.sg-interna img{display:block;width:100%;height:auto;border:1px solid rgb(241 228 200/.25);border-radius:var(--sg-r2)}
 .sg-fig{margin:2.2em 0;background:var(--sg-papel);border:1px solid var(--sg-linha);border-radius:var(--sg-r2);padding:1.4rem}
 .sg-fig figcaption{font-size:.9375rem;color:var(--sg-tinta-3);margin-top:.8rem}
 .sg-fig strong{font:600 1.2rem var(--sg-serif);display:block;margin-bottom:.8rem}
