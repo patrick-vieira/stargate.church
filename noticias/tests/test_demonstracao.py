@@ -33,11 +33,13 @@ class SeloDemonstracaoTests(TestCase):
             resposta,
             "Conteúdo de demonstração: o texto, os dados e as fontes são fictícios.",
         )
-        self.assertNotContains(resposta, ">Verificado<")
+        self.assertNotContains(resposta, "Verificado ·")
+        self.assertNotContains(resposta, "Verificado em <time")
 
     def test_artigo_real_com_fonte_confiavel_recebe_selo(self):
         artigo = criar_artigo(demonstracao=False)
         self.assertTrue(artigo.selo_verificado)
         resposta = self.client.get(artigo.get_absolute_url())
-        self.assertContains(resposta, ">Verificado<")
+        self.assertContains(resposta, "Verificado · 1 fonte<")
+        self.assertContains(resposta, "Verificado em <time", count=1)
         self.assertNotContains(resposta, "Conteúdo de demonstração")

@@ -13,6 +13,7 @@ from django.utils.text import slugify
 
 from core import seo
 
+from .arte import arte_do_artigo
 from .models import Artigo, NumeroDestaque, Tema
 from .templatetags.realce import sem_realce
 
@@ -84,7 +85,7 @@ def meta_do_artigo(request, artigo):
         artigo.resumo,
         artigo.corpo,
         tipo="article",
-        imagem=artigo.imagem_url,
+        imagem=arte_do_artigo(artigo)["url"],
     )
 
 

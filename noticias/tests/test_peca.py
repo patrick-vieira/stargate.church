@@ -1,13 +1,15 @@
 """STAR-124: peça interativa embutida no artigo."""
 
 import re
+from unittest import mock
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import transaction
 from django.test import TestCase, override_settings
 
-from noticias import pecas
+from noticias import arte, pecas
+from noticias.arte import ArtePropria
 from noticias.models import Artigo
 
 from .util import criar_artigo
@@ -270,3 +272,34 @@ class MateriaDaVozTests(TestCase):
         total = Artigo.objects.count()
         call_command("loaddata", "materia_voz_ia", verbosity=0)
         self.assertEqual(Artigo.objects.count(), total)
+
+
+@override_settings(STARGATE_PECAS_ORIGENS=[ORIGEM])
+class AvisoDaArtePropriaNaPecaTests(TestCase):
+    """STAR-139: a frase da IA acompanha a arte própria enquanto ela está à vista."""
+
+    def figura(self, artigo):
+        html = self.client.get(artigo.get_absolute_url()).content.decode()
+        figura = html[html.index('<figure class="sg-art-img sg-art-img--peca"') :]
+        return figura[: figura.index("</figure>")]
+
+    def test_arte_propria_leva_o_aviso_escondido_ate_a_arte_aparecer(self):
+        artigo = criar_artigo(peca_url=PECA)
+        item = ArtePropria(slug=artigo.slug, alt="Painéis", origem="teste")
+        with mock.patch.object(arte, "ARTES", (item,)):
+            figura = self.figura(artigo)
+        aviso = re.search(r"<p[^>]*data-arte-ia[^>]*>(.*?)</p>", figura)
+        self.assertIsNotNone(aviso)
+        self.assertIn("hidden", aviso.group(0))
+        self.assertEqual(aviso.group(1), "Ilustração gerada por IA")
+
+    def test_sem_arte_propria_nao_ha_aviso(self):
+        figura = self.figura(criar_artigo(peca_url=PECA))
+        self.assertNotRegex(figura, r"<p[ >]")
+        self.assertNotIn("Ilustração gerada por IA", figura)
+
+    def test_imagem_url_externa_nao_e_arte_propria(self):
+        figura = self.figura(
+            criar_artigo(peca_url=PECA, imagem_url="https://imagens.exemplo.org/a.jpg")
+        )
+        self.assertNotIn("Ilustração gerada por IA", figura)
