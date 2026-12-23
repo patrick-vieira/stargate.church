@@ -17,6 +17,7 @@ estudio/**/modelo/
 estudio/**/trabalho/
 estudio/**/saida/
 estudio/**/saidas/
+estudio/**/revisoes/
 estudio/**/*.bin
 estudio/**/*.mp4
 estudio/**/*.mov
