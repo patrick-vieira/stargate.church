@@ -70,7 +70,7 @@ function criarDetritos(quantos) {
 
 // A montagem vai em passos, com uma pausa entre eles, para não prender a página.
 const PERDIDA = Symbol("contexto perdido");
-const pausa = () => new Promise((r) => setTimeout(r, 0));
+const pausa = () => globalThis.scheduler?.yield?.() ?? new Promise((r) => setTimeout(r, 0));
 
 export async function iniciar(palco) {
   try { await montar(palco); } catch (erro) { if (erro !== PERDIDA) throw erro; }
