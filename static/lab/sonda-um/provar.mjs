@@ -111,6 +111,21 @@ async function quedas() {
           return true;
         };
       }
+      // erro no primeiro desenho depois de criados os três alvos: as sombras já existem
+      if (quando === "erro nas sombras") {
+        for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+          const f = g[n]; g[n] = function (...a) {
+            if (!window.disparou && window.criados.length >= 3) { window.disparou = true; throw new Error("erro de prova na montagem"); }
+            return f.apply(this, a);
+          };
+        }
+      }
+      // cada alvo de desenho que recebe dispose; o mapa de importação só existe com a página lida
+      window.soltos = new Set();
+      addEventListener("DOMContentLoaded", async () => {
+        const alvo = (await import("three")).WebGLRenderTarget.prototype, solta = alvo.dispose;
+        alvo.dispose = function () { window.soltos.add(this); return solta.call(this); };
+      });
       if (!metodo) return;
       const f = g[metodo];
       g[metodo] = function (...a) {
@@ -155,6 +170,14 @@ async function quedas() {
   // Aceitos: o aviso do Three.js de contexto perdido e o da extensão que falta nesta placa, que sai em toda carga.
   const sobra = (erros) => erros.filter((t) => t !== "THREE.WebGLRenderer: Context Lost." && !t.includes("KHR_parallel_shader_compile"));
 
+  // Os alvos soltos e os mapas que LUZP ainda segura.
+  const sombras = (p) => p.evaluate(async () => {
+    const cena = new URL(document.querySelector("[data-palco]").dataset.cena, location.href);
+    const { LUZP } = await import(new URL("materia.js", cena).href);
+    return { alvos: window.soltos.size, k: LUZP.kMapa.value === null, c: LUZP.cMapa.value === null };
+  });
+  const semSombra = (s) => s.alvos === 3 && s.k && s.c;
+
   for (const [w, h, toque] of [[1440, 900, false], [390, 844, true]]) {
     diz(`\n== ${w}px ==`);
     const toca = (p, s) => (toque ? p.tap(s) : p.click(s));
@@ -168,6 +191,24 @@ async function quedas() {
       confere("perda com o cartão aberto: ficam a imagem parada e os três textos", aberto.cartao && n > 0 && parada(s), `antes: cartão ${aberto.cartao}, desenhos ${n}; depois ${JSON.stringify(s)}`);
       confere("perda com o cartão aberto: nada volta a desenhar", l.ok, l.dado);
       confere("perda com o cartão aberto: console limpo", sobra(erros).length === 0, sobra(erros).join(" / ") || "limpo");
+      await fechar();
+    }
+    for (const [nome, quando] of [["perda com a cena pronta", null], ["erro depois de criadas as sombras", "erro nas sombras"]]) {
+      const { p, erros, fechar } = await contada(w, h, toque, { quando });
+      let antes = "";
+      if (quando) await p.waitForFunction(() => window.disparou, { timeout: 60000 });
+      else {
+        await ficaViva(p); await espera(900);
+        const v = await sombras(p); antes = `antes: alvos soltos ${v.alvos}, mapas nulos ${v.k}/${v.c}; `;
+        confere(`${nome}: os dois mapas de sombra estão em uso antes`, !v.k && !v.c, antes);
+        await p.evaluate(() => window.perder());
+      }
+      await espera(4000);
+      const m = await sombras(p), s = await estado(p), l = await semLaco(p), resto = sobra(erros).filter((t) => !(quando && /erro de prova/.test(t)));
+      confere(`${nome}: os três alvos recebem dispose e LUZP solta os mapas`, semSombra(m), `${antes}alvos soltos ${m.alvos}, mapas nulos ${m.k}/${m.c}`);
+      confere(`${nome}: ficam a imagem parada e os três textos`, parada(s), JSON.stringify(s));
+      confere(`${nome}: nada volta a desenhar`, l.ok, l.dado);
+      confere(`${nome}: console limpo`, resto.length === 0, resto.join(" / ") || "limpo");
       await fechar();
     }
     for (const [nome, metodo, quando] of [["perda antes da compilação", "texStorage2D", "perder"], ["perda durante a compilação", "linkProgram", "perder"], ["erro no meio da montagem", "linkProgram", "erro"]]) {

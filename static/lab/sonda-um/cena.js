@@ -114,9 +114,11 @@ async function montar(palco, guardarEncerrar) {
       if (m.isInstancedMesh) m.dispose();
     });
     for (const t of texturas) t.dispose();
+    // o dispose do alvo leva junto a textura de profundidade
     for (const a of alvos) a.dispose();
+    LUZP.kMapa.value = LUZP.cMapa.value = null;
     render.dispose();
-    // o que não tem referência aqui (mapas de sombra) vai junto com o contexto
+    // o que o Three.js guarda por dentro vai junto com o contexto
     if (!render.getContext().isContextLost()) render.forceContextLoss();
   }
   guardarEncerrar(encerrar);
@@ -149,7 +151,7 @@ async function montar(palco, guardarEncerrar) {
   incline.add(nave); cena.add(incline);
   const detritos = criarDetritos(innerWidth < 900 ? 100 : 180); cena.add(detritos.malha);
   await segue();
-  const luz = luzes(cena, { de: [-.5, .72, .6], ceu: [.7, .15, .6], tamanho: 0, mapa: innerWidth < 900 ? 1024 : 2048, LUZ: LUZP });
+  const luz = luzes(cena, { de: [-.5, .72, .6], ceu: [.7, .15, .6], tamanho: 0, mapa: innerWidth < 900 ? 1024 : 2048, LUZ: LUZP, alvos });
   luz.raio = 6.4;
   await segue();
 
