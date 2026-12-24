@@ -45,6 +45,57 @@ async function ritmo(p) {
   return p.evaluate(() => { window.f = false; const q = window.q.slice(1).sort((a, b) => a - b); return `${(1000 * q.length / q.reduce((s, v) => s + v, 0)).toFixed(1)} q/s (quadro p95 ${q[Math.floor(q.length * .95)].toFixed(1)} ms)`; });
 }
 
+const rotuloLivre = (p) => p.$eval("[data-palco]", (e) => {
+  const botao = e.querySelector("[data-ponto=antena]"), r = botao.querySelector(".rotulo").getBoundingClientRect(), b = e.sonda.caixa("antena"), c = e.getBoundingClientRect();
+  const visto = !botao.classList.contains("atras") && r.width > 0, dentro = r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom;
+  const cruza = r.left < b.x1 && r.right > b.x0 && r.top < b.y1 && r.bottom > b.y0;
+  return { ok: visto && dentro && !cruza, dado: `visto ${visto}, dentro ${dentro}, cruza ${cruza}, lado ${botao.classList.contains("esq") ? "esquerda" : botao.classList.contains("baixo") ? "abaixo" : "direita"}` };
+});
+// NOVAS=1 roda só estas provas: rótulo, volta ao repouso, fechar após arrasto, legenda e largura.
+async function novas() {
+  for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, true]]) {
+    const p = await pagina(w, h, { toque });
+    diz(`\n== ${w}px ==`);
+    await p.screenshot({ path: `${pasta}/nova-${w}.png` });
+    if (w === 390) {
+      const fundo = await p.$eval("figcaption", (e) => e.getBoundingClientRect().bottom + scrollY);
+      confere("a legenda cabe na primeira tela", fundo <= h, `fundo ${fundo.toFixed(0)} de ${h}`);
+    } else {
+      const r = await rotuloLivre(p); confere("rótulo da antena não cruza o prato", r.ok, r.dado);
+    }
+    if (w === 1440) {
+      const m = await p.$eval("[data-palco]", (e) => ({ cena: e.getBoundingClientRect().width, janela: document.documentElement.clientWidth, rola: document.documentElement.scrollWidth > innerWidth }));
+      confere("a cena tem a largura da janela, sem rolagem lateral", Math.abs(m.cena - m.janela) < 1 && !m.rola, `cena ${m.cena}, janela ${m.janela}, rolagem ${m.rola}`);
+    }
+    for (const id of ["antena", "instrumentos", "asas"]) {
+      await caixa(p);
+      const visto = await p.$eval(`.ponto[data-ponto=${id}]`, (e) => !e.classList.contains("atras")), sel = visto ? `.ponto[data-ponto=${id}]` : `[data-ver=${id}]`;
+      if (toque) await p.tap(sel); else await p.click(sel);
+      await espera(1500);
+      if (w === 1440 && id === "antena") await p.screenshot({ path: `${pasta}/nova-1440-antena.png` });
+      await p.keyboard.press("Escape"); await caixa(p); await espera(2500);
+      const a = await ang(p), volta = Math.atan2(Math.sin(a.giro + .62), Math.cos(a.giro + .62));
+      const pontos = await p.$$eval(".ponto", (es) => es.filter((e) => getComputedStyle(e).visibility === "visible").length);
+      confere(`${id}: fechar volta ao repouso com os três pontos`, Math.abs(volta) < .03 && Math.abs(a.tomba - .34) < .03 && pontos === 3, `${fmt(a)}, pontos ${pontos}`);
+    }
+    await caixa(p);
+    if (toque) await p.tap(".ponto[data-ponto=asas]"); else await p.click(".ponto[data-ponto=asas]");
+    await espera(1500);
+    const c = await caixa(p), x = c.x + c.w * .2, y = c.y + c.h * .15;
+    if (toque) await dedo(p, x, y, 90, 0);
+    else { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 90, y, { steps: 8 }); await p.mouse.up(); }
+    const aberto = await p.$eval("[data-cartao]", (e) => !e.hidden);
+    if (toque) await p.tap("h1"); else await p.click("h1");
+    await espera(300);
+    const fechado = await p.$eval("[data-cartao]", (e) => e.hidden);
+    confere("depois de um arrasto, tocar fora fecha", aberto && fechado, `aberto após o arrasto ${aberto}, fechado após tocar fora ${fechado}`);
+    await p.close();
+  }
+  diz(`\nverificações que falharam: ${falhas}; console: ${erros.join(" / ") || "limpo"}`);
+  writeFileSync(`${pasta}/saida-novas.txt`, saida.join("\n") + "\n");
+}
+if (process.env.NOVAS) { await novas(); await nav.close(); process.exit(); }
+
 for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, true]]) {
   const p = await pagina(w, h, { toque });
   diz(`\n== ${w}px${toque ? " com toque" : ""} ==`);

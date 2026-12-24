@@ -1,7 +1,11 @@
 :root{--noite:#090E22;--ouro:#E8C272;--creme:#F6F0DC;--suave:#B9BEDA}
 *{box-sizing:border-box}
 body{margin:0;background:var(--noite);color:var(--creme);font:400 1.0625rem/1.6 'Jost',system-ui,sans-serif;overflow-x:clip}
-main{max-width:1280px;margin:0 auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+.barra{display:flex;align-items:center;justify-content:space-between;padding:.65rem max(5vw,1rem);border-bottom:1px solid #E8C27233}
+.marca{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding-block:0;color:var(--creme);text-decoration:none;font:italic 1.03rem var(--sg-serif);text-transform:uppercase;letter-spacing:.22em}
+.marca span{color:var(--ouro);font:1.6rem/1 serif}
+.secao{color:var(--suave);font-size:.72rem;text-transform:uppercase;letter-spacing:.15em}
+main{padding:2rem clamp(1rem,4vw,3rem) 4rem}
 h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.1;margin:.2em 0 .3em}
 h1{font-size:clamp(2.4rem,6vw,4rem)}h2{font-size:1.75rem}p{margin:0 0 .7rem}
 .sobrolho{font-size:.8125rem;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:0}
@@ -27,6 +31,7 @@ button{font:inherit;cursor:pointer;min-height:44px;min-width:44px;border-radius:
 .palco .ponto.atras{visibility:hidden}
 .ponto .rotulo{position:absolute;left:40px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:.1rem .6rem;border-radius:999px;background:rgba(9,14,34,.86);color:var(--creme);font-size:.8125rem;font-weight:500;line-height:1.5}
 .ponto.esq .rotulo{left:auto;right:40px}
+.ponto.baixo .rotulo{left:50%;top:40px;transform:translateX(-50%)}
 .cartao{position:absolute;right:1rem;bottom:1rem;width:min(23rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:auto;padding:1.1rem 1.25rem;border-radius:14px;background:#F6F0DC;color:#1a1d33;box-shadow:0 18px 50px #000b;cursor:auto;user-select:text;-webkit-user-select:text;font-size:1rem}
 .cartao[hidden]{display:none}
 .cartao h2{font-size:1.6rem;margin-right:2.5rem}.cartao a{color:#6b4a0c}
@@ -36,13 +41,19 @@ button{font:inherit;cursor:pointer;min-height:44px;min-width:44px;border-radius:
 .seguir{font-size:.9375rem;margin-top:.4rem}
 ol{list-style:none;padding:0;margin:0;display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr))}
 li{border-top:1px solid #E8C27266;padding-top:.6rem}
+/* O texto e a legenda ficam na coluna do site; a cena usa a janela. */
+main>header,main>ol,figcaption{max-width:1184px;margin-inline:auto}
 .fonte{font-size:.875rem;color:var(--suave)}
+@media (min-width:1024px){
+  figure{margin-inline:calc(-1 * clamp(1rem,4vw,3rem))}
+  .palco{border-radius:0}
+}
 /* Tela média ou pequena: o cartão vem abaixo da cena, sem cobrir a sonda. */
 @media (max-width:1023px){
   .cartao{position:relative;right:auto;bottom:auto;width:auto;max-height:none;margin-top:.6rem}
 }
 @media (max-width:599px){
-  .palco{height:clamp(430px,74svh,620px)}
+  .palco{height:clamp(320px,100svh - 360px,620px)}
   .quadro.aberto .palco{height:clamp(320px,50svh,440px)}
   .cartao{padding:.8rem 1rem;font-size:.9375rem;line-height:1.45}
   .ponto .rotulo{display:none}

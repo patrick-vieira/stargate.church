@@ -140,6 +140,23 @@ export function iniciar(palco) {
     return { x: (v.x + 1) / 2 * palco.clientWidth, y: (1 - v.y) / 2 * palco.clientHeight, visto };
   }
 
+  // O rótulo da antena não pode cobrir o prato: à esquerda, abaixo ou à direita, o primeiro que couber.
+  function rotularAntena(botao, q, w, h) {
+    const rotulo = botao.querySelector(".rotulo");
+    if (!rotulo) return;
+    const lw = rotulo.offsetWidth, lh = rotulo.offsetHeight, ps = parte("antena").map((p) => p.project(camera));
+    const xs = ps.map((p) => (p.x + 1) / 2 * w), ys = ps.map((p) => (1 - p.y) / 2 * h);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    // à esquerda, o rótulo recua o quanto faltar para sair de cima do prato
+    const recuo = Math.max(0, q.x - 18 - (x0 - 4));
+    const lados = [["esq", q.x - 18 - recuo - lw, q.y - lh / 2], ["baixo", q.x - lw / 2, q.y + 18], ["dir", q.x + 18, q.y - lh / 2]];
+    const serve = lados.find(([, x, y]) => x >= 8 && x + lw <= w - reserva - 8 && y >= 0 && y + lh <= h && !(x < x1 && x + lw > x0 && y < y1 && y + lh > y0));
+    const lado = serve ? serve[0] : "baixo";
+    botao.classList.toggle("esq", lado === "esq");
+    botao.classList.toggle("baixo", lado === "baixo");
+    rotulo.style.marginRight = lado === "esq" && recuo ? `${recuo}px` : "";
+  }
+
   const trechos = [...fio.querySelectorAll("path")];
   function desenhar() {
     const w = palco.clientWidth, h = palco.clientHeight, pts = ids.map(projetar);
@@ -147,7 +164,8 @@ export function iniciar(palco) {
       const dentro = q.visto && q.x > 22 && q.x < w - 22 && q.y > 22 && q.y < h - 22;
       botoes[i].style.transform = `translate(${q.x - 22}px, ${q.y - 22}px)`;
       botoes[i].classList.toggle("atras", !dentro);
-      botoes[i].classList.toggle("esq", q.x + 40 + botoes[i].lastElementChild.offsetWidth > w - reserva - 8);
+      if (ids[i] !== "antena") botoes[i].classList.toggle("esq", q.x + 40 + botoes[i].lastElementChild.offsetWidth > w - reserva - 8);
+      else rotularAntena(botoes[i], q, w, h);
     });
     // O fio entra pela esquerda, passa pelos três pontos em ordem e sai pela direita, contornando a sonda.
     const nos = [{ x: -20, y: h * .2 }, ...pts, { x: w + 20, y: h * .82 }];
@@ -186,7 +204,9 @@ export function iniciar(palco) {
     const botao = botoes[ids.indexOf(est.aberto)];
     cartao.hidden = true; botao.setAttribute("aria-expanded", "false");
     quadroCena.classList.remove("aberto"); reserva = 0;
-    est.aberto = null; est.alvo = null;
+    est.aberto = null; est.vg = est.vt = 0;
+    // volta ao repouso pelo caminho mais curto, e os três pontos reaparecem
+    est.alvo = { giro: INICIO.giro + Math.round((est.giro - INICIO.giro) / (2 * Math.PI)) * 2 * Math.PI, tomba: INICIO.tomba };
     if (devolveFoco) (origemFoco?.isConnected && !origemFoco.classList.contains("atras") ? origemFoco : palco).focus({ preventScroll: true });
     pedir();
   }
@@ -202,6 +222,8 @@ export function iniciar(palco) {
 
   // ---------- mouse, dedo e teclado ----------
   let arrasto = null, arrastou = false;
+  // um arrasto anterior não pode impedir o toque fora da cena de fechar o cartão
+  document.addEventListener("pointerdown", () => { arrastou = false; }, true);
   const apontar = (e) => {
     const r = tela.getBoundingClientRect();
     cursor.ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);

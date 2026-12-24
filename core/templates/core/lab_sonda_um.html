@@ -7,9 +7,14 @@
 <title>A sonda Hera, de perto — Stargate</title>
 <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'css/fontes.css' %}">
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
 <link rel="stylesheet" href="{% static 'lab/sonda-um/sonda.css' %}">
 </head>
 <body>
+<header class="barra">
+  <a class="marca" href="{% url 'core:home' %}"><span aria-hidden="true">✧</span> Stargate</a>
+  <span class="secao">Laboratório</span>
+</header>
 <main>
   <header>
     <p class="sobrolho">Laboratório · Sonda Hera · ESA</p>
