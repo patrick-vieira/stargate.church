@@ -29,7 +29,7 @@ export function criarNave() {
       paineis.push(painel);
     }
     eixo.rotation.x = -.19;
-    return paineis;
+    return eixo;
   });
 
   grupo.updateMatrixWorld(true);
@@ -38,12 +38,34 @@ export function criarNave() {
     posicao: peca.worldToLocal(new THREE.Vector3(...posicao)),
     normal: new THREE.Vector3(...normal),
   });
+  const limites = objeto => {
+    const caixas = [];
+    objeto.traverse(malha => {
+      if (!malha.isMesh) return;
+      malha.geometry.computeBoundingBox();
+      caixas.push({ malha, caixa: malha.geometry.boundingBox });
+    });
+    return caixas;
+  };
+  const conves = new THREE.Box3();
+  const vertices = modelo.corpo.geometry.attributes.position;
+  const vertice = new THREE.Vector3();
+  for (let i = 0; i < vertices.count; i++) {
+    vertice.fromBufferAttribute(vertices, i);
+    if (vertice.y >= .84) conves.expandByPoint(vertice);
+  }
   return {
     grupo,
+    enquadramentos: {
+      repouso: limites(grupo),
+      antena: limites(prato),
+      instrumentos: [{ malha: modelo.corpo, caixa: conves }],
+      asas: asas.flatMap(limites),
+    },
     pontos: {
       antena: ancorar(prato, [0, .02, 1], [0, 0, 1]),
       instrumentos: ancorar(modelo.corpo, [0, 1.1, -.2], [0, 1, 0]),
-      asas: ancorar(asas[0][1], [3.7, 0, 0], [0, 0, 1]),
+      asas: ancorar(asas[0], [3.7, 0, 0], [0, 0, 1]),
     },
   };
 }

@@ -4,15 +4,13 @@ import { criarDetritos } from "./detritos.mjs";
 
 const INICIAL = { x: .43, y: -.32 };
 const VISTAS = {
-  antena: { x: .30, y: -.13 },
-  instrumentos: { x: 1.08, y: -.32 },
-  asas: { x: .50, y: -.57 },
+  antena: { x: .23, y: -.16, z: .10 },
+  instrumentos: { x: .98, y: -.05, z: .10 },
+  asas: { x: .25, y: -.86, z: .04 },
 };
-const DESLOCAMENTOS = {
-  antena: [26, 54],
-  instrumentos: [-31, -55],
-  asas: [5, -44],
-};
+const INCLINACAO = .10;
+const MARGEM = 22;
+const ESPACO_ROTULOS = 77;
 const VOLTA = Math.PI * 2;
 
 export function iniciar(palco) {
@@ -32,14 +30,19 @@ export function iniciar(palco) {
   principal.position.set(-3.2, 5, 5);
   const recorte = new THREE.DirectionalLight("#d2deff", 1.55);
   recorte.position.set(3, 2, -5);
-  cena.add(principal, recorte, new THREE.HemisphereLight("#d5e1f5", "#463450", 1.3));
-  const { grupo, pontos } = criarNave();
+  const preenchimento = new THREE.DirectionalLight("#e3ebff", 1.2);
+  preenchimento.position.set(1, -2, 5);
+  cena.add(principal, recorte, preenchimento, new THREE.HemisphereLight("#d5e1f5", "#463450", 1.3));
+  const { grupo, pontos, enquadramentos } = criarNave();
   cena.add(grupo);
   const detritos = criarDetritos(cena);
 
   const interacao = palco.querySelector(".interacao");
   const visor = palco.querySelector(".visor");
   const fio = palco.querySelector(".fio path");
+  const destaque = fio.cloneNode(false);
+  destaque.classList.add("destaque");
+  fio.after(destaque);
   const botoes = [...palco.querySelectorAll("[data-ponto]")];
   const cartao = palco.parentElement.querySelector("#cartao");
   const fecharBotao = cartao.querySelector(".fechar");
@@ -51,7 +54,10 @@ export function iniciar(palco) {
   const frente = new THREE.Vector3(0, 0, 1);
   const posicao = new THREE.Vector3();
   const normal = new THREE.Vector3();
-  const projecao = new THREE.Vector3();
+  const canto = new THREE.Vector3();
+  const areaPeca = new THREE.Box2();
+  const quadroCamera = { escala: 0, x: 0, y: 0 };
+  let faixaCartao = null;
 
   // O corpo encobre âncoras que ficam no outro lado. A orientação da face cobre
   // também o verso do painel e o do prato, cujas âncoras ficam dentro da maquete.
@@ -64,29 +70,80 @@ export function iniciar(palco) {
   let dentro = false, perdido = false, pronto = false;
   let dpr = Math.min(devicePixelRatio, 2);
   let janela = 0, amostras = 0;
-  const angulo = { ...INICIAL };
+  const angulo = { ...INICIAL, z: INCLINACAO };
   const velocidade = { x: 0, y: 0 };
 
   function dimensionar() {
     largura = palco.clientWidth;
     altura = palco.clientHeight;
     if (!largura || !altura) return;
-    const larguraCena = Math.max(12.4, largura / altura * 4.75);
-    camera.right = larguraCena / 2;
-    camera.left = -camera.right;
-    camera.top = camera.right * altura / largura;
-    camera.bottom = -camera.top;
-    camera.position.y = largura < 600 ? -.32 : -.08;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
     renderer.setPixelRatio(dpr);
     renderer.setSize(largura, altura, false);
     solicitar();
   }
 
+  // A câmera ortográfica projeta os limites de cada peça sem perder as dobras das asas.
+  function medir(pecas) {
+    areaPeca.makeEmpty();
+    for (const { malha, caixa } of pecas) {
+      for (const x of [caixa.min.x, caixa.max.x]) {
+        for (const y of [caixa.min.y, caixa.max.y]) {
+          for (const z of [caixa.min.z, caixa.max.z]) {
+            canto.set(x, y, z).applyMatrix4(malha.matrixWorld);
+            areaPeca.expandByPoint(canto);
+          }
+        }
+      }
+    }
+    return areaPeca;
+  }
+
+  function atualizarCamera(fator) {
+    let escala = Math.max(12.9 / largura, 2.8 / (altura - ESPACO_ROTULOS - MARGEM));
+    let x = 0;
+    let y = .08 + 20 * escala;
+    if (aberto) {
+      const { min, max } = medir(enquadramentos[aberto.dataset.ponto]);
+      const topo = ESPACO_ROTULOS;
+      const direita = largura - MARGEM;
+      const calcularEscala = (esquerda, base) => {
+        if (base <= topo || direita <= esquerda) return Infinity;
+        return Math.max((max.x - min.x) / (direita - esquerda), (max.y - min.y) / (base - topo));
+      };
+      let esquerda = MARGEM;
+      let base = faixaCartao?.topo ?? altura - MARGEM;
+      escala = calcularEscala(esquerda, base);
+      if (faixaCartao) {
+        const lateral = calcularEscala(faixaCartao.direita, altura - MARGEM);
+        if (lateral < escala) {
+          esquerda = faixaCartao.direita;
+          base = altura - MARGEM;
+          escala = lateral;
+        }
+      }
+      x = (min.x + max.x) / 2 - ((esquerda + direita - largura) / 2) * escala;
+      y = (min.y + max.y) / 2 + ((base + topo - altura) / 2) * escala;
+    }
+    x = THREE.MathUtils.lerp(quadroCamera.x, x, fator);
+    y = THREE.MathUtils.lerp(quadroCamera.y, y, fator);
+    escala = THREE.MathUtils.lerp(quadroCamera.escala || escala, escala, fator);
+    const movendo = Math.max(Math.abs(x - quadroCamera.x), Math.abs(y - quadroCamera.y),
+      Math.abs(escala - quadroCamera.escala) * largura) > escala * .1;
+    Object.assign(quadroCamera, { x, y, escala });
+    camera.right = largura * escala / 2;
+    camera.left = -camera.right;
+    camera.top = altura * escala / 2;
+    camera.bottom = -camera.top;
+    camera.position.x = x;
+    camera.position.y = y;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    return movendo;
+  }
+
   function atualizarPontos() {
     const visiveis = [];
-    for (const botao of botoes) {
+    for (const [indice, botao] of botoes.entries()) {
       const id = botao.dataset.ponto;
       const ponto = pontos[id];
       posicao.copy(ponto.posicao).applyMatrix4(ponto.peca.matrixWorld);
@@ -94,40 +151,27 @@ export function iniciar(palco) {
       ray.set(posicao, frente);
       const coberto = normal.dot(frente) < .13 ||
         (id !== "instrumentos" && ray.intersectObject(barreira, false).length > 0);
-      projecao.copy(posicao).project(camera);
-      const ax = (projecao.x + 1) * largura / 2;
-      const ay = (1 - projecao.y) * altura / 2;
-      if (coberto || Math.abs(projecao.x) > .96 || Math.abs(projecao.y) > .94) {
+      if (coberto && botao !== aberto) {
         if (document.activeElement === botao) palco.focus({ preventScroll: true });
         botao.hidden = true;
         continue;
       }
-      const [dx, dy] = DESLOCAMENTOS[id];
-      const x = THREE.MathUtils.clamp(ax + dx, 26, largura - 26);
-      const y = THREE.MathUtils.clamp(ay + dy, 26, altura - 47);
-      botao.style.left = `${x}px`;
-      botao.style.top = `${y}px`;
       botao.hidden = false;
-      visiveis.push({ x, y, ax, ay });
+      visiveis.push({ x: largura * (1 + indice * 2) / 6, ativo: botao === aberto });
     }
 
-    const [primeiro, ...resto] = visiveis;
     let traco = "";
-    if (primeiro) {
-      const { x, y } = primeiro;
-      const entrada = Math.max(0, x - largura * .22);
-      traco = `M ${entrada} ${Math.min(altura - 8, y + 95)} Q ${entrada + 45} ${y + 100} ${x} ${y}`;
-      let de = primeiro;
-      for (const ate of resto) {
-        const meio = (de.x + ate.x) / 2;
-        traco += ` C ${meio} ${de.y - 34}, ${meio} ${ate.y + 20}, ${ate.x} ${ate.y}`;
-        de = ate;
+    let ativo = "";
+    for (const [indice, ponto] of visiveis.entries()) {
+      if (indice === 0) traco = `M ${ponto.x} 27`;
+      else {
+        const anterior = visiveis[indice - 1];
+        traco += ` Q ${(anterior.x + ponto.x) / 2} 13 ${ponto.x} 27`;
       }
-      for (const ponto of visiveis) {
-        traco += ` M ${ponto.x} ${ponto.y} Q ${ponto.x} ${ponto.ay} ${ponto.ax} ${ponto.ay}`;
-      }
+      if ((ponto.ativo && indice > 0) || (indice === 1 && visiveis[0].ativo)) ativo = traco;
     }
-    fio.setAttribute("d", traco);
+    if (fio.getAttribute("d") !== traco) fio.setAttribute("d", traco);
+    if (destaque.getAttribute("d") !== ativo) destaque.setAttribute("d", ativo);
   }
 
   function qualidade(intervalo) {
@@ -157,11 +201,12 @@ export function iniciar(palco) {
     const dt = Math.min(.05, intervalo / 1000);
     anterior = agora;
     const reduzido = consulta.matches;
+    const fator = reduzido || !quadroCamera.escala ? 1 : 1 - Math.exp(-dt * 12);
     if (alvo) {
-      const fator = reduzido ? 1 : 1 - Math.exp(-dt * 9);
       angulo.x += (alvo.x - angulo.x) * fator;
       angulo.y += (alvo.y - angulo.y) * fator;
-      if (Math.hypot(alvo.x - angulo.x, alvo.y - angulo.y) < .002) {
+      angulo.z += (alvo.z - angulo.z) * fator;
+      if (Math.hypot(alvo.x - angulo.x, alvo.y - angulo.y, alvo.z - angulo.z) < .002) {
         Object.assign(angulo, alvo);
         alvo = null;
       }
@@ -173,8 +218,9 @@ export function iniciar(palco) {
       velocidade.y *= fator;
       limitar();
     }
-    grupo.rotation.set(angulo.x, angulo.y, .10, "YXZ");
+    grupo.rotation.set(angulo.x, angulo.y, angulo.z, "YXZ");
     grupo.updateMatrixWorld(true);
+    const aproximando = atualizarCamera(fator);
     atualizarPontos();
     const voltando = detritos.atualizar(camera, largura, altura, cursor, dt, reduzido);
     renderer.render(cena, camera);
@@ -186,10 +232,26 @@ export function iniciar(palco) {
       palco.tabIndex = 0;
     }
 
-    const continua = alvo || voltando || (!gesto && Math.hypot(velocidade.x, velocidade.y) > .014);
+    const continua = alvo || (!reduzido && aproximando) || voltando || (!gesto && Math.hypot(velocidade.x, velocidade.y) > .014);
     if (anterior && (continua || gesto?.eixo === "giro") && intervalo < 125) qualidade(intervalo);
     if (continua) solicitar();
     if (!quadro) anterior = 0;
+  }
+
+  function mirar(vista) {
+    alvo = { ...vista, y: vista.y + Math.round((angulo.y - vista.y) / VOLTA) * VOLTA };
+    velocidade.x = velocidade.y = 0;
+    solicitar();
+  }
+
+  function medirCartao() {
+    const cena = palco.getBoundingClientRect();
+    const painel = cartao.getBoundingClientRect();
+    faixaCartao = aberto && painel.top < cena.bottom ? {
+      topo: painel.top - cena.top - MARGEM,
+      direita: painel.right - cena.left + MARGEM,
+    } : null;
+    solicitar();
   }
 
   function fechar(devolver = false) {
@@ -198,6 +260,8 @@ export function iniciar(palco) {
     aberto = null;
     botao.setAttribute("aria-expanded", "false");
     cartao.hidden = true;
+    faixaCartao = null;
+    mirar({ ...INICIAL, z: INCLINACAO });
     if (devolver) (botao.hidden ? palco : botao).focus({ preventScroll: true });
   }
 
@@ -214,10 +278,8 @@ export function iniciar(palco) {
     cartao.hidden = false;
     botao.setAttribute("aria-expanded", "true");
     if (teclado) fecharBotao.focus({ preventScroll: true });
-    const vista = VISTAS[id];
-    alvo = { x: vista.x, y: vista.y + Math.round((angulo.y - vista.y) / VOLTA) * VOLTA };
-    velocidade.x = velocidade.y = 0;
-    solicitar();
+    medirCartao();
+    mirar(VISTAS[id]);
   }
 
   function coordenadas(evento) {
@@ -270,6 +332,8 @@ export function iniciar(palco) {
 
   function soltar(evento) {
     if (!gesto || gesto.id !== evento.pointerId) return;
+    // A captura implícita do canvas termina quando o palco assume o arrasto.
+    if (evento.type === "lostpointercapture" && evento.target !== palco) return;
     if (evento.type !== "pointerup" || evento.timeStamp - gesto.tempo > 100) {
       velocidade.x = velocidade.y = 0;
     }
@@ -309,7 +373,7 @@ export function iniciar(palco) {
   });
   document.addEventListener("pointerdown", evento => {
     if (aberto && !cartao.contains(evento.target) && !evento.target.closest("[data-ponto]")) fechar();
-  });
+  }, { capture: true });
 
   function parar() {
     cancelAnimationFrame(quadro);
@@ -350,10 +414,26 @@ export function iniciar(palco) {
   visor.append(canvas);
   interacao.hidden = false;
   new ResizeObserver(dimensionar).observe(palco);
+  const observarCartao = new ResizeObserver(medirCartao);
+  observarCartao.observe(cartao);
+  observarCartao.observe(palco);
   dimensionar();
 
   if (new URLSearchParams(location.search).has("prova")) {
+    function caixaProjetada(id) {
+      const { min, max } = medir(enquadramentos[id]);
+      const { x, y, escala } = quadroCamera;
+      return {
+        x: largura / 2 + (min.x - x) / escala,
+        y: altura / 2 - (max.y - y) / escala,
+        width: (max.x - min.x) / escala,
+        height: (max.y - min.y) / escala,
+      };
+    }
     window.provaSonda = () => ({
+      sonda: caixaProjetada("repouso"),
+      peca: aberto ? caixaProjetada(aberto.dataset.ponto) : null,
+      escala: quadroCamera.escala,
       ...angulo, largura, altura, quadros, dpr,
       pedras: detritos.pedras.map(({ x, y, dx, dy }) => ({
         baseX: (1 + x) * largura / 2, baseY: (1 - y) * altura / 2, dx, dy,

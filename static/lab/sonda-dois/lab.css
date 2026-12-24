@@ -42,7 +42,7 @@ main { width: min(90%, 1180px); margin-inline: auto; }
 .abertura em { color: var(--dourado); font-weight: 400; }
 .abertura p { margin: .95rem auto 0; max-width: 34em; color: var(--suave); text-wrap: balance; }
 .exposicao {
-  --altura-palco: clamp(340px, 43vw, 495px);
+  --altura-palco: clamp(430px, 56vw, 540px);
   position: relative;
   margin: 0;
 }
@@ -53,7 +53,7 @@ main { width: min(90%, 1180px); margin-inline: auto; }
   height: var(--altura-palco);
   border: 1px solid var(--linha);
   border-radius: 3px;
-  background: radial-gradient(ellipse at 49% 49%, #202d4b 0%, #121c35 46%, var(--noite) 86%);
+  background: radial-gradient(ellipse at 49% 49%, #202d4b 0%, #121c35 46%, var(--noite) 83%);
   touch-action: pan-y pinch-zoom;
   overscroll-behavior-inline: none;
 }
@@ -62,8 +62,10 @@ main { width: min(90%, 1180px); margin-inline: auto; }
 .reserva, .interacao, .visor, .fio, .visor canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .reserva { object-fit: contain; }
 .fio { pointer-events: none; }
-.fio path { stroke: var(--dourado); stroke-width: 1.3; stroke-opacity: .84; fill: none; }
+.fio path { stroke: var(--dourado); stroke-width: 1.3; stroke-opacity: .58; fill: none; }
+.fio .destaque { stroke-width: 2; stroke-opacity: 1; }
 .ponto {
+  top: 27px;
   position: absolute;
   display: grid;
   place-items: center;
@@ -77,6 +79,9 @@ main { width: min(90%, 1180px); margin-inline: auto; }
   color: var(--papel);
   cursor: pointer;
 }
+[data-ponto="antena"] { left: calc(100% / 6); }
+[data-ponto="instrumentos"] { left: 50%; }
+[data-ponto="asas"] { left: calc(500% / 6); }
 .ponto > span:first-child {
   display: grid;
   place-items: center;
@@ -142,6 +147,7 @@ h2 { margin: 0; color: var(--papel); font: 400 1.45rem/1.2 var(--sg-serif); }
 .detalhes p, .cartao p { margin: .45rem 0 .25rem; color: var(--suave); font-size: .9rem; }
 .detalhes a, .cartao a { display: inline-flex; align-items: center; min-height: 44px; font-size: .78rem; }
 @media (max-width: 900px) {
+  .exposicao { --altura-palco: clamp(455px, 56vh, 650px); }
   .cartao {
     position: relative;
     inset: auto;
@@ -155,5 +161,4 @@ h2 { margin: 0; color: var(--papel); font: 400 1.45rem/1.2 var(--sg-serif); }
   .exposicao { --altura-palco: 360px; }
   .abertura p { max-width: 28ch; }
   .detalhes { grid-template-columns: 1fr; gap: 1.2rem; }
-  .rotulo { clip-path: inset(50%); }
 }
