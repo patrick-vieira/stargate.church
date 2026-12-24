@@ -7,15 +7,29 @@ import { texturaPapel, pedra, sorteio } from "./papel.js";
 
 const PREGA = [.05, -.11, .09];       // os painéis nunca ficam no mesmo plano
 const INICIO = { giro: -.62, tomba: .34 };
-const TOMBA_MAX = 1.15, ARRASTO = .0085, PASSO = .14, FREIO = 3.2;
+const TOMBA_MAX = 1.15, TOMBO_PX = .0085, PASSO = .14, FREIO = 3.2;
 const ALCANCE = 1.5, EMPURRAO = 1.25, VOLTA = 1.4; // detritos, em metros e 1/s
 const QUADRO_LENTO = 22; // ms; acima disso a qualidade cai
-// Posições conferidas na maquete; giro e tombo mostram a parte; foco e zoom enquadram.
+// Posições conferidas na maquete; giro e tombo mostram a parte; zoom é o mais perto que a câmera chega.
+// O ponto 1 fica fora da beira do prato, para o número e o fio não o cobrirem.
 const PONTOS = {
-  antena: { p: [0, .02, 1.0], normal: [0, 0, 1], vista: [-.3, .1], foco: [0, 0, .7], zoom: .46 },
-  instrumentos: { p: [0, 1.1, -.2], normal: [0, 1, 0], vista: [-.35, .95], foco: [0, .8, 0], zoom: .44 },
-  asas: { p: [3.7, 0, 0], normal: null, vista: [-.42, .22], foco: [3.0, 0, 0], zoom: .66 },
+  antena: { p: [-.54, -.5, .98], normal: [0, 0, 1], vista: [-.3, .1], zoom: .46 },
+  instrumentos: { p: [0, 1.1, -.2], normal: [0, 1, 0], vista: [-.35, .95], zoom: .44 },
+  asas: { p: [3.7, 0, 0], normal: null, vista: [-.42, .22], zoom: .66 },
 };
+const CONVES = new THREE.Box3(new THREE.Vector3(-.75, .83, -.8), new THREE.Vector3(.75, 1.3, .8)); // os instrumentos, no alto do corpo
+const FOLGA = 28, FOLGA_REPOUSO = .94; // px em volta da parte aberta; fração da cena que a sonda ocupa em repouso
+
+// Os oito cantos de uma caixa, levados para o mundo.
+function cantos(caixa, matriz, lista) {
+  for (let i = 0; i < 8; i++) lista.push(new THREE.Vector3(i & 1 ? caixa.max.x : caixa.min.x, i & 2 ? caixa.max.y : caixa.min.y, i & 4 ? caixa.max.z : caixa.min.z).applyMatrix4(matriz));
+  return lista;
+}
+function contorno(objeto) {
+  const lista = [];
+  objeto.traverse((m) => { if (!m.isMesh) return; m.geometry.boundingBox || m.geometry.computeBoundingBox(); cantos(m.geometry.boundingBox, m.matrixWorld, lista); });
+  return lista;
+}
 const CAIXA = new THREE.Box3(new THREE.Vector3(-.84, -.86, -.83), new THREE.Vector3(.84, .86, .83));
 
 function montarSonda(uniformes, tex) {
@@ -26,7 +40,9 @@ function montarSonda(uniformes, tex) {
     eixo.position.set(s * .83, 0, 0); g[0].position.x = s * .55; g[1].position.x = g[2].position.x = s * 1.56;
     g.forEach((x, k) => x.rotation.set(s * (k ? .087 : .044), PREGA[k] * s, 0));
     eixo.add(M.braco(s), g[0]); g[0].add(g[1]); g[1].add(g[2]); grupo.add(eixo);
+    if (s === 1) grupo.userData.asa = eixo;
   }
+  grupo.userData.prato = prato;
   return grupo;
 }
 
@@ -39,7 +55,8 @@ function criarDetritos(quantos) {
   for (let i = 0; i < quantos; i++) {
     let p;
     do p = new THREE.Vector3((s() - .5) * 15, (s() - .5) * 9, (s() - .5) * 8 - .6);
-    while (Math.abs(p.y) < 1.5 && Math.abs(p.z) < 1.8 && Math.abs(p.x) < 6);
+    // Longe do corpo e, do meio para a frente, fora da vista das asas em repouso.
+    while ((Math.abs(p.y) < 1.5 && Math.abs(p.z) < 1.8 && Math.abs(p.x) < 6) || (p.z > -2 && Math.abs(p.y) < 4 && Math.abs(p.x) < 6.8));
     const eixo = new THREE.Vector3(s() - .5, s() - .5, s() - .5).normalize();
     pedras.push({ base: p, desvio: new THREE.Vector3(), pos: p.clone(), eixo, giro: s() * 6, fase: s() * 6, r: .025 + s() ** 3 * .13 });
     malha.setColorAt(i, cores[i % cores.length]);
@@ -50,9 +67,13 @@ function criarDetritos(quantos) {
 
 export function iniciar(palco) {
   const reduz = matchMedia("(prefers-reduced-motion: reduce)"), tela = palco.querySelector("canvas"), fio = palco.querySelector("[data-fio]");
-  const cartao = palco.querySelector("[data-cartao]"), corpoCartao = cartao.querySelector("[data-cartao-corpo]"), proximo = cartao.querySelector("[data-proximo]");
+  const quadroCena = palco.parentElement, cartao = quadroCena.querySelector("[data-cartao]"), corpoCartao = cartao.querySelector("[data-cartao-corpo]"), proximo = cartao.querySelector("[data-proximo]");
   const botoes = [...palco.querySelectorAll("[data-ponto]")], ids = botoes.map((b) => b.dataset.ponto);
   const estreito = () => palco.clientWidth < 600;
+  for (const b of botoes) {
+    const nome = document.createElement("b"); nome.className = "rotulo"; nome.setAttribute("aria-hidden", "true");
+    nome.textContent = document.querySelector(`#ponto-${b.dataset.ponto} h2`).textContent; b.append(nome);
+  }
 
   const render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: "high-performance" });
   const niveis = [Math.min(devicePixelRatio, 2), 1.5, 1.15, .85].filter((v, i, a) => i === 0 || v < a[0]);
@@ -64,13 +85,14 @@ export function iniciar(palco) {
   const uniformes = { uT: { value: 0 }, uLente: { value: new THREE.Vector3(0, 10, 1000) }, uBrilho: { value: 1 } };
   const nave = montarSonda(uniformes, texturaPapel(7, 512)), incline = new THREE.Group();
   incline.add(nave); cena.add(incline);
-  const detritos = criarDetritos(innerWidth < 900 ? 130 : 240); cena.add(detritos.malha);
+  const detritos = criarDetritos(innerWidth < 900 ? 100 : 180); cena.add(detritos.malha);
   const luz = luzes(cena, { de: [-.5, .72, .6], ceu: [.7, .15, .6], tamanho: 0, mapa: innerWidth < 900 ? 1024 : 2048, LUZ: LUZP });
   luz.raio = 6.4;
 
-  const est = { ...INICIO, vg: 0, vt: 0, alvo: null, aberto: null, foco: new THREE.Vector3(), zoom: 1, desce: 0 };
+  const est = { ...INICIO, vg: 0, vt: 0, alvo: null, aberto: null };
+  const olhar = new THREE.Vector3(0, 0, 20), olharAlvo = new THREE.Vector3(); // onde a câmera está e para onde vai
   const cursor = { ativo: false, ndc: new THREE.Vector2() }, raio = new THREE.Raycaster();
-  let dist = 20, sombraEm = [9, 9], visivel = false, quadro = 0, antes = 0, soma = 0, conta = 0, sujo = true, tempo = 0;
+  let dist = 20, reserva = 0, sombraEm = [9, 9], visivel = false, quadro = 0, antes = 0, soma = 0, conta = 0, sujo = true, tempo = 0;
 
   function medidas() {
     const w = palco.clientWidth, h = palco.clientHeight;
@@ -79,8 +101,28 @@ export function iniciar(palco) {
     const t = Math.tan(camera.fov * Math.PI / 360);
     dist = Math.max((estreito() ? 4.3 : 6.1) / (t * camera.aspect), 3.3 / t);
     incline.rotation.z = estreito() ? -.62 : -.2;
+    // Em repouso a sonda cabe inteira: afasta a câmera até o último canto entrar.
+    nave.rotation.set(INICIO.tomba, INICIO.giro, 0, "XYZ"); incline.updateMatrixWorld(true);
+    for (const q of contorno(nave)) dist = Math.max(dist, q.z + Math.abs(q.x) / (FOLGA_REPOUSO * t * camera.aspect), q.z + Math.abs(q.y) / (FOLGA_REPOUSO * t));
+    medirReserva();
     fio.setAttribute("viewBox", `0 0 ${w} ${h}`);
     pedir();
+  }
+
+  // Quanto da cena o cartão ocupa à direita; abaixo da cena, nada.
+  function medirReserva() { reserva = !cartao.hidden && getComputedStyle(cartao).position === "absolute" ? cartao.offsetWidth + 16 : 0; }
+
+  const parte = (id) => id === "antena" ? contorno(nave.userData.prato) : id === "asas" ? contorno(nave.userData.asa) : cantos(CONVES, nave.matrixWorld, []);
+
+  // A câmera olha reto para -z: acha a posição que põe a parte aberta, inteira, na área livre da cena.
+  function enquadrar(id, saida) {
+    const w = palco.clientWidth, h = palco.clientHeight, t = Math.tan(camera.fov * Math.PI / 360), ta = t * camera.aspect;
+    const e = (FOLGA / w * 2 - 1) * ta, d = ((w - reserva - FOLGA) / w * 2 - 1) * ta, c = (1 - FOLGA / h * 2) * t, pontos = parte(id);
+    const extremos = (eixo, menor, maior) => pontos.reduce(([a, b], q) => [Math.max(a, q[eixo] + maior * q.z), Math.min(b, q[eixo] + menor * q.z)], [-Infinity, Infinity]);
+    const [xa, xb] = extremos("x", e, d), [ya, yb] = extremos("y", -c, c);
+    const z = Math.max((xa - xb) / (d - e), (ya - yb) / (2 * c), dist * PONTOS[id].zoom);
+    // no centro da área livre, sem sair do intervalo em que a parte cabe
+    saida.set((xa - d * z + xb - e * z) / 2, (ya - c * z + yb + c * z) / 2, z);
   }
 
   // ---------- pontos, cartão e fio ----------
@@ -105,6 +147,7 @@ export function iniciar(palco) {
       const dentro = q.visto && q.x > 22 && q.x < w - 22 && q.y > 22 && q.y < h - 22;
       botoes[i].style.transform = `translate(${q.x - 22}px, ${q.y - 22}px)`;
       botoes[i].classList.toggle("atras", !dentro);
+      botoes[i].classList.toggle("esq", q.x + 40 + botoes[i].lastElementChild.offsetWidth > w - reserva - 8);
     });
     // O fio entra pela esquerda, passa pelos três pontos em ordem e sai pela direita, contornando a sonda.
     const nos = [{ x: -20, y: h * .2 }, ...pts, { x: w + 20, y: h * .82 }];
@@ -129,6 +172,9 @@ export function iniciar(palco) {
     proximo.querySelector("span").textContent = document.querySelector(`#ponto-${depois} h2`).textContent;
     cartao.hidden = false;
     botoes.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.ponto === id)));
+    quadroCena.classList.add("aberto");
+    medirReserva();
+    if (!reserva) quadroCena.scrollIntoView({ block: "nearest", behavior: reduz.matches ? "auto" : "smooth" });
     est.aberto = id; est.vg = est.vt = 0;
     const [g, t] = PONTOS[id].vista;
     est.alvo = { giro: g + Math.round((est.giro - g) / (2 * Math.PI)) * 2 * Math.PI, tomba: t };
@@ -139,6 +185,7 @@ export function iniciar(palco) {
     if (!est.aberto) return;
     const botao = botoes[ids.indexOf(est.aberto)];
     cartao.hidden = true; botao.setAttribute("aria-expanded", "false");
+    quadroCena.classList.remove("aberto"); reserva = 0;
     est.aberto = null; est.alvo = null;
     if (devolveFoco) (origemFoco?.isConnected && !origemFoco.classList.contains("atras") ? origemFoco : palco).focus({ preventScroll: true });
     pedir();
@@ -173,9 +220,10 @@ export function iniciar(palco) {
     if (!arrastou && Math.hypot(dx, dy) < 4) return;
     if (!arrastou) { arrastou = true; palco.setPointerCapture(e.pointerId); palco.classList.add("pegando"); }
     const dt = Math.max(8, e.timeStamp - arrasto.t) / 1000;
-    est.giro += dx * ARRASTO;
-    est.tomba = THREE.MathUtils.clamp(est.tomba + dy * ARRASTO, -TOMBA_MAX, TOMBA_MAX);
-    est.vg = THREE.MathUtils.clamp(dx * ARRASTO / dt, -6, 6); est.vt = THREE.MathUtils.clamp(dy * ARRASTO / dt, -4, 4);
+    const porPx = Math.PI / palco.clientWidth; // a largura toda da cena dá meia-volta
+    est.giro += dx * porPx;
+    est.tomba = THREE.MathUtils.clamp(est.tomba + dy * TOMBO_PX, -TOMBA_MAX, TOMBA_MAX);
+    est.vg = THREE.MathUtils.clamp(dx * porPx / dt, -6, 6); est.vt = THREE.MathUtils.clamp(dy * TOMBO_PX / dt, -4, 4);
     Object.assign(arrasto, { x: e.clientX, y: e.clientY, t: e.timeStamp });
   });
   const soltar = (e) => {
@@ -198,7 +246,7 @@ export function iniciar(palco) {
   });
 
   // ---------- quadro a quadro ----------
-  const molde = new THREE.Object3D(), perto = new THREE.Vector3(), alvoDesvio = new THREE.Vector3(), focoAlvo = new THREE.Vector3();
+  const molde = new THREE.Object3D(), perto = new THREE.Vector3(), alvoDesvio = new THREE.Vector3();
   function moverDetritos(dt, calmo) {
     if (cursor.ativo) raio.setFromCamera(cursor.ndc, camera);
     let mexendo = false;
@@ -237,13 +285,10 @@ export function iniciar(palco) {
     nave.rotation.set(est.tomba, est.giro, 0, "XYZ");
     incline.updateMatrixWorld(true);
     const P = est.aberto && PONTOS[est.aberto];
-    if (P) focoAlvo.fromArray(P.foco).applyMatrix4(nave.matrixWorld); else focoAlvo.set(0, 0, 0);
-    est.foco.lerp(focoAlvo, k);
-    est.zoom += ((P ? P.zoom * (estreito() ? 1.15 : 1) : 1) - est.zoom) * k;
-    est.desce += ((P && estreito() ? .42 : 0) - est.desce) * k;
-    const z = dist * est.zoom, baixo = est.desce * z * Math.tan(camera.fov * Math.PI / 360);
-    camera.position.set(est.foco.x, est.foco.y - baixo, est.foco.z + z);
-    camera.lookAt(est.foco.x, est.foco.y - baixo, est.foco.z);
+    if (P) enquadrar(est.aberto, olharAlvo); else olharAlvo.set(0, 0, dist);
+    olhar.lerp(olharAlvo, k);
+    camera.position.copy(olhar);
+    camera.lookAt(olhar.x, olhar.y, 0);
     camera.updateMatrixWorld();
 
     const andando = moverDetritos(dt, calmo);
@@ -259,7 +304,7 @@ export function iniciar(palco) {
       if (soma / conta > QUADRO_LENTO && nivel < niveis.length - 1) { nivel++; medidas(); }
       soma = conta = 0;
     }
-    const assentando = andando || arrasto || est.vg || est.vt || Math.abs(est.zoom - (P ? P.zoom * (estreito() ? 1.15 : 1) : 1)) > .002 || (est.alvo && Math.abs(est.alvo.giro - est.giro) + Math.abs(est.alvo.tomba - est.tomba) > .002);
+    const assentando = andando || arrasto || est.vg || est.vt || olhar.distanceTo(olharAlvo) > .01 || (est.alvo && Math.abs(est.alvo.giro - est.giro) + Math.abs(est.alvo.tomba - est.tomba) > .002);
     if (!calmo || assentando || sujo) { sujo = false; pedir(); } else antes = 0;
   }
   function pedir() { if (visivel && !document.hidden && !quadro) quadro = requestAnimationFrame(passo); }
@@ -281,6 +326,12 @@ export function iniciar(palco) {
     nivel: () => niveis[nivel],
     placa: () => { const gl = render.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); return gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER); },
     triangulos: () => render.info.render.triangles,
+    // caixa, em px da janela, da sonda inteira (sem id) ou da parte que o ponto explica
+    caixa: (id) => {
+      const r = tela.getBoundingClientRect(), qs = (id ? parte(id) : contorno(nave)).map((q) => q.project(camera));
+      const xs = qs.map((q) => r.x + (q.x + 1) / 2 * r.width), ys = qs.map((q) => r.y + (1 - q.y) / 2 * r.height);
+      return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    },
     // distância média, ao raio do cursor em (x, y), das pedras cujo lugar de descanso está perto dele
     distancia: (x, y) => {
       const r = tela.getBoundingClientRect(), mira = new THREE.Raycaster();

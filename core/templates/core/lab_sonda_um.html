@@ -18,6 +18,7 @@
   </header>
 
   <figure>
+    <div class="quadro">
     <div class="palco" data-palco data-cena="{% static 'lab/sonda-um/cena.js' %}" tabindex="0" role="group" aria-label="Maquete da sonda Hera. Use as setas do teclado para girar.">
       <img src="{% static 'lab/sonda-um/sonda.webp' %}" alt="Maquete de papel da sonda Hera: um corpo em caixa, a antena redonda e duas asas solares.">
       <canvas aria-hidden="true"></canvas>
@@ -25,11 +26,12 @@
       <button type="button" class="ponto atras" data-ponto="antena" aria-expanded="false" aria-label="Antena grande"><span>1</span></button>
       <button type="button" class="ponto atras" data-ponto="instrumentos" aria-expanded="false" aria-label="Câmeras e laser"><span>2</span></button>
       <button type="button" class="ponto atras" data-ponto="asas" aria-expanded="false" aria-label="Asas solares"><span>3</span></button>
-      <div class="cartao" data-cartao role="dialog" aria-labelledby="cartao-titulo" hidden>
-        <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
-        <div data-cartao-corpo></div>
-        <button type="button" class="seguir" data-proximo>Seguir o fio: <span></span> →</button>
-      </div>
+    </div>
+    <div class="cartao" data-cartao role="dialog" aria-labelledby="cartao-titulo" hidden>
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+      <div data-cartao-corpo></div>
+      <button type="button" class="seguir" data-proximo>Seguir o fio: <span></span> →</button>
+    </div>
     </div>
     <figcaption>Maquete ilustrativa. As pedras em volta são desenho, não registro.</figcaption>
   </figure>

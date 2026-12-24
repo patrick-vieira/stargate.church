@@ -4,6 +4,15 @@ import { writeFileSync } from "node:fs";
 import { abrir } from "../../../estudio/motor/navegador.mjs";
 const [url, pasta] = process.argv.slice(2), saida = [], erros = [];
 const diz = (t) => { saida.push(t); console.log(t); };
+let falhas = 0;
+const confere = (nome, ok, dado) => { if (!ok) { falhas++; process.exitCode = 1; } diz(`${ok ? "OK" : "FALHOU"} · ${nome} · ${dado}`); };
+const mede = (p, id) => p.$eval("[data-palco]", (e, id) => {
+  const r = e.getBoundingClientRect(), k = document.querySelector("[data-cartao]");
+  const c = k.hidden ? null : k.getBoundingClientRect(), b = e.sonda.caixa(id);
+  const cabe = b.x0 >= r.left && b.x1 <= r.right && b.y0 >= r.top && b.y1 <= r.bottom;
+  const cruza = !!c && b.x0 < c.right && b.x1 > c.left && b.y0 < c.bottom && b.y1 > c.top;
+  return { cabe, cruza, dado: `caixa ${[b.x0 - r.left, b.y0 - r.top, b.x1 - r.left, b.y1 - r.top].map(Math.round).join(",")} na cena ${Math.round(r.width)}x${Math.round(r.height)}` };
+}, id);
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const nav = await abrir();
 async function pagina(w, h, { toque = false, calmo = false, js = true, semGl = false } = {}) {
@@ -47,7 +56,25 @@ for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, t
   }
   await p.screenshot({ path: `${pasta}/sonda-um-${w}.png` });
   diz(`rolagem lateral: ${await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`);
+  const repouso = await mede(p);
+  confere("em repouso a sonda cabe", repouso.cabe, repouso.dado);
   let c = await caixa(p);
+  // arrasto da largura toda, parando antes de soltar para não somar a inércia
+  const g0 = (await ang(p)).giro, yg = c.y + c.h * .75;
+  if (toque) {
+    const t = await p.touchscreen.touchStart(c.x + 1, yg);
+    for (let i = 1; i <= 24; i++) { await t.move(c.x + 1 + (c.w - 2) * i / 24, yg); await espera(16); }
+    await espera(200); await t.end();
+  } else {
+    await p.mouse.move(c.x + 1, yg); await p.mouse.down();
+    for (let i = 1; i <= 24; i++) { await p.mouse.move(c.x + 1 + (c.w - 2) * i / 24, yg); await espera(16); }
+    await espera(200); await p.mouse.up();
+  }
+  await espera(300);
+  const voltou = (await ang(p)).giro - g0;
+  confere("largura toda dá meia-volta", voltou > 2.8 && voltou < 3.3, `${voltou.toFixed(2)} rad`);
+  await p.reload({ waitUntil: "networkidle0" }); await p.waitForSelector("[data-estado=viva]"); await espera(900);
+  c = await caixa(p);
   const x = c.x + c.w / 2, y = c.y + c.h * .75;
   if (toque) {
     let a = await ang(p); await dedo(p, x, y, 120, 0); let b = await ang(p);
@@ -77,9 +104,11 @@ for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, t
       try {
         if (modo === "teclado") { await p.focus(sel); await p.keyboard.press("Enter"); }
         else if (toque) await p.tap(sel); else await p.click(sel);
-        await espera(1300);
+        await espera(1500);
+        const m = await mede(p, id);
+        confere(`${id} aberto (${modo}): parte cabe e não cruza o cartão`, m.cabe && !m.cruza, `${m.dado}${m.cruza ? ", cruza o cartão" : ""}`);
         const t = await p.$eval("[data-cartao]", (e) => (e.hidden ? "FECHADO" : e.querySelector("h2").textContent));
-        if (id === "asas" && modo !== "teclado" && w !== 820) await p.screenshot({ path: `${pasta}/sonda-um-ponto-aberto${w === 390 ? "-390" : ""}.png` });
+        if (id === "asas" && modo !== "teclado") await p.screenshot({ path: `${pasta}/sonda-um-${w === 820 ? "asas-820" : `ponto-aberto${w === 390 ? "-390" : ""}`}.png` });
         await p.keyboard.press("Escape");
         como.push(`${modo}${visto ? "" : " (pela lista)"}: «${t}», Esc fecha: ${await p.$eval("[data-cartao]", (e) => e.hidden)}`);
       } catch (e) { como.push(`${modo}: FALHOU ${e.message}`); }
@@ -87,10 +116,12 @@ for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, t
     diz(`${id} · ${como.join(" · ")}`);
   }
   await p.reload({ waitUntil: "networkidle0" }); await p.waitForSelector("[data-estado=viva]"); await espera(600);
+  if (process.env.SO) { await p.close(); continue; }
   diz(`ritmo em 10 s de arrasto: ${await ritmo(p)}; pixelRatio final ${await p.$eval("[data-palco]", (e) => e.sonda.nivel())}`);
   if (w === 390) { await p.emulateCPUThrottling(4); diz(`ritmo com CPU 4x mais lenta: ${await ritmo(p)}; pixelRatio final ${await p.$eval("[data-palco]", (e) => e.sonda.nivel())}`); }
   await p.close();
 }
+if (process.env.SO) { diz(`falhas: ${falhas}; console: ${erros.join(" / ") || "limpo"}`); await nav.close(); process.exit(); }
 for (const [nome, o] of [["sem WebGL", { semGl: true }], ["sem script", { js: false }], ["menos movimento", { calmo: true }]]) {
   const p = await pagina(390, 844, o);
   const r = await p.evaluate(() => ({ titulos: [...document.querySelectorAll("h1, li h2")].map((e) => e.textContent).join(" | "), imagem: getComputedStyle(document.querySelector(".palco img")).visibility, pontos: [...document.querySelectorAll(".ponto")].filter((e) => e.offsetWidth).length }));
@@ -105,6 +136,7 @@ cdp.on("Network.loadingFinished", (e) => pesos.set(nomes.get(e.requestId), e.enc
 await p.goto(url, { waitUntil: "networkidle0" }); await espera(1500);
 diz("\n== peso baixado (bytes na rede) =="); for (const [n, b] of pesos) diz(`${b}\t${n}`);
 diz(`total: ${([...pesos.values()].reduce((a, b) => a + b, 0) / 1024).toFixed(0)} KB`);
+diz(`\nverificações que falharam: ${falhas}`);
 diz(`\nerros e avisos no console: ${erros.length ? "\n" + erros.join("\n") : "nenhum"}`);
 writeFileSync(`${pasta}/saida-provar.txt`, saida.join("\n") + "\n");
 await nav.close();
