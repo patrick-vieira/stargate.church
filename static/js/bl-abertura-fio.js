@@ -4,15 +4,18 @@
 (function () {
   'use strict';
   var PADRAO = { entra: [0, 370, 25, 370], sai: [800, 370, 775, 370] };
+  var ALTURA_MINIATURA = 267; /* meio da capa, em 534 */
   var NS = 'http://www.w3.org/2000/svg';
   var menos = matchMedia('(prefers-reduced-motion: reduce)');
   var CHAVE = 'bl-parado';
 
   function parado(raiz) { return menos.matches || !!raiz.closest('.parado'); }
 
-  function pontos(capa, nome) {
-    var v = (capa.getAttribute('data-' + nome) || '').split(' ').map(Number);
-    return v.length === 4 && v.every(isFinite) ? v : PADRAO[nome];
+  /* «altura» troca a altura padrão nas capas sem linha desenhada */
+  function pontos(capa, nome, altura) {
+    var v = (capa.getAttribute('data-' + nome) || '').split(' ').map(Number), p = PADRAO[nome];
+    if (v.length === 4 && v.every(isFinite)) return v;
+    return altura ? [p[0], altura, p[2], altura] : p;
   }
 
   /* lado largo: três colunas, o fio atravessa o vão entre uma capa e a seguinte */
@@ -36,19 +39,36 @@
     return d;
   }
 
-  /* lado estreito: capas empilhadas; o fio desce pela margem livre e cruza no vão */
+  /* lado estreito: miniaturas alternadas. Nas pares (capa à esquerda) o fio entra pela margem
+     e sai pelo vão do texto; nas ímpares, entra pelo vão e sai pela margem. */
   function estreito(S, itens, base, fim) {
-    var x1 = S.x + 10, y1 = base, d = [];
-    var saida = 'M' + S.x + ',' + S.y + ' C' + x1 + ',' + (S.y + 10 * S.m) + ' ' + x1 + ',' + S.y + ' ' + x1 + ',' + (S.y + 24) + ' L' + x1 + ',' + y1;
-    itens.forEach(function (i) {
-      var x2 = i.x - 14, g = i.y - y1;
-      d.push(saida + ' C' + x1 + ',' + (y1 + g * 0.9) + ' ' + x2 + ',' + (y1 + g * 0.1) + ' ' + x2 + ',' + i.y +
-        ' L' + x2 + ',' + (i.e - 14) + ' Q' + x2 + ',' + i.e + ' ' + i.x + ',' + i.e +
-        ' C' + (i.x + i.w * 0.4) + ',' + i.e + ' ' + (i.r - i.w * 0.4) + ',' + i.s + ' ' + i.r + ',' + i.s);
-      x1 = i.r + 14; y1 = i.fundo;
-      saida = 'M' + i.r + ',' + i.s + ' Q' + x1 + ',' + i.s + ' ' + x1 + ',' + (i.s + 14) + ' L' + x1 + ',' + y1;
+    var borda = fim - 20, d = [], u = { r: S.x, s: S.y };
+    function P(x, y) { return x + ',' + y; }
+    /* sai pela margem direita, atravessa o espaço livre e entra pela margem esquerda */
+    function varrer(i, m, livre) {
+      var cx = borda - 3, mx = (i.x + u.r) / 2;
+      return ' C' + P(cx, u.s + (cx - u.r) * m) + ' ' + P(cx, livre) + ' ' + P(mx, livre) +
+        ' C' + P(2 * mx - cx, livre) + ' ' + P(i.x - 36, i.e) + ' ' + P(i.x, i.e);
+    }
+    itens.forEach(function (i, k) {
+      var c, mx, my;
+      if (!k) c = varrer(i, S.m, base + (i.y - base) * 0.4);
+      else if (k % 2 === 0) c = varrer(i, 0, u.fundo + (i.y - u.fundo) * 0.3);
+      else {
+        mx = (u.r + i.x) / 2; my = u.fundo + 24;
+        c = ' C' + P(u.r + 28, u.s) + ' ' + P(mx - 30, my - 22) + ' ' + P(mx, my) +
+          ' C' + P(mx + 30, my + 22) + ' ' + P(i.x - 32, i.e) + ' ' + P(i.x, i.e);
+      }
+      d.push('M' + P(u.r, u.s) + c + ' C' + P(i.x + i.w * 0.4, i.e) + ' ' + P(i.r - i.w * 0.4, i.s) + ' ' + P(i.r, i.s));
+      u = i;
     });
-    d.push(saida + ' C' + x1 + ',' + (y1 + 44) + ' ' + (fim - 60) + ',' + (y1 + 24) + ' ' + fim + ',' + (y1 + 44));
+    var saida;
+    if (!itens.length) saida = ' C' + P(borda - 3, S.y + (borda - 3 - S.x) * S.m) + ' ' + P(borda - 3, base + 44) + ' ' + P(fim, base + 44);
+    else if (itens.length % 2) {
+      saida = ' C' + P(u.r + 30, u.s) + ' ' + P(u.r - 4, u.fundo) + ' ' + P(u.r + 36, u.fundo + 22) +
+        ' C' + P(u.r + 80, u.fundo + 46) + ' ' + P(fim - 70, u.fundo + 16) + ' ' + P(fim, u.fundo + 34);
+    } else saida = ' C' + P(borda - 3, u.s) + ' ' + P(borda - 3, u.fundo + 30) + ' ' + P(fim, u.fundo + 36);
+    d.push('M' + P(u.r, u.s) + saida);
     return d;
   }
 
@@ -91,10 +111,11 @@
       var c = rel(capaP), s = c.w / 800, entra = pontos(capaP, 'entra'), sai = pontos(capaP, 'sai');
       function inc(p) { return (p[3] - p[1]) / (p[2] - p[0]); }
       var S = { x: c.x + sai[0] * s, y: c.y + sai[1] * s, m: inc(sai) };
+      var larga = corpo.offsetWidth > 760, altura = larga ? 370 : ALTURA_MINIATURA;
       var itens = capas.map(function (capa) {
         var r = rel(capa), k = r.w / 800;
-        r.e = r.y + pontos(capa, 'entra')[1] * k;
-        r.s = r.y + pontos(capa, 'sai')[1] * k;
+        r.e = r.y + pontos(capa, 'entra', altura)[1] * k;
+        r.s = r.y + pontos(capa, 'sai', altura)[1] * k;
         r.fundo = rel(capa.closest('li')).b;
         r.url = capa.closest('a').getAttribute('href');
         return r;
@@ -103,7 +124,7 @@
       var Ex = c.x + entra[0] * s, Ey = c.y + entra[1] * s, h = (Ex - e0) / 3;
       var y0 = c.y + Number(capaP.getAttribute('data-entrada') || entra[1]) * s;
       var t1 = 'M' + e0 + ',' + y0 + ' C' + (e0 + h) + ',' + y0 + ' ' + (Ex - h) + ',' + (Ey - inc(entra) * h) + ' ' + Ex + ',' + Ey;
-      var trechos = (corpo.offsetWidth > 760 ? largo : estreito)(S, itens, rel(topo).b, fim);
+      var trechos = (larga ? largo : estreito)(S, itens, rel(topo).b, fim);
       /* um caminho só: os trechos viram um «d» contínuo; o toque é por trecho */
       var t2 = trechos.map(function (d, k) { return k ? d.replace(/^M\S+ /, '') : d; }).join(' ');
       if (t1 + t2 === feito) return;

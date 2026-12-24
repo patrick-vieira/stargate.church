@@ -36,11 +36,15 @@
  .bl-fio-topo{display:block}
  .bl-fio .bl-fio-texto h1{font-size:min(2.45rem,var(--bl-titulo))}
  .bl-fio .bl-fio-principal{margin-top:20px}
- .bl-fio .bl-fio-pend{display:block;padding:0;margin-top:72px}
- .bl-fio .bl-fio-pend li{padding:0;width:68%;margin-left:28px}
- .bl-fio .bl-fio-pend li+li{margin-top:64px}
- .bl-fio .bl-fio-pend li:nth-child(2){margin-left:calc(32% - 28px)}
- .bl-fio .bl-fio-pend h2{font-size:1.3rem}
+ .bl-fio-corpo{padding-bottom:56px}
+ .bl-fio .bl-fio-pend{display:block;padding:0;margin-top:56px}
+ .bl-fio .bl-fio-pend li:nth-child(n){padding:0;margin:0 24px}
+ .bl-fio .bl-fio-pend li+li{margin-top:56px}
+ .bl-fio-pend a{display:flex;align-items:center;gap:28px}
+ .bl-fio .bl-fio-pend li:nth-child(2) a{flex-direction:row-reverse;text-align:right}
+ .bl-fio-pend .bl-fio-capa{flex:0 0 clamp(96px,30%,180px)}
+ .bl-fio-legenda{flex:1;min-width:0;padding:0}
+ .bl-fio .bl-fio-pend h2{font-size:1.2rem}
 }
 @media (prefers-reduced-motion:no-preference){
  html:not(.parado) .bl-fio-desenha .bl-fio-linha{stroke-dasharray:1 1;animation:bl-traco var(--bl-tempo) ease-in-out both}
