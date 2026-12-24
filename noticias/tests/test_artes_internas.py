@@ -46,7 +46,9 @@ CORPO = (
 
 
 def _sem_figuras(html):
-    return re.sub(r'<figure class="sg-interna".*?</figure>', "", html, flags=re.S)
+    return re.sub(
+        r'<figure class="(?:sg-interna|bl-letra)".*?</figure>', "", html, flags=re.S
+    )
 
 
 def _texto(html):
