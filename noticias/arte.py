@@ -4,6 +4,9 @@ Uma regra só, nesta ordem: `imagem_url` do artigo; senão a arte própria do sl
 (`static/img/noticias/<slug>.webp`, listada em ARTES); senão a ilustração do
 tema, que o molde `_arte.html` desenha quando não recebe imagem.
 
+Séries seguem a mesma regra, com `capa` no lugar de `imagem_url` e o catálogo
+ARTES_SERIES (`static/img/series/<slug>.webp`).
+
 Nada é gravado no artigo e não há consulta nova ao banco.
 """
 
@@ -12,6 +15,7 @@ from dataclasses import dataclass
 from django.templatetags.static import static
 
 PASTA_ARTES = "img/noticias"
+PASTA_ARTES_SERIES = "img/series"
 LARGURA_ARTE = 1600
 LARGURA_ARTE_PEQUENA = 800
 LEGENDA_ARTE_IA = "Ilustração gerada por IA"
@@ -38,14 +42,15 @@ class ArtePropria:
     origem: str
     # Só para capa com linha desenhada de borda a borda; sem isto, altura padrão.
     fio: PontosFio | None = None
+    pasta = PASTA_ARTES
 
     @property
     def caminho(self):
-        return f"{PASTA_ARTES}/{self.slug}.webp"
+        return f"{self.pasta}/{self.slug}.webp"
 
     @property
     def caminho_pequeno(self):
-        return f"{PASTA_ARTES}/{self.slug}-{LARGURA_ARTE_PEQUENA}.webp"
+        return f"{self.pasta}/{self.slug}-{LARGURA_ARTE_PEQUENA}.webp"
 
     @property
     def conjunto(self):
@@ -54,6 +59,12 @@ class ArtePropria:
             f"{static(self.caminho_pequeno)} {LARGURA_ARTE_PEQUENA}w, "
             f"{static(self.caminho)} {LARGURA_ARTE}w"
         )
+
+
+class ArteSerie(ArtePropria):
+    """Arte própria de série; só muda a pasta."""
+
+    pasta = PASTA_ARTES_SERIES
 
 
 # Catálogo das artes próprias. Para acrescentar uma: ponha o arquivo em
@@ -182,6 +193,32 @@ ARTES = (
         ),
         origem="Gerada por IA",
     ),
+    ArtePropria(
+        slug="o-que-e-a-igreja-stargate",
+        alt=(
+            "Ilustração: uma mesa comprida de madeira ao ar livre, ao amanhecer, com "
+            "oito cadeiras diferentes e vazias e oito folhas em branco ligadas por um "
+            "fio dourado."
+        ),
+        origem="Gerada por IA",
+        fio=PontosFio(
+            entra="0 309.5 12 306.7",
+            sai="800 309.5 793 308.5",
+            entrada=345,
+            espessura=4,
+        ),
+    ),
+)
+
+ARTES_SERIES = (
+    ArteSerie(
+        slug="ia-na-ficcao",
+        alt=(
+            "Ilustração: um livro sanfonado aberto em oito painéis, um para cada "
+            "episódio, costurados por um fio dourado."
+        ),
+        origem="Gerada por IA",
+    ),
 )
 
 
@@ -219,3 +256,14 @@ def arte_do_artigo(artigo):
             "propria": True,
         }
     return vazio
+
+
+def arte_da_serie(serie):
+    """Arte própria da série, quando ela não tem `capa`: dict com url, srcset e alt.
+
+    `url` vazia = sem arte própria (há `capa`, ou o slug não está no catálogo).
+    """
+    arte = None if serie.capa else {a.slug: a for a in ARTES_SERIES}.get(serie.slug)
+    if arte is None:
+        return {"url": "", "srcset": "", "alt": ""}
+    return {"url": static(arte.caminho), "srcset": arte.conjunto, "alt": arte.alt}
