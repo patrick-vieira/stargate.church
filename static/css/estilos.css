@@ -1343,3 +1343,8 @@ html[data-envelope=base] .sg-art.sg-art--peca {
 html[data-envelope=base] .sg-art.sg-art--peca::after {
   content: none;
 }
+
+/* Com a abertura na página, o título das séries é h2: mesma cor do céu que o h1. */
+.luz-ceu .pg-cab h2 {
+  color: var(--ceu-tx);
+}
