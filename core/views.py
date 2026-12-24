@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from leitores.tecto import exige_tecto
 
@@ -121,7 +121,7 @@ def lab_spike(request):
     return render(request, "core/lab_spike.html")
 
 
-@require_GET
+@require_safe
 def lab_sonda_um(request):
     """Prova do STAR-187: a sonda Hera para mexer (laboratório)."""
     # Sem o contexto global: a página não consulta o banco e abre com ele fora do ar.

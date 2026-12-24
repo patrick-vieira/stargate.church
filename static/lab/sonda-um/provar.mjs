@@ -89,6 +89,28 @@ async function quedas() {
       for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
         const f = g[n]; g[n] = function (...a) { window.desenhos++; return f.apply(this, a); };
       }
+      window.criados = []; window.apagados = new Set();
+      const cria = g.createFramebuffer, apaga = g.deleteFramebuffer;
+      g.createFramebuffer = function () { const b = cria.call(this); window.criados.push(b); return b; };
+      g.deleteFramebuffer = function (b) { window.apagados.add(b); return apaga.call(this, b); };
+      // o primeiro programa ligado depois de criado o alvo de desenho dá erro
+      if (quando === "erro no alvo") {
+        const liga = g.linkProgram;
+        g.linkProgram = function (p) {
+          if (!window.disparou && window.criados.length) { window.disparou = true; throw new Error("erro de prova na montagem"); }
+          return liga.call(this, p);
+        };
+      }
+      // finge a compilação paralela, para a consulta ao programa rejeitar a promessa de compileAsync
+      if (quando === "rejeitar") {
+        const extensao = g.getExtension, consulta = g.getProgramParameter;
+        g.getExtension = function (n) { return n === "KHR_parallel_shader_compile" ? {} : extensao.call(this, n); };
+        g.getProgramParameter = function (p, n) {
+          if (n !== 0x91b1) return consulta.call(this, p, n);
+          if (!window.disparou && window.criados.length) { window.disparou = true; throw new Error("erro de prova na compilação"); }
+          return true;
+        };
+      }
       if (!metodo) return;
       const f = g[metodo];
       g[metodo] = function (...a) {
@@ -152,6 +174,17 @@ async function quedas() {
       const { p, erros, fechar } = await contada(w, h, toque, { metodo, quando });
       await p.waitForFunction(() => window.disparou, { timeout: 60000 }); await espera(4000);
       const s = await estado(p), l = await semLaco(p), resto = sobra(erros).filter((t) => !(quando === "erro" && /erro de prova/.test(t)));
+      confere(`${nome}: ficam a imagem parada e os três textos`, parada(s), JSON.stringify(s));
+      confere(`${nome}: nada volta a desenhar`, l.ok, l.dado);
+      confere(`${nome}: console limpo`, resto.length === 0, resto.join(" / ") || "limpo");
+      await fechar();
+    }
+    for (const [nome, quando] of [["erro depois de criado o alvo", "erro no alvo"], ["compilação rejeitada", "rejeitar"]]) {
+      const { p, erros, fechar } = await contada(w, h, toque, { quando });
+      await p.waitForFunction(() => window.disparou, { timeout: 60000 }); await espera(4000);
+      const s = await estado(p), l = await semLaco(p), resto = sobra(erros).filter((t) => !/erro de prova/.test(t));
+      const b = await p.evaluate(() => ({ criados: window.criados.length, apagados: window.criados.filter((f) => window.apagados.has(f)).length }));
+      confere(`${nome}: todo framebuffer criado é apagado`, b.criados > 0 && b.apagados === b.criados, `criados ${b.criados}, apagados ${b.apagados}`);
       confere(`${nome}: ficam a imagem parada e os três textos`, parada(s), JSON.stringify(s));
       confere(`${nome}: nada volta a desenhar`, l.ok, l.dado);
       confere(`${nome}: console limpo`, resto.length === 0, resto.join(" / ") || "limpo");
@@ -257,7 +290,7 @@ async function gestos() {
       const r = await p.evaluate(() => {
         const a = document.activeElement, c = a.getBoundingClientRect();
         return { quem: a.dataset.ponto ? `ponto ${a.dataset.ponto}` : a.dataset.ver ? `lista ${a.dataset.ver}` : a.tagName, id: a.dataset.ponto ?? a.dataset.ver,
-          visto: a !== document.body && a.checkVisibility({ visibilityProperty: true }) && c.width > 0 && c.top >= 0 && c.bottom <= innerHeight, anel: a.matches(":focus-visible") };
+          visto: a !== document.body && a.checkVisibility({ visibilityProperty: true }) && c.width > 0 && c.top >= -1 && c.bottom <= innerHeight + 1, anel: a.matches(":focus-visible") };
       });
       const fechou = !(await aberto(p));
       confere(`${id}, ${graus} graus, fechar por ${como}: foco num controle visível`, fechou && r.id === id && r.visto && r.anel, `fechou ${fechou}, foco em ${r.quem}, na tela ${r.visto}, contorno ${r.anel}`);
@@ -269,6 +302,35 @@ async function gestos() {
     const f = await p.$eval("[data-palco]", (e) => ({ anel: e.matches(":focus-visible"), recuo: getComputedStyle(e).outlineOffset }));
     confere("contorno de foco do palco por dentro", f.anel && f.recuo === "-3px", `focus-visible ${f.anel}, outline-offset ${f.recuo}`);
     await p.screenshot({ path: `${pasta}/foco-palco-${w}.png` });
+    await p.close();
+  }
+}
+// Ao fechar, o controle com foco fica dentro da janela (1 px de folga: a rolagem para em fração de pixel); se já estava visível, a página não rola.
+async function focoNaJanela() {
+  const onde = (p) => p.evaluate(() => {
+    const a = document.activeElement, r = a.getBoundingClientRect();
+    return { id: a.dataset.ver ?? a.dataset.ponto, dentro: a !== document.body && r.height > 0 && r.top >= -1 && r.bottom <= innerHeight + 1, topo: Math.round(r.top), janela: innerHeight, rolagem: Math.round(scrollY) };
+  });
+  diz("\n== foco dentro da janela, 390px ==");
+  for (const calmo of [false, true]) for (const id of ["antena", "instrumentos", "asas"]) for (const como of ["Esc", "botão"]) {
+    const p = await pagina(390, 844, { toque: true, calmo });
+    await p.tap(`[data-ver=${id}]`); await espera(1500);
+    if (como === "Esc") await p.keyboard.press("Escape"); else await p.tap("[data-fechar]");
+    await espera(calmo ? 100 : 1500);
+    const r = await onde(p);
+    confere(`${id}, «Ver na sonda», fechar por ${como}${calmo ? ", menos movimento" : ""}: foco dentro da janela`, r.id === id && r.dentro, `foco em ${r.id}, topo ${r.topo} de ${r.janela}`);
+    await p.close();
+  }
+  diz("\n== página parada com a origem visível, 1440px ==");
+  for (const id of ["antena", "instrumentos", "asas"]) for (const como of ["Esc", "botão"]) {
+    const p = await pagina(1440, 900);
+    await caixa(p); await espera(300);
+    await p.focus(`.ponto[data-ponto=${id}]`); await p.keyboard.press("Enter"); await espera(1500);
+    const antes = await p.evaluate(() => Math.round(scrollY));
+    if (como === "Esc") await p.keyboard.press("Escape"); else { await p.focus("[data-fechar]"); await p.keyboard.press("Enter"); }
+    await espera(1500);
+    const r = await onde(p);
+    confere(`${id}, ponto visível, fechar por ${como}: a página não rola`, r.id === id && r.dentro && r.rolagem === antes, `foco em ${r.id}, rolagem ${antes} -> ${r.rolagem}`);
     await p.close();
   }
 }
@@ -317,6 +379,7 @@ async function novas() {
   }
   await quedas();
   await gestos();
+  await focoNaJanela();
   diz(`\nverificações que falharam: ${falhas}; console: ${erros.join(" / ") || "limpo"}`);
   writeFileSync(`${pasta}/saida-novas.txt`, saida.join("\n") + "\n");
 }

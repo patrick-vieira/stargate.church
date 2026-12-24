@@ -12,6 +12,11 @@ class LabSondaUmTests(TestCase):
         self.assertEqual(reverse("core:lab_sonda_um"), "/lab/sonda-um/")
         self.assertEqual(self.resposta.status_code, 200)
 
+    def test_aceita_head_e_recusa_post(self):
+        url = reverse("core:lab_sonda_um")
+        self.assertEqual(self.client.head(url).status_code, 200)
+        self.assertEqual(self.client.post(url).status_code, 405)
+
     def test_abre_sem_consultar_o_banco(self):
         with self.assertNumQueries(0):
             resposta = self.client.get(reverse("core:lab_sonda_um"))

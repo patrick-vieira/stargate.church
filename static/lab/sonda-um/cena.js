@@ -89,7 +89,7 @@ async function montar(palco, guardarEncerrar) {
 
   let quadro = 0, antes = 0, visivel = false, naTela = true, acordar = null, render, cena;
   // Um sinal só para soltar os ouvintes; abortado, a cena acabou.
-  const fim = new AbortController(), ouvir = { signal: fim.signal }, observadores = [], texturas = [], compilacoes = [];
+  const fim = new AbortController(), ouvir = { signal: fim.signal }, observadores = [], texturas = [], alvos = [], compilacoes = [];
   const observar = (o) => { observadores.push(o); o.observe(palco); return o; };
   // Erro na montagem e perda do WebGL passam por aqui: ficam a imagem parada e os textos.
   function encerrar() {
@@ -103,7 +103,8 @@ async function montar(palco, guardarEncerrar) {
     if (!render) return;
     // compileAsync consulta os programas por temporizador: ele precisa terminar antes de soltar tudo.
     for (const p of render.info.programs) p.isReady = () => true;
-    Promise.all(compilacoes).then(liberar);
+    // uma compilação rejeitada também libera
+    Promise.allSettled(compilacoes).then(liberar);
   }
   function liberar() {
     cena?.traverse((m) => {
@@ -113,6 +114,7 @@ async function montar(palco, guardarEncerrar) {
       if (m.isInstancedMesh) m.dispose();
     });
     for (const t of texturas) t.dispose();
+    for (const a of alvos) a.dispose();
     render.dispose();
     // o que não tem referência aqui (mapas de sombra) vai junto com o contexto
     if (!render.getContext().isContextLost()) render.forceContextLoss();
@@ -181,6 +183,7 @@ async function montar(palco, guardarEncerrar) {
   compilacoes.push(normais);
   await segue();
   const malhas = [], alvo = new THREE.WebGLRenderTarget(1, 1);
+  alvos.push(alvo);
   nave.traverse((m) => { if (m.isMesh) malhas.push(m); });
   for (const m of malhas) m.material = m.userData.prof;
   render.setRenderTarget(alvo);
@@ -264,10 +267,15 @@ async function montar(palco, guardarEncerrar) {
   }
 
   let origemFoco = null, devolvido = null;
-  // sem preventScroll: o botão da lista fica abaixo da cena e o foco precisa aparecer
-  const focarNaLista = (id) => document.querySelector(`[data-ver="${id}"]`).focus();
+  // a página só rola quando o controle que recebe o foco está fora da janela
+  function focar(controle) {
+    controle.focus({ preventScroll: true });
+    const r = controle.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) controle.scrollIntoView({ block: "nearest", behavior: reduz.matches ? "instant" : "smooth" });
+  }
+  const focarNaLista = (id) => focar(document.querySelector(`[data-ver="${id}"]`));
   function devolver() {
-    if (origemFoco.checkVisibility({ visibilityProperty: true })) { devolvido = origemFoco; origemFoco.focus({ preventScroll: true }); }
+    if (origemFoco.checkVisibility({ visibilityProperty: true })) { devolvido = origemFoco; focar(origemFoco); }
     else focarNaLista(origemFoco.dataset.ponto ?? origemFoco.dataset.ver);
   }
   function abrir(id, origem) {
