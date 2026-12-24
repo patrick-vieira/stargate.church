@@ -7,14 +7,16 @@ export function sorteio(semente) {
 }
 export const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, k) => a + (b - a) * k;
-export function texturaPapel(semente = 7, n = 512) {
+export async function texturaPapel(semente = 7, n = 512, pausa = async () => {}) {
   const s = sorteio(semente), c = new OffscreenCanvas(n, n), g = c.getContext("2d");
   g.fillStyle = "#808080"; g.fillRect(0, 0, n, n);
   const volta = (x, y, m, f) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) if (x+dx > -m && x+dx < n+m && y+dy > -m && y+dy < n+m) { g.setTransform(1,0,0,1,x+dx,y+dy); f(); } };
   for (let i = 0; i < 420; i++) { const x = s()*n, y = s()*n, r = 30 + s()*120, k = s() > .5 ? 255 : 0, a = .035;
     volta(x, y, r, () => { const q = g.createRadialGradient(0,0,0,0,0,r); q.addColorStop(0, `rgba(${k},${k},${k},${a})`); q.addColorStop(1, `rgba(${k},${k},${k},0)`); g.fillStyle = q; g.fillRect(-r,-r,2*r,2*r); }); }
-  for (let i = 0; i < 9000; i++) { const x = s()*n, y = s()*n, a = s()*6.28, l = 8 + s()*34, b = (s()-.5)*16, k = s() > .5 ? 255 : 0, o = .05 + s()*.13, w = .6 + s()*1.3;
+  await pausa();
+  for (let i = 0; i < 9000; i++) { if (i % 3000 === 2999) await pausa(); const x = s()*n, y = s()*n, a = s()*6.28, l = 8 + s()*34, b = (s()-.5)*16, k = s() > .5 ? 255 : 0, o = .05 + s()*.13, w = .6 + s()*1.3;
     volta(x, y, 50, () => { g.rotate(a); g.strokeStyle = `rgba(${k},${k},${k},${o})`; g.lineWidth = w; g.beginPath(); g.moveTo(-l/2,0); g.quadraticCurveTo(0,b,l/2,0); g.stroke(); }); }
+  await pausa();
   g.setTransform(1,0,0,1,0,0); const im = g.getImageData(0,0,n,n), d = im.data;
   for (let i = 0; i < d.length; i += 4) { const v = d[i] + (s()-.5)*26; d[i] = d[i+1] = d[i+2] = v; }
   g.putImageData(im,0,0);

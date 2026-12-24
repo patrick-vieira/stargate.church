@@ -32,10 +32,13 @@ function contorno(objeto) {
 }
 const CAIXA = new THREE.Box3(new THREE.Vector3(-.84, -.86, -.83), new THREE.Vector3(.84, .86, .83));
 
-function montarSonda(uniformes, tex) {
+async function montarSonda(uniformes, tex, segue) {
   const M = partes(materialPerto(uniformes, tex, { grao: 1.15 })), grupo = new THREE.Group(), prato = new THREE.Group();
-  prato.position.set(0, .02, .86); prato.add(M.antena); grupo.add(M.corpo, prato);
+  const corpo = await M.corpo(segue);
+  await segue();
+  prato.position.set(0, .02, .86); prato.add(M.antena()); grupo.add(corpo, prato);
   for (const s of [1, -1]) {
+    await segue();
     const eixo = new THREE.Group(), g = [0, 1, 2].map((k) => { const x = new THREE.Group(); x.add(M.painel(s, k)); return x; });
     eixo.position.set(s * .83, 0, 0); g[0].position.x = s * .55; g[1].position.x = g[2].position.x = s * 1.56;
     g.forEach((x, k) => x.rotation.set(s * (k ? .087 : .044), PREGA[k] * s, 0));
@@ -65,7 +68,15 @@ function criarDetritos(quantos) {
   return { malha, pedras };
 }
 
-export function iniciar(palco) {
+// A montagem vai em passos, com uma pausa entre eles, para não prender a página.
+const PERDIDA = Symbol("contexto perdido");
+const pausa = () => new Promise((r) => setTimeout(r, 0));
+
+export async function iniciar(palco) {
+  try { await montar(palco); } catch (erro) { if (erro !== PERDIDA) throw erro; }
+}
+
+async function montar(palco) {
   const reduz = matchMedia("(prefers-reduced-motion: reduce)"), tela = palco.querySelector("canvas"), fio = palco.querySelector("[data-fio]");
   const quadroCena = palco.parentElement, cartao = quadroCena.querySelector("[data-cartao]"), corpoCartao = cartao.querySelector("[data-cartao-corpo]"), proximo = cartao.querySelector("[data-proximo]");
   const botoes = [...palco.querySelectorAll("[data-ponto]")], ids = botoes.map((b) => b.dataset.ponto);
@@ -75,24 +86,43 @@ export function iniciar(palco) {
     nome.textContent = document.querySelector(`#ponto-${b.dataset.ponto} h2`).textContent; b.append(nome);
   }
 
+  let quadro = 0, antes = 0, perdida = false, naTela = true, acordar = null;
+  tela.addEventListener("webglcontextlost", () => { perdida = true; parar(); palco.dataset.estado = "parada"; acordar?.(); });
+  // Se o palco sair de perto da tela no meio, a montagem espera ele voltar.
+  const vigia = new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela) acordar?.(); }, { rootMargin: "300px" });
+  vigia.observe(palco);
+  async function segue() {
+    await pausa();
+    while (!naTela && !perdida) await new Promise((r) => { acordar = r; });
+    if (perdida) throw PERDIDA;
+  }
+
   const render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: "high-performance" });
   const niveis = [Math.min(devicePixelRatio, 2), 1.5, 1.15, .85].filter((v, i, a) => i === 0 || v < a[0]);
   let nivel = 0;
+  await segue();
   const cena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .1, 120);
   cena.add(new THREE.HemisphereLight("#8d9bd0", "#1a1420", 1.4));
   const chave = new THREE.DirectionalLight("#ffe6bd", 2.2); chave.position.set(-5, 7, 6); cena.add(chave);
 
   const uniformes = { uT: { value: 0 }, uLente: { value: new THREE.Vector3(0, 10, 1000) }, uBrilho: { value: 1 } };
-  const nave = montarSonda(uniformes, texturaPapel(7, 512)), incline = new THREE.Group();
+  const tex = await texturaPapel(7, 512, segue);
+  await segue();
+  render.initTexture(tex);
+  await segue();
+  const nave = await montarSonda(uniformes, tex, segue), incline = new THREE.Group();
+  await segue();
   incline.add(nave); cena.add(incline);
   const detritos = criarDetritos(innerWidth < 900 ? 100 : 180); cena.add(detritos.malha);
+  await segue();
   const luz = luzes(cena, { de: [-.5, .72, .6], ceu: [.7, .15, .6], tamanho: 0, mapa: innerWidth < 900 ? 1024 : 2048, LUZ: LUZP });
   luz.raio = 6.4;
+  await segue();
 
   const est = { ...INICIO, vg: 0, vt: 0, alvo: null, aberto: null };
   const olhar = new THREE.Vector3(0, 0, 20), olharAlvo = new THREE.Vector3(); // onde a câmera está e para onde vai
   const cursor = { ativo: false, ndc: new THREE.Vector2() }, raio = new THREE.Raycaster();
-  let dist = 20, reserva = 0, sombraEm = [9, 9], visivel = false, quadro = 0, antes = 0, soma = 0, conta = 0, sujo = true, tempo = 0;
+  let dist = 20, reserva = 0, sombraEm = [9, 9], visivel = false, soma = 0, conta = 0, sujo = true, tempo = 0;
 
   function medidas() {
     const w = palco.clientWidth, h = palco.clientHeight;
@@ -111,6 +141,24 @@ export function iniciar(palco) {
 
   // Quanto da cena o cartão ocupa à direita; abaixo da cena, nada.
   function medirReserva() { reserva = !cartao.hidden && getComputedStyle(cartao).position === "absolute" ? cartao.offsetWidth + 16 : 0; }
+
+  medidas();
+  await segue();
+  // Compila antes de desenhar: os materiais da cena e os de profundidade, que só valem com um alvo ativo.
+  const normais = render.compileAsync(cena, camera);
+  await segue();
+  const malhas = [], alvo = new THREE.WebGLRenderTarget(1, 1);
+  nave.traverse((m) => { if (m.isMesh) malhas.push(m); });
+  for (const m of malhas) m.material = m.userData.prof;
+  render.setRenderTarget(alvo);
+  const fundos = render.compileAsync(nave, camera, cena);
+  render.setRenderTarget(null);
+  for (const m of malhas) m.material = m.userData.cor;
+  await Promise.all([normais, fundos]);
+  alvo.dispose();
+  await segue();
+  luz(render, 0, 0); render.setRenderTarget(null); sombraEm = [est.giro, est.tomba];
+  await segue();
 
   const parte = (id) => id === "antena" ? contorno(nave.userData.prato) : id === "asas" ? contorno(nave.userData.asa) : cantos(CONVES, nave.matrixWorld, []);
 
@@ -336,8 +384,7 @@ export function iniciar(palco) {
   document.addEventListener("visibilitychange", () => (document.hidden ? parar() : pedir()));
   reduz.addEventListener("change", () => { est.vg = est.vt = 0; sujo = true; pedir(); });
   new ResizeObserver(() => { sujo = true; medidas(); }).observe(palco);
-  tela.addEventListener("webglcontextlost", () => { parar(); palco.dataset.estado = "parada"; });
-  medidas();
+  vigia.disconnect();
   visivel = true; passo(performance.now());
   palco.dataset.estado = "viva";
 

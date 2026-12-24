@@ -21,19 +21,23 @@ const vinco = (P, s, L, z) => { for (let x = -L/2; x < L/2-.03; x += .062) P.qua
 // marca de estilete: o corte que passou um pouco do canto
 const corte = (P, x, y, a, L, z) => P.em([x,y,z],[0,0,a], () => P.tri([0,-.0024,0],[L,0,0],[0,.0024,0], mult(KRAFT,.55), { n: Array(3).fill([0,0,1]) }));
 
-function corpo(P) { const s = sorteio(1602), H = .80, AL = .85, E = .032;
+function* corpo(P) { const s = sorteio(1602), H = .80, AL = .85, E = .032;
   // miolo escuro: o que se vê nas frestas
   for (const [p, r, w, h] of [[[0,0,H-.05],[0,0,0],1.5,1.6],[[0,0,-H+.05],[0,180,0],1.5,1.6],[[0,AL-.05,0],[-90,0,0],1.5,1.5],[[0,-AL+.05,0],[90,0,0],1.5,1.5],[[H-.05,0,0],[0,90,0],1.5,1.6],[[-H+.05,0,0],[0,-90,0],1.5,1.6]]) P.em(p, r, () => folha(P, s, w, h, { frente: mult(KRAFT,.35), jit: 0 }));
   const face = (p, r, w, h, c, f) => P.em(p, r, () => { const a = .010+.012*s(), b = s()*6; const u = usado(s, w-.022, h-.022); folha(P, s, w-.022, h-.022, cartao(c, { esp: E, nx: 30, ny: 30, jit: .008, pinta: u.pinta, curva: (x, y) => u.curva(x, y)+a*(Math.cos(x*1.7)*Math.cos(y*1.7)-.4)+.0035*Math.sin(x*5+b)*Math.sin(y*4) })); f?.(E/2+a*.75, w, h); });
   // aba dobrada da folha vizinha, colada por cima: trapézio, vinco na dobra, sombra por baixo
   const aba = (x, y, a, L, z, c, h = .15) => P.em([x,y,z+.004],[2.2,0,a], () => { recorte(P, trapezio(L, h, .05), { esp: .012, frente: c, verso: KRAFT, miolo: MIOLO }); P.em([0,.012,.0075],[0,0,0], () => vinco(P, s, L-.03, 0)); });
+  yield;
   // frente: a antena mora aqui. Papel mais escuro que o prato, e o prato com beira dourada: sem isso, branco sobre branco, ela some no gesto final
   face([0,0,H],[0,0,0],1.6,1.7,mult(CREME, .60), z => { for (const [x,y,a,L] of [[-.79,.35,-90,.62],[-.79,-.42,-90,.66],[.79,.40,90,.55],[.79,-.36,90,.74],[-.36,.84,180,.66],[.42,.84,180,.58],[.0,-.84,0,1.2]]) aba(x, y, a, L, z, tom(CLARO, s, .06)); volta(P, [[.20,z-.01,CINZA],[.20,z+.035,MIOLO],[.0001,z+.035,CINZA]], 40); for (const [x,y,a] of [[-.7,.76,20],[.71,.75,-15],[.72,-.77,40]]) corte(P, x, y, a, .09, z+.004); });
+  yield;
   // costas: papelão ondulado, o radiador
   face([0,0,-H],[0,180,0],1.6,1.7,CREME, z => { for (let k = 0; k < 2; k++) P.em([-.36+k*.74,.02,z+.03],[0,0,.8-k*1.4], () => folha(P, s, .62, 1.36, cartao(CINZA, { esp: .012, nx: 56, ny: 2, jit: .006, curva: x => .020*Math.cos(x*82) }))); for (const [x,a] of [[-.5,0],[.35,0]]) aba(x,-.84,a,.5,z,tom(CLARO,s,.06),.11); });
+  yield;
   // lados: papel prata amassado em volta do tambor que gira a asa
   for (const l of [1,-1]) face([l*H,0,0],[0,l*90,0],1.6,1.7,CREME, z => { const q = s()*9, tri = x => Math.abs(x-Math.floor(x)-.5)*2; P.em([0,0,z+.012],[0,0,s()*4-2], () => folha(P, s, 1.22, 1.30, cartao(cor3("#CFCBC2"), { esp: .006, nx: 30, ny: 30, jit: .018, br: .30, curva: (x, y) => .020*(tri(x*2.3+y*1.1+q)+tri(-x*1.7+y*2.6+q*2)+.6*tri(x*4.7-y*3.1+q)+.4*tri(x*7.3+y*6.1))-.02 })));
       for (const [x,y,a,L] of [[-.79,.30,-90,.7],[.79,-.25,90,.8],[-.3,.84,180,.7],[.3,-.84,0,.72]]) aba(x, y, a, L, z, tom(CREME, s, .06), .13); P.em([0,0,z+.02],[0,0,0], () => tubo(P, .185, .085, CLARO, { fundo: mult(KRAFT,.5), prof: .35 })); });
+  yield;
   // baixo: o anel de encaixe e, dentro dele, folha dourada amassada com os seis motores em círculo
   face([0,-AL,0],[90,0,0],1.6,1.6,mult(CREME,.95), z => { const tri = x => Math.abs(x-Math.floor(x)-.5)*2; volta(P, [[.545,z-.02,CLARO],[.535,z+.13,MIOLO],[.495,z+.13,mult(CLARO,.8)],[.495,z,mult(CLARO,.6)]], 72, { emenda: .012 });
       // fundo dourado: gomos de folha metálica
@@ -41,6 +45,7 @@ function corpo(P) { const s = sorteio(1602), H = .80, AL = .85, E = .032;
       for (let i = 0; i < 12; i++) P.em([0,0,z],[0,0,i*30+4], () => P.em([.59,0,.004],[0,0,-90], () => recorte(P, trapezio(.12,.08,.025).map(([a,b]) => [a,b-.04]), { esp: .010, frente: tom(CREME,s), miolo: MIOLO })));
       for (const [x,y] of MOTORES) P.em([x,y,z+.05],[(s()-.5)*3,(s()-.5)*3,Math.atan2(y,x)*57.3], () => { P.em([0,0,-.006],[0,0,0], () => folha(P, s, .15, .15, cartao(CLARO, { esp: .012, jit: .002 }))); volta(P, [[.036,0,CINZA],[.030,.045,CINZA],[.036,.06,mult(ESCURO,1.8)],[.066,.150,MIOLO],[.056,.150,mult(ESCURO,1.2)],[.022,.06,mult(ESCURO,.4)],[.0001,.06,mult(ESCURO,.3)]], 28, { emenda: .004 }); });
       for (const [x,y] of [[-.66,-.66],[.66,-.66],[.66,.66],[-.66,.66]]) for (const k of [-1,1]) P.em([x+k*.045,y-k*.045*Math.sign(x*y),z],[0,0,0], () => volta(P, [[.026,0,CINZA],[.022,.04,CINZA],[.040,.09,MIOLO],[.033,.09,ESCURO],[.0001,.05,ESCURO]], 18)); });
+  yield;
   // cima: o convés dos instrumentos
   face([0,AL,0],[-90,0,0],1.6,1.6,CINZA, z => { P.em([0,0,z],[0,0,0], () => {
       P.em([0,.02,.02],[0,0,1.2], () => folha(P, s, 1.36, 1.30, cartao(mult(CINZA,1.12), { esp: .022, nx: 8, ny: 8, jit: .007, curva: (x,y) => .006*Math.cos(x*2.2)*Math.cos(y*2.6) })));
@@ -80,4 +85,5 @@ function painel(P, l, k) { const s = sorteio(700+k*13+l), w = 1.48, h = 1.54, c0
   // dobradiças: três abas que entram em fendas, e a fita de papel que segura
   for (const y of [-.52,0,.52]) { P.em([l*.02,y,.022],[0,0,0], () => folha(P, s, .17, .15, cartao(tom(CLARO,s), { esp: .010, nx: 6, jit: .003, curva: x => .012*Math.cos(x*16) }))); P.em([l*.02,y,-.026],[0,0,0], () => folha(P, s, .15, .13, cartao(tom(CREME,s), { esp: .010, jit: .003 }))); P.quad([l*.125,y-.06,.028+cv(-l*w/2+l*.08,y)],[l*.131,y-.06,.028+cv(-l*w/2+l*.08,y)],[l*.131,y+.06,.028+cv(-l*w/2+l*.08,y)],[l*.125,y+.06,.028+cv(-l*w/2+l*.08,y)], mult(KRAFT,.4)); }
 }
-export function partes(mat) { const m = f => { const P = new MalhaN(); f(P); return P.pronta(mat); }; return { corpo: m(corpo), antena: m(antena), braco: l => m(P => braco(P, l)), painel: (l, k) => m(P => painel(P, l, k)) }; }
+export function partes(mat) { const m = f => { const P = new MalhaN(); f(P); return P.pronta(mat); }; const inteiro = async pausa => { const P = new MalhaN(); for (const _ of corpo(P)) await pausa(); return P.pronta(mat); };
+  return { corpo: inteiro, antena: () => m(antena), braco: l => m(P => braco(P, l)), painel: (l, k) => m(P => painel(P, l, k)) }; }
