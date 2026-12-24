@@ -27,10 +27,12 @@
     if (!t) {
       return ['M' + S.x + ',' + S.y + ' C' + (S.x + 56) + ',' + (S.y + 56 * S.m) + ' ' + (S.x + 50) + ',' + (base + 40) + ' ' + fim + ',' + (base + 52)];
     }
-    /* varre por cima das capas e se enrola para entrar na primeira pela borda esquerda */
+    /* desce por fora da borda direita até passar da base da capa e só então varre para a
+       esquerda, por cima das capas, e se enrola para entrar na primeira pela borda esquerda */
     var y = base + 40, lado = t.x - 28;
-    d.push('M' + S.x + ',' + S.y + ' C' + (S.x + 64) + ',' + (S.y + 64 * S.m) + ' ' + (S.x + 46) + ',' + (y - 24) + ' ' + (S.x - 110) + ',' + y +
-      ' C' + (S.x - 270) + ',' + (y + 25) + ' ' + lado + ',' + (t.y - 44) + ' ' + lado + ',' + (t.y + (t.e - t.y) * 0.5) +
+    d.push('M' + S.x + ',' + S.y + ' C' + (S.x + 40) + ',' + (S.y + 40 * S.m) + ' ' + (S.x + 40) + ',' + ((S.y + base) / 2) + ' ' + (S.x + 38) + ',' + (base + 8) +
+      ' C' + (S.x + 36) + ',' + (base + 30) + ' ' + (S.x - 30) + ',' + y + ' ' + (S.x - 110) + ',' + y +
+      ' C' + (S.x - 230) + ',' + y + ' ' + lado + ',' + (t.y - 44) + ' ' + lado + ',' + (t.y + (t.e - t.y) * 0.5) +
       ' C' + lado + ',' + (t.e - 4) + ' ' + (t.x - 14) + ',' + t.e + ' ' + t.x + ',' + t.e);
     itens.forEach(function (i, k) {
       var u = itens[k - 1];
@@ -45,34 +47,29 @@
   }
 
   /* lado estreito: miniaturas alternadas. Nas pares (capa à esquerda) o fio entra pela margem
-     e sai pelo vão do texto; nas ímpares, entra pelo vão e sai pela margem. */
+     e sai pelo vão do texto; nas ímpares, entra pelo vão e sai pela margem. Entre uma notícia
+     e a seguinte ele desce ao lado da de cima e só atravessa na faixa livre. */
   function estreito(S, itens, base, fim) {
-    var borda = fim - 20, d = [], u = { r: S.x, s: S.y };
+    var borda = fim - 20, d = [], u = { r: S.x, s: S.y, fundo: base };
     function P(x, y) { return x + ',' + y; }
-    /* sai pela margem direita, atravessa o espaço livre e entra pela margem esquerda */
-    function varrer(i, m, livre) {
-      var cx = borda - 3, mx = (i.x + u.r) / 2;
-      return ' C' + P(cx, u.s + (cx - u.r) * m) + ' ' + P(cx, livre) + ' ' + P(mx, livre) +
-        ' C' + P(2 * mx - cx, livre) + ' ' + P(i.x - 36, i.e) + ' ' + P(i.x, i.e);
-    }
     itens.forEach(function (i, k) {
-      var c, mx, my;
-      if (!k) c = varrer(i, S.m, base + (i.y - base) * 0.4);
-      else if (k % 2 === 0) c = varrer(i, 0, u.fundo + (i.y - u.fundo) * 0.3);
-      else {
-        mx = (u.r + i.x) / 2; my = u.fundo + 24;
-        c = ' C' + P(u.r + 28, u.s) + ' ' + P(mx - 30, my - 22) + ' ' + P(mx, my) +
-          ' C' + P(mx + 30, my + 22) + ' ' + P(i.x - 32, i.e) + ' ' + P(i.x, i.e);
-      }
+      var par = k % 2 === 0;
+      var desce = par ? Math.min(borda - 3, u.r + 24) : u.r + 14; /* margem direita ou vão */
+      var sobe = par ? i.x - 22 : i.x - 14; /* margem esquerda ou vão */
+      var de = u.fundo + 4, ate = i.topo - 4, faixa = ate - de;
+      var c = ' C' + P(desce, u.s + (k ? 0 : (desce - u.r) * S.m)) + ' ' + P(desce, (u.s + de) / 2) + ' ' + P(desce, de) +
+        ' C' + P(desce, de + faixa * 0.9) + ' ' + P(sobe, de + faixa * 0.1) + ' ' + P(sobe, ate) +
+        ' C' + P(sobe, (ate + i.e) / 2) + ' ' + P(sobe, i.e) + ' ' + P(i.x, i.e);
       d.push('M' + P(u.r, u.s) + c + ' C' + P(i.x + i.w * 0.4, i.e) + ' ' + P(i.r - i.w * 0.4, i.s) + ' ' + P(i.r, i.s));
       u = i;
     });
     var saida;
     if (!itens.length) saida = ' C' + P(borda - 3, S.y + (borda - 3 - S.x) * S.m) + ' ' + P(borda - 3, base + 44) + ' ' + P(fim, base + 44);
-    else if (itens.length % 2) {
-      saida = ' C' + P(u.r + 30, u.s) + ' ' + P(u.r - 4, u.fundo) + ' ' + P(u.r + 36, u.fundo + 22) +
-        ' C' + P(u.r + 80, u.fundo + 46) + ' ' + P(fim - 70, u.fundo + 16) + ' ' + P(fim, u.fundo + 34);
-    } else saida = ' C' + P(borda - 3, u.s) + ' ' + P(borda - 3, u.fundo + 30) + ' ' + P(fim, u.fundo + 36);
+    else {
+      var x = itens.length % 2 ? u.r + 14 : Math.min(borda - 3, u.r + 24);
+      saida = ' C' + P(x, u.s) + ' ' + P(x, (u.s + u.fundo) / 2) + ' ' + P(x, u.fundo + 4) +
+        ' C' + P(x, u.fundo + 44) + ' ' + P((x + fim) / 2, u.fundo + 16) + ' ' + P(fim, u.fundo + 34);
+    }
     d.push('M' + P(u.r, u.s) + saida);
     return d;
   }
@@ -122,7 +119,9 @@
         var r = rel(capa), k = r.w / 800;
         r.e = r.y + pontos(capa, 'entra', altura)[1] * k;
         r.s = r.y + pontos(capa, 'sai', altura)[1] * k;
-        r.fundo = rel(capa.closest('li')).b;
+        var li = rel(capa.closest('li'));
+        r.topo = li.y;
+        r.fundo = li.b;
         r.url = capa.closest('a').getAttribute('href');
         return r;
       });
