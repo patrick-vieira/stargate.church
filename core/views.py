@@ -5,6 +5,7 @@ from django.db.models import Exists, OuterRef, Prefetch
 from django.http import Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -120,9 +121,11 @@ def lab_spike(request):
     return render(request, "core/lab_spike.html")
 
 
+@require_GET
 def lab_sonda_um(request):
     """Prova do STAR-187: a sonda Hera para mexer (laboratório)."""
-    return render(request, "core/lab_sonda_um.html")
+    # Sem o contexto global: a página não consulta o banco e abre com ele fora do ar.
+    return HttpResponse(render_to_string("core/lab_sonda_um.html"))
 
 
 def _midia(post, serie, episodio):

@@ -12,6 +12,13 @@ class LabSondaUmTests(TestCase):
         self.assertEqual(reverse("core:lab_sonda_um"), "/lab/sonda-um/")
         self.assertEqual(self.resposta.status_code, 200)
 
+    def test_abre_sem_consultar_o_banco(self):
+        with self.assertNumQueries(0):
+            resposta = self.client.get(reverse("core:lab_sonda_um"))
+        self.assertContains(resposta, "<h1>A sonda Hera, de perto</h1>")
+        for titulo in ("Antena grande", "Câmeras e laser", "Asas solares"):
+            self.assertContains(resposta, f"<h2>{titulo}</h2>")
+
     def test_textos_estao_no_html_antes_da_cena(self):
         for ponto in ("antena", "instrumentos", "asas"):
             self.assertContains(self.resposta, f'id="ponto-{ponto}"')
