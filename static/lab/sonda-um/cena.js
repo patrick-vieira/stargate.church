@@ -408,10 +408,12 @@ async function montar(palco) {
       const d = detritos.pedras.filter((p) => mira.ray.distanceToPoint(p.base) < ALCANCE).map((p) => mira.ray.distanceToPoint(p.pos));
       return { n: d.length, media: d.reduce((a, b) => a + b, 0) / (d.length || 1) };
     },
-    foto: (qualidade) => {
+    // recorte central da cena (frações da largura e da altura), sem fundo: é o que o CSS põe no lugar da imagem parada
+    foto: (qualidade, fx, fy) => {
       render.render(cena, camera);
-      const c = document.createElement("canvas"), w = 1100; c.width = w; c.height = Math.round(w * tela.height / tela.width);
-      const g = c.getContext("2d"); g.fillStyle = "#090E22"; g.fillRect(0, 0, c.width, c.height); g.drawImage(tela, 0, 0, c.width, c.height);
+      const sw = Math.round(tela.width * fx), sh = Math.round(tela.height * fy);
+      const c = document.createElement("canvas"); c.width = Math.min(1100, sw); c.height = Math.round(c.width * sh / sw);
+      c.getContext("2d").drawImage(tela, (tela.width - sw) / 2, (tela.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
       return c.toDataURL("image/webp", qualidade);
     },
   };

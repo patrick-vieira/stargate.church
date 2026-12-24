@@ -1,5 +1,5 @@
 // Prova da página. Uso: ESTUDIO_NAVEGADOR=… ESTUDIO_PUPPETEER=… node provar.mjs <url> <pasta de saída>
-// Com FOTO=<arquivo.webp>, grava também a imagem parada a partir da própria cena.
+// Com FOTO=<arquivo.webp>, só grava as imagens paradas (a larga e <arquivo>-estreita.webp) a partir da própria cena.
 import { writeFileSync } from "node:fs";
 import { abrir } from "../../../estudio/motor/navegador.mjs";
 const [url, pasta] = process.argv.slice(2), saida = [], erros = [];
@@ -51,12 +51,35 @@ const rotuloLivre = (p) => p.$eval("[data-palco]", (e) => {
   const cruza = r.left < b.x1 && r.right > b.x0 && r.top < b.y1 && r.bottom > b.y0;
   return { ok: visto && dentro && !cruza, dado: `visto ${visto}, dentro ${dentro}, cruza ${cruza}, lado ${botao.classList.contains("esq") ? "esquerda" : botao.classList.contains("baixo") ? "abaixo" : "direita"}` };
 });
+// Caixa da sonda na imagem parada: a maior mancha opaca do arquivo, levada para onde o CSS a desenha.
+const caixaParada = (p) => p.$eval("[data-palco]", async (e) => {
+  const img = e.querySelector("img"); await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+  const px = g.getImageData(0, 0, W, H).data, visto = new Uint8Array(W * H);
+  let maior = { n: 0 };
+  for (let i = 0; i < W * H; i++) {
+    if (visto[i] || px[i * 4 + 3] < 128) continue;
+    const m = { n: 0, x0: W, y0: H, x1: 0, y1: 0 }, fila = [i]; visto[i] = 1;
+    while (fila.length) {
+      const k = fila.pop(), x = k % W, y = (k - x) / W; m.n++;
+      m.x0 = Math.min(m.x0, x); m.y0 = Math.min(m.y0, y); m.x1 = Math.max(m.x1, x + 1); m.y1 = Math.max(m.y1, y + 1);
+      for (const v of [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, k - W, k + W]) if (v >= 0 && v < W * H && !visto[v] && px[v * 4 + 3] >= 128) { visto[v] = 1; fila.push(v); }
+    }
+    if (m.n > maior.n) maior = m;
+  }
+  const r = img.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), x = r.x + (r.width - W * k) / 2, y = r.y + (r.height - H * k) / 2;
+  return { x0: x + maior.x0 * k, y0: y + maior.y0 * k, x1: x + maior.x1 * k, y1: y + maior.y1 * k };
+});
 // NOVAS=1 roda só estas provas: rótulo, volta ao repouso, fechar após arrasto, legenda e largura.
 async function novas() {
   for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, true]]) {
     const p = await pagina(w, h, { toque });
     diz(`\n== ${w}px ==`);
     await p.screenshot({ path: `${pasta}/nova-${w}.png` });
+    const parada = await caixaParada(p), viva = await p.$eval("[data-palco]", (e) => e.sonda.caixa());
+    const difs = ["x0", "y0", "x1", "y1"].map((k) => parada[k] - viva[k]);
+    confere("a imagem parada e a cena põem a sonda no mesmo lugar (até 4 px)", Math.max(...difs.map(Math.abs)) <= 4, `diferença x0,y0,x1,y1 = ${difs.map((v) => v.toFixed(1)).join(" ")} px`);
     if (w === 390) {
       const fundo = await p.$eval("figcaption", (e) => e.getBoundingClientRect().bottom + scrollY);
       confere("a legenda cabe na primeira tela", fundo <= h, `fundo ${fundo.toFixed(0)} de ${h}`);
@@ -94,17 +117,23 @@ async function novas() {
   diz(`\nverificações que falharam: ${falhas}; console: ${erros.join(" / ") || "limpo"}`);
   writeFileSync(`${pasta}/saida-novas.txt`, saida.join("\n") + "\n");
 }
+// A larga sai de uma janela de 1200: a cena fica perto de 1,85 de proporção, onde largura e altura dão o mesmo afastamento da câmera.
+if (process.env.FOTO) {
+  for (const [w, h, toque, destino, fx] of [[1200, 900, false, process.env.FOTO, .906], [390, 844, true, process.env.FOTO.replace(/\.webp$/, "-estreita.webp"), .94]]) {
+    const p = await pagina(w, h, { toque });
+    let q = .9, dados;
+    do { dados = Buffer.from((await p.$eval("[data-palco]", (e, q, fx) => e.sonda.foto(q, fx, .94), q, fx)).split(",")[1], "base64"); q -= .06; } while (dados.length > 60000 && q > .2);
+    writeFileSync(destino, dados); diz(`${destino.split("/").pop()}: ${dados.length} bytes`);
+    await p.close();
+  }
+  await nav.close(); process.exit();
+}
 if (process.env.NOVAS) { await novas(); await nav.close(); process.exit(); }
 
 for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, true]]) {
   const p = await pagina(w, h, { toque });
   diz(`\n== ${w}px${toque ? " com toque" : ""} ==`);
   diz(`placa: ${await p.$eval("[data-palco]", (e) => e.sonda.placa())}`);
-  if (w === 1440 && process.env.FOTO) {
-    let q = .82, d;
-    do { d = await p.$eval("[data-palco]", (e, q) => e.sonda.foto(q), q); q -= .08; } while (Buffer.from(d.split(",")[1], "base64").length > 60000 && q > .2);
-    writeFileSync(process.env.FOTO, Buffer.from(d.split(",")[1], "base64"));
-  }
   await p.screenshot({ path: `${pasta}/sonda-um-${w}.png` });
   diz(`rolagem lateral: ${await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)}`);
   const repouso = await mede(p);
