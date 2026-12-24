@@ -10,6 +10,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.models import Episodio, PostImersivo, Serie
+from noticias.models import Artigo
 
 FIXTURES = [
     "stargate_demo",
@@ -28,6 +29,8 @@ FIXTURES = [
 # Consultas por página com as fixtures acima (inclui o menu de temas do cabeçalho).
 # +4: a abertura (STAR-184): manchete, temas dela, três seguintes e temas delas.
 CONSULTAS_PORTAL = 8
+# Sem notícia real, a busca da manchete volta vazia e nada mais da abertura é lido.
+CONSULTAS_PORTAL_SEM_ABERTURA = 5
 CONSULTAS_SERIE = 8  # Inclui destinos do hub (STAR-108) e o link do rodapé (STAR-140).
 CONSULTAS_EPISODIO = 6  # +1: link do rodapé (STAR-140)
 
@@ -36,6 +39,14 @@ def _novo_post(rotulo):
     return PostImersivo.objects.create(
         slug=f"post-{rotulo}", titulo=f"Post {rotulo}", publicado=True
     )
+
+
+def publicar_abertura():
+    """Quatro demonstrações viram notícias reais; a primeira ganha arte própria."""
+    noticias = Artigo.objects.filter(estado=Artigo.Estado.PUBLICADO)
+    ids = list(noticias.order_by("-publicado_em").values_list("pk", flat=True)[:4])
+    Artigo.objects.filter(pk__in=ids).update(demonstracao=False)
+    Artigo.objects.filter(pk=ids[0]).update(imagem_url="https://example.org/capa.jpg")
 
 
 def duplicar_series():
@@ -80,19 +91,32 @@ class OrcamentoConsultasTests(TestCase):
     def setUp(self):
         self.serie = Serie.objects.get(slug="ia-na-ficcao")
         self.episodio = self.serie.episodios.get(numero=1)
+        publicar_abertura()
 
     def _consultas(self, url, esperado):
         with self.assertNumQueries(esperado):
             resposta = self.client.get(url)
         self.assertEqual(resposta.status_code, 200)
+        return resposta
+
+    def _portal_com_abertura(self):
+        resposta = self._consultas(reverse("core:home"), CONSULTAS_PORTAL)
+        # a manchete e as três seguintes
+        self.assertEqual(len(resposta.context["abertura"]["seguintes"]), 3)
+        self.assertContains(resposta, 'class="bl-fio"')
 
     def test_portal(self):
-        self._consultas(reverse("core:home"), CONSULTAS_PORTAL)
+        self._portal_com_abertura()
+
+    def test_portal_so_com_demonstracoes_nao_tem_abertura(self):
+        Artigo.objects.update(demonstracao=True)
+        resposta = self._consultas(reverse("core:home"), CONSULTAS_PORTAL_SEM_ABERTURA)
+        self.assertNotContains(resposta, 'class="bl-fio')
 
     def test_portal_sem_n_mais_1(self):
         duplicar_series()
         self.assertEqual(Serie.objects.filter(publicado=True).count(), 2)
-        self._consultas(reverse("core:home"), CONSULTAS_PORTAL)
+        self._portal_com_abertura()
 
     def test_hub_da_serie(self):
         self._consultas(self.serie.get_absolute_url(), CONSULTAS_SERIE)
