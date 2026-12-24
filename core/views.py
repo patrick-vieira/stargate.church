@@ -5,6 +5,7 @@ from django.db.models import Exists, OuterRef, Prefetch
 from django.http import Http404, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -118,6 +119,12 @@ def favicon(request):
 def lab_spike(request):
     """Página de prova do STAR-19: WebGL, Rive e diagrama ao scroll (laboratório)."""
     return render(request, "core/lab_spike.html")
+
+
+@require_GET
+def lab_sonda_dois(request):
+    # A bancada é autônoma e não precisa do menu carregado do banco.
+    return HttpResponse(render_to_string("core/lab_sonda_dois.html"))
 
 
 def _midia(post, serie, episodio):
