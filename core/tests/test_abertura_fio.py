@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
+from core.models import Serie
 from noticias.arte import ARTES, ARTES_SERIES, LEGENDA_ARTE_IA
 from noticias.models import Artigo, Autor, Tema
 
@@ -255,3 +256,32 @@ class PaginaInteiraTests(_Base):
         for a in (artigo, outra):
             self.assertIn(f'href="{a.get_absolute_url()}"', html)
             self.assertIn(a.titulo, html)
+
+    def test_botao_parar_vem_depois_de_todas_as_historias(self):
+        self.noticia("uma", 1)
+        self.noticia("outra", 2)
+
+        html = self.abertura()
+
+        self.assertGreater(html.index('class="bl-fio-parar"'), html.rindex("<a "))
+
+    def _botoes_das_series(self):
+        acoes = re.search(r'<p class="pg-cab__acoes">.*?</p>', self.pagina(), re.S)
+        return re.findall(r'href="([^"]+)">([^<]+)</a>', acoes.group(0))
+
+    def test_os_dois_botoes_levam_as_series(self):
+        hub = Serie.objects.get(slug="ia-na-ficcao")
+
+        self.assertEqual(
+            self._botoes_das_series(),
+            [
+                ("#series", "Ver as séries →"),
+                (hub.get_absolute_url(), f"Entrar em “{hub.titulo}” →"),
+            ],
+        )
+        self.assertIn('id="series" aria-labelledby="series-titulo"', self.pagina())
+
+    def test_sem_serie_com_pagina_publicada_fica_so_o_primeiro_botao(self):
+        Serie.objects.update(hub=None)
+
+        self.assertEqual(self._botoes_das_series(), [("#series", "Ver as séries →")])

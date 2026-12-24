@@ -7,12 +7,12 @@
 .bl-fio :is(h1,h2){font-family:var(--bl-serifa);font-weight:var(--bl-peso);text-wrap:balance;overflow-wrap:break-word}
 .bl-fio :focus-visible{outline:3px solid var(--bl-tinta);outline-offset:3px;box-shadow:0 0 0 7px var(--bl-fundo)}
 .bl-fio-corpo{position:relative;max-width:1280px;margin:0 auto;padding:8px clamp(16px,4vw,48px) 72px}
-.bl-fio-parar{position:absolute;top:8px;right:clamp(16px,4vw,48px);min-height:44px;padding:0 18px;border:1px solid var(--bl-tinta-3);border-radius:999px;background:var(--bl-fundo);color:var(--bl-tinta);font:400 .875rem/1 var(--bl-sem);cursor:pointer;z-index:2}
+.bl-fio-parar{position:absolute;bottom:8px;right:clamp(16px,4vw,48px);min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--bl-tinta-3);font:400 .8125rem/1 var(--bl-sem);text-decoration:underline;text-underline-offset:3px;cursor:pointer;z-index:2}
 .bl-fio-parar[hidden]{display:none}
 .bl-fio-tema{display:block;font-size:.75rem;line-height:1.4;letter-spacing:.18em;text-transform:uppercase;color:var(--bl-tinta-3)}
 .bl-fio-selo{display:inline-block;margin:0 0 6px;padding:5px 10px;border-radius:999px;background:var(--bl-tinta);color:var(--bl-fundo);font:700 .75rem/1 var(--bl-sem);letter-spacing:.08em}
 .bl-fio-topo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:80px;align-items:center}
-.bl-fio-texto{grid-column:2;grid-row:1;padding-top:52px}
+.bl-fio-texto{grid-column:2;grid-row:1}
 .bl-fio .bl-fio-texto h1{font-size:var(--bl-titulo);line-height:1.02;margin:10px 0 16px}
 .bl-fio-texto h1 a{display:block;min-height:44px}
 .bl-fio-texto p{color:var(--bl-tinta-2)}
@@ -35,10 +35,6 @@
 .bl-fio-toque{fill:none;stroke:transparent;stroke-width:44px;pointer-events:stroke;cursor:pointer}
 @container (max-width:760px){
  .bl-fio-topo{display:block}
- /* o botão divide a linha do tema; sem tema, o título começa abaixo dele */
- .bl-fio-texto{padding-top:0}
- .bl-fio-texto>.bl-fio-tema{min-height:44px;padding-top:13px}
- .bl-fio-texto:not(:has(>.bl-fio-tema)){padding-top:52px}
  .bl-fio .bl-fio-texto h1{font-size:min(2.45rem,var(--bl-titulo))}
  .bl-fio .bl-fio-principal{margin-top:20px}
  .bl-fio-corpo{padding-bottom:56px}
