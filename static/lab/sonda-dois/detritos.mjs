@@ -43,7 +43,7 @@ export function criarDetritos(cena) {
         pedra.z
       );
       molde.rotation.set(pedra.giro * .7, pedra.giro, i);
-      const escala = pedra.escala * camera.right * 2;
+      const escala = pedra.escala * camera.right * 2.85;
       molde.scale.set(escala, escala * .72, escala * .8);
       molde.updateMatrix();
       malha.setMatrixAt(i, molde.matrix);

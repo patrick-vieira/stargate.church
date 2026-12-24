@@ -89,7 +89,7 @@ async function rotacao(pagina) {
   const inicio = await estado(pagina);
   await pagina.mouse.move(x + width * .2, y + height * .66);
   await pagina.mouse.down();
-  await pagina.mouse.move(x + width * .42, y + height * .66, { steps: 12 });
+  await pagina.mouse.move(x + width * .53, y + height * .66, { steps: 12 });
   const arrasto = await estado(pagina);
   await pagina.mouse.up();
   await esperar(210);
@@ -108,6 +108,54 @@ async function rotacao(pagina) {
   const visiveis = await pagina.$$eval(".ponto", botoes => botoes.filter(b => !b.hidden).length);
   assert(visiveis < 3, "Pontos no verso devem ser ocultados.");
   return { inicial: inicio.y, arrasto: arrasto.y, soltou: solta.y, parada: parada.y, seta: seta.y, visiveis };
+}
+
+async function voltaCompleta(pagina, largura) {
+  await pagina.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await cenaPronta(pagina);
+  const caixaCena = await caixa(pagina);
+  const inicio = await estado(pagina);
+  const x = caixaCena.x + 2;
+  const y = caixaCena.y + caixaCena.height * .88;
+  const passos = [];
+  for (let graus = 0; graus <= 360; graus += 15) {
+    const passo = await pagina.evaluate(() => {
+      const botoes = [...document.querySelectorAll(".ponto")].filter(botao => !botao.hidden);
+      const pontos = botoes.filter(botao => {
+        const { x, y, width, height } = botao.getBoundingClientRect();
+        return getComputedStyle(botao).visibility === "visible" && width >= 44 && height >= 44 &&
+          document.elementFromPoint(x + width / 2, y + height / 2)?.closest("button") === botao;
+      }).map(botao => botao.dataset.ponto);
+      const fio = document.querySelector(".fio path");
+      const comprimento = fio.getTotalLength();
+      const { corpo } = window.provaSonda();
+      let cruzaCorpo = false;
+      for (let d = 0; d < comprimento; d += 2) {
+        const { x, y } = fio.getPointAtLength(d);
+        if (x > corpo.esquerda && x < corpo.direita && y > corpo.topo && y < corpo.base) {
+          cruzaCorpo = true;
+          break;
+        }
+      }
+      return { pontos, cruzaCorpo, ligado: (comprimento > 0) === (botoes.length > 1) };
+    });
+    assert(passo.pontos.length > 0, `A ${largura} px, faltou um ponto clicável aos ${graus}°.`);
+    assert(!passo.cruzaCorpo && passo.ligado, `A ${largura} px, o fio cruzou o corpo ou ficou solto aos ${graus}°.`);
+    passos.push({ graus, pontos: passo.pontos });
+    if (largura === 1440 && (graus === 90 || graus === 180)) await foto(pagina, `girada-${graus}`);
+    if (graus === 360) break;
+    if (graus % 180 === 0) {
+      if (graus) await pagina.mouse.up();
+      await pagina.mouse.move(x, y);
+      await pagina.mouse.down();
+    }
+    const dx = inicio.largura * (((graus % 180) + 15) / 180);
+    await pagina.mouse.move(x + dx, y);
+    const alvo = inicio.y + ((graus + 15) * Math.PI / 180);
+    await pagina.waitForFunction(y => Math.abs(window.provaSonda().giroDesenhado - y) < .025, { timeout: 4000 }, alvo);
+  }
+  await pagina.mouse.up();
+  return passos;
 }
 
 async function deslizar(cdp, de, ate, durante) {
@@ -204,9 +252,14 @@ async function abrirPontos(pagina, modo, largura) {
     assert.deepEqual(conteudo, [titulo, texto, fonte]);
     await esperar(750);
     const depois = await estado(pagina);
-    assert(Math.hypot(antes.x - depois.x, antes.y - depois.y) > .1);
+    assert(Math.hypot(antes.x - depois.x, antes.y - depois.y) > .1, `A vista de ${titulo} deve mudar.`);
     assert(depois.escala < antes.escala * .9, "A câmera deve se aproximar da peça.");
     caixas[id] = await semCruzarCartao(pagina, depois);
+    if (id === "asas") {
+      const { largura: repouso } = antes.asas.find(asa => asa.lado === depois.ladoAsa);
+      assert(depois.peca.width > repouso, "A mesma asa inteira deve ficar maior na tela.");
+      caixas[id].asaPx = { repouso, aproximada: depois.peca.width };
+    }
     if (id === "instrumentos" && largura === 1440 && modo === "clique") await foto(pagina, "ponto-aberto");
     if (id === "antena" && largura === 390) await foto(pagina, "ponto-aberto-390");
     if (id === "asas" && largura === 820) await foto(pagina, "asas-820");
@@ -214,12 +267,17 @@ async function abrirPontos(pagina, modo, largura) {
     assert(await pagina.$eval("#cartao", div => div.hidden));
     assert.equal(await botao.evaluate(b => b.getAttribute("aria-expanded")), "false");
     if (id === "antena" && modo === "clique") {
+      await pagina.waitForFunction(y => Math.abs(window.provaSonda().y - y) < .005, {}, antes.y);
       await botao.click();
+      await pagina.waitForSelector("#cartao", { visible: true });
+      await pagina.waitForFunction(y => Math.abs(window.provaSonda().y - y) < .005, {}, depois.y);
       await botao.click();
-      assert(await pagina.$eval("#cartao", div => div.hidden));
+      assert(await pagina.$eval("#cartao", div => div.hidden), "Clicar no ponto aberto deve fechar o cartão.");
+      await pagina.waitForFunction(y => Math.abs(window.provaSonda().y - y) < .005, {}, antes.y);
       await botao.click();
+      await pagina.waitForSelector("#cartao", { visible: true });
       await pagina.click("h1");
-      assert(await pagina.$eval("#cartao", div => div.hidden));
+      assert(await pagina.$eval("#cartao", div => div.hidden), "Clicar fora deve fechar o cartão.");
     }
   }
   return caixas;
@@ -399,6 +457,9 @@ try {
       await foto(pagina, largura);
       return repouso(pagina);
     }));
+  }
+  for (const largura of [1440, 820, 390]) {
+    await tarefa(`volta_${largura}`, () => comPagina(navegador, largura, pagina => voltaCompleta(pagina, largura)));
   }
   await tarefa("mouse_inercia_setas_verso", () => comPagina(navegador, 1440, async pagina => {
     await cenaPronta(pagina);

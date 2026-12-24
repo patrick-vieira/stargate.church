@@ -6,12 +6,15 @@ const INICIAL = { x: .43, y: -.32 };
 const VISTAS = {
   antena: { x: .23, y: -.16, z: .10 },
   instrumentos: { x: .98, y: -.05, z: .10 },
-  asas: { x: .25, y: -.86, z: .04 },
+  asas: { x: .25, y: -.40, z: .04 },
 };
 const INCLINACAO = .10;
 const MARGEM = 22;
 const ESPACO_ROTULOS = 77;
 const VOLTA = Math.PI * 2;
+const IMPULSO_ARRASTO = 4.9;
+const RAIO_TOQUE = 22;
+const MARGEM_FIO = 14;
 
 export function iniciar(palco) {
   // Teste do contexto antes de carregar a geometria; o pôster permanece visível.
@@ -56,14 +59,29 @@ export function iniciar(palco) {
   const normal = new THREE.Vector3();
   const canto = new THREE.Vector3();
   const areaPeca = new THREE.Box2();
+  const caixaCorpo = new THREE.Box2();
   const quadroCamera = { escala: 0, x: 0, y: 0 };
   let faixaCartao = null;
 
-  // O corpo encobre âncoras que ficam no outro lado. A orientação da face cobre
-  // também o verso do painel e o do prato, cujas âncoras ficam dentro da maquete.
-  const barreira = new THREE.Mesh(new THREE.BoxGeometry(1.59, 1.7, 1.59));
+  const barreira = new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.76, 1.66));
   grupo.add(barreira);
   barreira.visible = false;
+  barreira.geometry.computeBoundingBox();
+  const corpo = [{ malha: barreira, caixa: barreira.geometry.boundingBox }];
+  const asas = grupo.children.flatMap(raiz => {
+    const pecas = enquadramentos.asas.filter(({ malha }) => raiz.getObjectById(malha.id));
+    if (!pecas.length) return [];
+    const painelCentral = pecas[2];
+    return [{
+      pecas, peca: painelCentral.malha, posicao: painelCentral.caixa.getCenter(new THREE.Vector3()),
+      lado: Math.sign(raiz.position.x),
+    }];
+  });
+  // Use a borda de baixo do prato e o convés junto às câmeras.
+  pontos.antena.posicao.set(0, -.50, .23);
+  pontos.instrumentos.posicao.set(.04, 1.19, -.40);
+  let asaVisivel;
+  let asaAberta;
 
   let largura, altura, cursor, gesto, alvo, aberto;
   let quadro = 0, anterior = 0, quadros = 0;
@@ -98,12 +116,16 @@ export function iniciar(palco) {
     return areaPeca;
   }
 
+  function enquadrar(id) {
+    return id === "asas" ? asaAberta.pecas : enquadramentos[id];
+  }
+
   function atualizarCamera(fator) {
     let escala = Math.max(12.9 / largura, 2.8 / (altura - ESPACO_ROTULOS - MARGEM));
     let x = 0;
     let y = .08 + 20 * escala;
     if (aberto) {
-      const { min, max } = medir(enquadramentos[aberto.dataset.ponto]);
+      const { min, max } = medir(enquadrar(aberto.dataset.ponto));
       const topo = ESPACO_ROTULOS;
       const direita = largura - MARGEM;
       const calcularEscala = (esquerda, base) => {
@@ -141,35 +163,92 @@ export function iniciar(palco) {
     return movendo;
   }
 
+  function projetar(x, y) {
+    const { x: cx, y: cy, escala } = quadroCamera;
+    return { x: largura / 2 + (x - cx) / escala, y: altura / 2 - (y - cy) / escala };
+  }
+
+  function localizar(ancora) {
+    posicao.copy(ancora.posicao).applyMatrix4(ancora.peca.matrixWorld);
+    ray.set(posicao, frente);
+    if (ray.intersectObject(barreira, false).length) return null;
+    if (ancora.normal && normal.copy(ancora.normal).transformDirection(ancora.peca.matrixWorld).z < .13) return null;
+    return { ...projetar(posicao.x, posicao.y), z: posicao.z };
+  }
+
   function atualizarPontos() {
+    const { min, max } = caixaCorpo.copy(medir(corpo));
+    const topoEsquerdo = projetar(min.x, max.y);
+    const baseDireita = projetar(max.x, min.y);
+    const esquerda = topoEsquerdo.x - MARGEM_FIO;
+    const direita = baseDireita.x + MARGEM_FIO;
+    const topo = topoEsquerdo.y - MARGEM_FIO;
+    const base = baseDireita.y + MARGEM_FIO;
+    const cantos = [[esquerda, topo], [direita, topo], [direita, base], [esquerda, base]];
+    const disponiveis = [topo >= RAIO_TOQUE, direita <= largura - 60, base <= altura - 48, esquerda >= 60];
+    const cartaoEmClose = aberto && (esquerda < 0 || direita > largura || topo < 0 || base > altura);
+    const candidatas = (asaAberta ? [asaAberta] : asas)
+      .map(asa => ({ asa, posicao: localizar(asa) }))
+      .filter(({ posicao }) => posicao)
+      .sort((a, b) => b.posicao.z - a.posicao.z);
+    const asa = candidatas[0];
+    asaVisivel = asa?.asa;
+
     const visiveis = [];
-    for (const [indice, botao] of botoes.entries()) {
+    for (const botao of botoes) {
       const id = botao.dataset.ponto;
-      const ponto = pontos[id];
-      posicao.copy(ponto.posicao).applyMatrix4(ponto.peca.matrixWorld);
-      normal.copy(ponto.normal).transformDirection(ponto.peca.matrixWorld);
-      ray.set(posicao, frente);
-      const coberto = normal.dot(frente) < .13 ||
-        (id !== "instrumentos" && ray.intersectObject(barreira, false).length > 0);
-      if (coberto && botao !== aberto) {
+      const posicao = id === "asas" ? asa?.posicao : localizar(pontos[id]);
+      const naCena = posicao && posicao.x >= 0 && posicao.x <= largura && posicao.y >= 0 && posicao.y <= altura;
+      if (!posicao || (aberto && !naCena) || (cartaoEmClose && botao !== aberto)) {
         if (document.activeElement === botao) palco.focus({ preventScroll: true });
         botao.hidden = true;
         continue;
       }
-      botao.hidden = false;
-      visiveis.push({ x: largura * (1 + indice * 2) / 6, ativo: botao === aberto });
+      visiveis.push({ ...posicao, id, botao });
     }
 
-    let traco = "";
-    let ativo = "";
-    for (const [indice, ponto] of visiveis.entries()) {
-      if (indice === 0) traco = `M ${ponto.x} 27`;
-      else {
-        const anterior = visiveis[indice - 1];
-        traco += ` Q ${(anterior.x + ponto.x) / 2} 13 ${ponto.x} 27`;
+    for (const ponto of visiveis) {
+      const x = THREE.MathUtils.clamp(ponto.x, 60, largura - 60);
+      const y = THREE.MathUtils.clamp(ponto.y, RAIO_TOQUE, altura - 48);
+      const folgas = [topo - y, x - direita, y - base, esquerda - x];
+      // O fio sai pelo lado da peça quando sua projeção coincide com a do corpo.
+      let borda = folgas.indexOf(Math.max(...folgas));
+      if (folgas[borda] < 0 && visiveis.length > 1) {
+        const preferida = ponto.id === "antena" ? 2 : ponto.id === "instrumentos" ? 0 : borda;
+        const livres = folgas.map((folga, i) => disponiveis[i] ? folga : -Infinity);
+        if (disponiveis[preferida]) borda = preferida;
+        else if (disponiveis.some(Boolean)) borda = livres.indexOf(Math.max(...livres));
       }
-      if ((ponto.ativo && indice > 0) || (indice === 1 && visiveis[0].ativo)) ativo = traco;
+      ponto.x = visiveis.length > 1 && borda === 1 ? Math.max(x, direita) :
+        visiveis.length > 1 && borda === 3 ? Math.min(x, esquerda) : x;
+      ponto.y = visiveis.length > 1 && borda === 0 ? Math.min(y, topo) :
+        visiveis.length > 1 && borda === 2 ? Math.max(y, base) : y;
+      ponto.borda = borda;
+      ponto.ordem = [x, y, -x, -y][borda];
+      ponto.botao.style.left = `${ponto.x}px`;
+      ponto.botao.style.top = `${ponto.y}px`;
+      ponto.botao.hidden = false;
     }
+
+    // Ligue vizinhos ao redor do corpo e deixe aberto o maior vão entre eles.
+    visiveis.sort((a, b) => a.borda - b.borda || a.ordem - b.ordem);
+    const trechos = visiveis.map((de, i) => {
+      const ate = visiveis[(i + 1) % visiveis.length];
+      const ateBorda = ate.borda + (i === visiveis.length - 1 ? 4 : 0);
+      const percurso = [[de.x, de.y]];
+      for (let borda = de.borda; borda < ateBorda; borda++) percurso.push(cantos[(borda + 1) % 4]);
+      percurso.push([ate.x, ate.y]);
+      const comprimento = percurso.slice(1).reduce((total, [x, y], j) =>
+        total + Math.hypot(x - percurso[j][0], y - percurso[j][1]), 0);
+      const caminho = percurso.map(([x, y], j) => `${j ? "L" : "M"} ${x} ${y}`).join(" ");
+      return { caminho, comprimento, ativo: de.botao === aberto || ate.botao === aberto };
+    });
+    if (trechos.length) {
+      const maior = Math.max(...trechos.map(trecho => trecho.comprimento));
+      trechos.splice(trechos.findIndex(trecho => trecho.comprimento === maior), 1);
+    }
+    const traco = trechos.map(t => t.caminho).join(" ");
+    const ativo = trechos.filter(t => t.ativo).map(t => t.caminho).join(" ");
     if (fio.getAttribute("d") !== traco) fio.setAttribute("d", traco);
     if (destaque.getAttribute("d") !== ativo) destaque.setAttribute("d", ativo);
   }
@@ -258,6 +337,7 @@ export function iniciar(palco) {
     if (!aberto) return;
     const botao = aberto;
     aberto = null;
+    asaAberta = null;
     botao.setAttribute("aria-expanded", "false");
     cartao.hidden = true;
     faixaCartao = null;
@@ -270,6 +350,7 @@ export function iniciar(palco) {
       fechar(teclado);
       return;
     }
+    const asa = asaVisivel;
     fechar();
     aberto = botao;
     const id = botao.dataset.ponto;
@@ -279,7 +360,13 @@ export function iniciar(palco) {
     botao.setAttribute("aria-expanded", "true");
     if (teclado) fecharBotao.focus({ preventScroll: true });
     medirCartao();
-    mirar(VISTAS[id]);
+    const vista = VISTAS[id];
+    if (id === "asas") {
+      asaAberta = asa;
+      mirar({ ...vista, y: vista.y * asa.lado, z: vista.z * asa.lado });
+    } else {
+      mirar(vista);
+    }
   }
 
   function coordenadas(evento) {
@@ -313,17 +400,17 @@ export function iniciar(palco) {
     }
     if (gesto.eixo !== "giro") return;
     palco.classList.add("arrastando");
-    const ganho = 4.9 / largura;
+    const ganho = IMPULSO_ARRASTO / largura;
     const dt = Math.max(12, evento.timeStamp - gesto.tempo) / 1000;
     const deltaX = gesto.toque ? 0 : dy * ganho;
-    const deltaY = dx * ganho;
+    const deltaY = dx * Math.PI / largura;
     angulo.x += deltaX;
     angulo.y += deltaY;
     limitar();
     const limite = valor => THREE.MathUtils.clamp(valor, -5, 5);
     if (!consulta.matches) {
       velocidade.x = velocidade.x * .36 + limite(deltaX / dt) * .64;
-      velocidade.y = velocidade.y * .36 + limite(deltaY / dt) * .64;
+      velocidade.y = velocidade.y * .36 + limite(dx * ganho / dt) * .64;
     }
     gesto.x = x;
     gesto.y = y;
@@ -421,7 +508,7 @@ export function iniciar(palco) {
 
   if (new URLSearchParams(location.search).has("prova")) {
     function caixaProjetada(id) {
-      const { min, max } = medir(enquadramentos[id]);
+      const { min, max } = medir(enquadrar(id));
       const { x, y, escala } = quadroCamera;
       return {
         x: largura / 2 + (min.x - x) / escala,
@@ -430,9 +517,19 @@ export function iniciar(palco) {
         height: (max.y - min.y) / escala,
       };
     }
+    const areaAsa = new THREE.Vector2();
     window.provaSonda = () => ({
       sonda: caixaProjetada("repouso"),
       peca: aberto ? caixaProjetada(aberto.dataset.ponto) : null,
+      asas: asas.map(asa => ({ lado: asa.lado, largura: medir(asa.pecas).getSize(areaAsa).x / quadroCamera.escala })),
+      ladoAsa: asaAberta?.lado,
+      giroDesenhado: grupo.rotation.y,
+      corpo: {
+        esquerda: projetar(caixaCorpo.min.x, caixaCorpo.max.y).x,
+        direita: projetar(caixaCorpo.max.x, caixaCorpo.max.y).x,
+        topo: projetar(caixaCorpo.min.x, caixaCorpo.max.y).y,
+        base: projetar(caixaCorpo.min.x, caixaCorpo.min.y).y,
+      },
       escala: quadroCamera.escala,
       ...angulo, largura, altura, quadros, dpr,
       pedras: detritos.pedras.map(({ x, y, dx, dy }) => ({
