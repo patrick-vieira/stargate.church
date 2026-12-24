@@ -1,5 +1,5 @@
 // Prova da página. Uso: ESTUDIO_NAVEGADOR=… ESTUDIO_PUPPETEER=… node provar.mjs <url> <pasta de saída>
-// Com FOTO=<arquivo.webp>, só grava as imagens paradas (a larga e <arquivo>-estreita.webp) a partir da própria cena.
+// Com FOTO=<arquivo.webp>, só grava as imagens paradas (a larga, <arquivo>-media.webp e <arquivo>-estreita.webp) a partir da própria cena.
 import { writeFileSync } from "node:fs";
 import { abrir } from "../../../estudio/motor/navegador.mjs";
 const [url, pasta] = process.argv.slice(2), saida = [], erros = [];
@@ -119,7 +119,7 @@ async function novas() {
 }
 // A larga sai de uma janela de 1200: a cena fica perto de 1,85 de proporção, onde largura e altura dão o mesmo afastamento da câmera.
 if (process.env.FOTO) {
-  for (const [w, h, toque, destino, fx] of [[1200, 900, false, process.env.FOTO, .906], [390, 844, true, process.env.FOTO.replace(/\.webp$/, "-estreita.webp"), .94]]) {
+  for (const [w, h, toque, destino, fx] of [[1200, 900, false, process.env.FOTO, .906], [820, 1180, true, process.env.FOTO.replace(/\.webp$/, "-media.webp"), .906], [390, 844, true, process.env.FOTO.replace(/\.webp$/, "-estreita.webp"), .94]]) {
     const p = await pagina(w, h, { toque });
     let q = .9, dados;
     do { dados = Buffer.from((await p.$eval("[data-palco]", (e, q, fx) => e.sonda.foto(q, fx, .94), q, fx)).split(",")[1], "base64"); q -= .06; } while (dados.length > 60000 && q > .2);
