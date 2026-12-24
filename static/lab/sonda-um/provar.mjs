@@ -71,7 +71,112 @@ const caixaParada = (p) => p.$eval("[data-palco]", async (e) => {
   const r = img.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), x = r.x + (r.width - W * k) / 2, y = r.y + (r.height - H * k) / 2;
   return { x0: x + maior.x0 * k, y0: y + maior.y0 * k, x1: x + maior.x1 * k, y1: y + maior.y1 * k };
 });
-// NOVAS=1 roda só estas provas: rótulo, volta ao repouso, fechar após arrasto, legenda e largura.
+// Perda do WebGL, erro na montagem e aba oculta, a 1440 e a 390.
+async function quedas() {
+  // Conta os desenhos do WebGL2 (palco.sonda some ao encerrar) e dispara «quando» no primeiro uso de «metodo».
+  async function contada(w, h, toque, { metodo = null, quando = null } = {}) {
+    const ctx = await nav.createBrowserContext(), p = await ctx.newPage(), erros = [];
+    p.on("console", (m) => { if (["error", "warn"].includes(m.type()) || /Context Lost/.test(m.text())) erros.push(m.text()); });
+    p.on("pageerror", (e) => erros.push(e.message));
+    await p.setViewport({ width: w, height: h, hasTouch: toque, isMobile: toque, deviceScaleFactor: toque ? 2 : 1 });
+    await p.evaluateOnNewDocument((metodo, quando) => {
+      window.desenhos = 0; window.oculta = false; window.disparou = false;
+      Object.defineProperty(document, "hidden", { get: () => window.oculta });
+      Object.defineProperty(document, "visibilityState", { get: () => (window.oculta ? "hidden" : "visible") });
+      window.ocultar = (v) => { window.oculta = v; document.dispatchEvent(new Event("visibilitychange")); };
+      window.perder = () => document.querySelector("[data-palco] canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext();
+      const g = WebGL2RenderingContext.prototype;
+      for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+        const f = g[n]; g[n] = function (...a) { window.desenhos++; return f.apply(this, a); };
+      }
+      if (!metodo) return;
+      const f = g[metodo];
+      g[metodo] = function (...a) {
+        const r = f.apply(this, a);
+        if (!window.disparou) {
+          window.disparou = true;
+          if (quando === "perder") window.perder();
+          if (quando === "ocultar") window.ocultar(true);
+          if (quando === "erro") throw new Error("erro de prova na montagem");
+        }
+        return r;
+      };
+    }, metodo, quando);
+    await p.goto(url, { waitUntil: "networkidle0" });
+    return { p, erros, fechar: () => ctx.close() };
+  }
+  const ficaViva = (p) => p.waitForSelector("[data-estado=viva]", { timeout: 60000 });
+  const conta = (p) => p.evaluate(() => window.desenhos);
+  const estado = (p) => p.evaluate(() => {
+    const visto = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0;
+    return {
+      estado: document.querySelector("[data-palco]").dataset.estado ?? "nenhum",
+      cartao: visto(document.querySelector("[data-cartao]")),
+      imagem: visto(document.querySelector(".palco img")),
+      textos: [...document.querySelectorAll("main li p:not(.fonte)")].filter(visto).length,
+      controles: [...document.querySelectorAll(".ponto, [data-ver], [data-cartao] button")].filter(visto).length,
+      abertos: document.querySelectorAll("[aria-expanded=true]").length,
+    };
+  });
+  const parada = (s) => s.estado === "parada" && !s.cartao && s.imagem && s.textos === 3 && s.controles === 0 && s.abertos === 0;
+  // Rola para fora e volta, e troca a visibilidade: nada pode voltar a desenhar.
+  async function semLaco(p) {
+    await espera(500);
+    const antes = await conta(p);
+    await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await espera(700);
+    await p.evaluate(() => scrollTo(0, 0)); await espera(700);
+    await p.evaluate(() => window.ocultar(true)); await espera(500);
+    await p.evaluate(() => window.ocultar(false)); await espera(1000);
+    const depois = await conta(p);
+    return { ok: depois === antes, dado: `desenhos ${antes} -> ${depois}` };
+  }
+  // Aceitos: o aviso do Three.js de contexto perdido e o da extensão que falta nesta placa, que sai em toda carga.
+  const sobra = (erros) => erros.filter((t) => t !== "THREE.WebGLRenderer: Context Lost." && !t.includes("KHR_parallel_shader_compile"));
+
+  for (const [w, h, toque] of [[1440, 900, false], [390, 844, true]]) {
+    diz(`\n== ${w}px ==`);
+    const toca = (p, s) => (toque ? p.tap(s) : p.click(s));
+    {
+      const { p, erros, fechar } = await contada(w, h, toque);
+      await ficaViva(p); await espera(900);
+      await toca(p, "[data-ver=asas]"); await espera(1500);
+      const aberto = await estado(p), n = await conta(p);
+      await p.evaluate(() => window.perder()); await espera(800);
+      const s = await estado(p), l = await semLaco(p);
+      confere("perda com o cartão aberto: ficam a imagem parada e os três textos", aberto.cartao && n > 0 && parada(s), `antes: cartão ${aberto.cartao}, desenhos ${n}; depois ${JSON.stringify(s)}`);
+      confere("perda com o cartão aberto: nada volta a desenhar", l.ok, l.dado);
+      confere("perda com o cartão aberto: console limpo", sobra(erros).length === 0, sobra(erros).join(" / ") || "limpo");
+      await fechar();
+    }
+    for (const [nome, metodo, quando] of [["perda antes da compilação", "texStorage2D", "perder"], ["perda durante a compilação", "linkProgram", "perder"], ["erro no meio da montagem", "linkProgram", "erro"]]) {
+      const { p, erros, fechar } = await contada(w, h, toque, { metodo, quando });
+      await p.waitForFunction(() => window.disparou, { timeout: 60000 }); await espera(4000);
+      const s = await estado(p), l = await semLaco(p), resto = sobra(erros).filter((t) => !(quando === "erro" && /erro de prova/.test(t)));
+      confere(`${nome}: ficam a imagem parada e os três textos`, parada(s), JSON.stringify(s));
+      confere(`${nome}: nada volta a desenhar`, l.ok, l.dado);
+      confere(`${nome}: console limpo`, resto.length === 0, resto.join(" / ") || "limpo");
+      await fechar();
+    }
+    for (const [nome, metodo] of [["aba oculta antes da compilação", "texStorage2D"], ["aba oculta durante a compilação", "linkProgram"]]) {
+      const { p, erros, fechar } = await contada(w, h, toque, { metodo, quando: "ocultar" });
+      await p.waitForFunction(() => window.disparou, { timeout: 60000 }); await espera(500);
+      const a = await conta(p); await espera(4000); const b = await conta(p), s = await estado(p);
+      confere(`${nome}: nenhum quadro enquanto oculta`, a === b && a === 0 && s.estado !== "viva" && s.estado !== "parada", `desenhos ${a} -> ${b}, estado ${s.estado}`);
+      await p.evaluate(() => window.ocultar(false));
+      try {
+        await ficaViva(p); await espera(900);
+        await toca(p, "[data-ver=asas]"); await espera(1500);
+        const aberto = (await estado(p)).cartao, n = await conta(p);
+        await toca(p, "[data-fechar]"); await espera(800);
+        const fechado = !(await estado(p)).cartao;
+        confere(`${nome}: ao voltar, a cena vive e um ponto abre e fecha`, aberto && fechado && n > 0, `aberto ${aberto}, fechado ${fechado}, desenhos ${n}`);
+      } catch (e) { confere(`${nome}: ao voltar, a cena vive e um ponto abre e fecha`, false, e.message); }
+      confere(`${nome}: console limpo`, sobra(erros).length === 0, sobra(erros).join(" / ") || "limpo");
+      await fechar();
+    }
+  }
+}
+// NOVAS=1 roda só estas provas: rótulo, volta ao repouso, fechar após arrasto, legenda, largura, perda do WebGL e aba oculta.
 async function novas() {
   for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, true]]) {
     const p = await pagina(w, h, { toque });
@@ -114,6 +219,7 @@ async function novas() {
     confere("depois de um arrasto, tocar fora fecha", aberto && fechado, `aberto após o arrasto ${aberto}, fechado após tocar fora ${fechado}`);
     await p.close();
   }
+  await quedas();
   diz(`\nverificações que falharam: ${falhas}; console: ${erros.join(" / ") || "limpo"}`);
   writeFileSync(`${pasta}/saida-novas.txt`, saida.join("\n") + "\n");
 }
