@@ -88,7 +88,10 @@ class PecaTests(TestCase):
         com_peca = self.pagina(criar_artigo(peca_url=PECA))
         self.assertNotIn('style="margin-inline:0"', com_peca)
         sem_peca = self.pagina(criar_artigo())
-        self.assertIn('<figure class="sg-art-img" style="margin-inline:0">', sem_peca)
+        self.assertIn(
+            '<figure class="sg-art-img" id="bl-arte-do-alto" style="margin-inline:0">',
+            sem_peca,
+        )
         self.assertNotIn('<figure class="sg-art-img sg-art-img--peca"', sem_peca)
 
     def test_sondagem_usa_cors_e_confere_a_resposta_antes_do_quadro(self):
