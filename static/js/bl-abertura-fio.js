@@ -172,7 +172,9 @@
     botao.hidden = false;
     rotulo();
 
-    if (!parado(raiz)) raiz.classList.add('bl-fio-desenha');
+    /* na volta o fio já está desenhado: redesenhar disputaria com a capa que encolhe */
+    var chegada = performance.getEntriesByType('navigation')[0];
+    if (!parado(raiz) && !(chegada && chegada.type === 'back_forward')) raiz.classList.add('bl-fio-desenha');
     new ResizeObserver(function () {
       if (largura && largura !== corpo.offsetWidth) raiz.classList.remove('bl-fio-desenha');
       largura = corpo.offsetWidth;

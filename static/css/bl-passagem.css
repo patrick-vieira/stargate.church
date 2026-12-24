@@ -11,8 +11,8 @@ html.bl-passagem-indo [data-bl-passagem-cede]{view-transition-name:none!importan
 ::view-transition-old(bl-passagem){animation:none}
 ::view-transition-new(bl-passagem){animation:bl-passagem-surge var(--bl-passagem-tempo) both}
 ::view-transition-old(bl-passagem):only-child{animation:bl-passagem-some var(--bl-passagem-tempo) both}
-/* o resto da página: sai a antiga, depois entra a nova */
-:root:active-view-transition-type(bl-passagem)::view-transition-old(root){animation:bl-passagem-some calc(var(--bl-passagem-tempo) / 2) ease-in both}
+/* o resto da página: a antiga fica esmaecida atrás da arte até depois do meio; então entra a nova */
+:root:active-view-transition-type(bl-passagem)::view-transition-old(root){animation:bl-passagem-some calc(var(--bl-passagem-tempo) * .8) ease-out both}
 :root:active-view-transition-type(bl-passagem)::view-transition-new(root){animation:bl-passagem-surge calc(var(--bl-passagem-tempo) / 2) calc(var(--bl-passagem-tempo) / 2) ease-out both}
 @keyframes bl-passagem-surge{from{opacity:0}to{opacity:1}}
 @keyframes bl-passagem-some{from{opacity:1}to{opacity:0}}
