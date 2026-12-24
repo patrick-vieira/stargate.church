@@ -176,6 +176,102 @@ async function quedas() {
     }
   }
 }
+// Gestos e foco: um ponteiro por vez, captura perdida, arrasto a partir de um ponto e a volta do foco ao fechar.
+async function gestos() {
+  const PONTOS = ["antena", "instrumentos", "asas"];
+  const aberto = (p) => p.$eval("[data-cartao]", (e) => !e.hidden);
+  const centro = (p, s) => p.$eval(s, (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  async function nova(w, h, toque) { const p = await pagina(w, h, { toque }); await caixa(p); await espera(300); return p; }
+  async function arrastar(p, toque, de, dx, passos = 8) {
+    if (toque) {
+      const t = await p.touchscreen.touchStart(de.x, de.y);
+      for (let i = 1; i <= passos; i++) { await t.move(de.x + dx * i / passos, de.y); await espera(16); }
+      await espera(120); await t.end();
+    } else {
+      await p.mouse.move(de.x, de.y); await p.mouse.down();
+      for (let i = 1; i <= passos; i++) { await p.mouse.move(de.x + dx * i / passos, de.y); await espera(16); }
+      await espera(120); await p.mouse.up();
+    }
+  }
+  diz("\n== gestos: dois dedos a 390 ==");
+  {
+    const p = await nova(390, 844, true), c = await caixa(p), y = c.y + c.h * .8;
+    await p.evaluate(() => { window.ids = new Set(); addEventListener("pointerdown", (e) => window.ids.add(e.pointerId), true); });
+    const um = await p.touchscreen.touchStart(c.x + 40, y);
+    for (let i = 1; i <= 6; i++) { await um.move(c.x + 40 + i * 10, y); await espera(16); }
+    const dois = await p.touchscreen.touchStart(c.x + c.w - 40, c.y + 40); await espera(60); await dois.end(); await espera(60);
+    const a = (await ang(p)).giro;
+    for (let i = 1; i <= 12; i++) { await um.move(c.x + 100 + i * 10, y); await espera(16); }
+    await espera(120); const b = (await ang(p)).giro; await um.end();
+    const n = await p.evaluate(() => window.ids.size), esperado = 120 * Math.PI / c.w;
+    confere("o segundo dedo encosta e levanta, e o primeiro continua girando", n === 2 && Math.abs(b - a - esperado) < .08, `ponteiros ${n}; giro depois do segundo ${(b - a).toFixed(2)} rad (esperado ${esperado.toFixed(2)})`);
+    await p.close();
+  }
+  diz("\n== gestos: captura perdida a 1440 ==");
+  {
+    const p = await nova(1440, 900, false), c = await caixa(p), x = c.x + c.w * .3, y = c.y + c.h * .8;
+    await p.$eval("[data-palco]", (e) => e.addEventListener("pointerdown", (ev) => { window.id = ev.pointerId; }));
+    const g0 = (await ang(p)).giro;
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 150, y, { steps: 8 });
+    const a = (await ang(p)).giro;
+    await p.$eval("[data-palco]", (e) => e.releasePointerCapture(window.id));
+    await p.mouse.move(x + 350, y, { steps: 8 }); await espera(600);
+    const b = (await ang(p)).giro; await p.mouse.up();
+    confere("captura perdida sem soltar: o movimento seguinte não gira", a - g0 > .2 && Math.abs(b - a) < .01, `antes da perda ${(a - g0).toFixed(2)} rad, depois ${(b - a).toFixed(3)} rad`);
+    await p.close();
+  }
+  for (const [w, h, toque] of [[1440, 900, false], [390, 844, true]]) {
+    diz(`\n== gestos a partir do ponto, ${w}px ==`);
+    for (const id of PONTOS) {
+      for (const dx of [3, 8, 30]) {
+        const p = await nova(w, h, toque), g0 = (await ang(p)).giro;
+        await arrastar(p, toque, await centro(p, `.ponto[data-ponto=${id}]`), dx);
+        const logo = (await ang(p)).giro, abriu = await aberto(p);
+        if (dx === 3) confere(`${id}: gesto de 3 px no ponto abre`, abriu, `aberto ${abriu}`);
+        else confere(`${id}: gesto de ${dx} px no ponto gira e não abre`, !abriu && logo - g0 > .5 * dx * Math.PI / w, `aberto ${abriu}, giro ${(logo - g0).toFixed(3)} rad`);
+        await p.close();
+      }
+      for (const tecla of ["Enter", "Space"]) {
+        const p = await nova(w, h, toque);
+        // depois de um arrasto, o teclado continua abrindo
+        await arrastar(p, toque, await centro(p, `.ponto[data-ponto=${id}]`), 8); await espera(1500);
+        await p.focus(`[data-ver=${id}]`); await p.focus(`.ponto[data-ponto=${id}]`);
+        const havia = await p.evaluate((id) => document.activeElement.dataset.ponto === id, id);
+        await p.keyboard.press(tecla); await espera(300);
+        const abriu = await aberto(p);
+        confere(`${id}: ${tecla} abre`, havia && abriu, `foco no ponto ${havia}, aberto ${abriu}`);
+        await p.close();
+      }
+    }
+    diz(`\n== foco ao fechar, ${w}px ==`);
+    for (const id of PONTOS) for (const graus of [0, 180]) for (const como of ["Esc", "botão"]) {
+      const p = await nova(w, h, toque);
+      await p.focus(`.ponto[data-ponto=${id}]`); await p.keyboard.press("Enter"); await espera(1500);
+      if (graus) {
+        const c = await caixa(p);
+        await arrastar(p, toque, { x: c.x + 2, y: c.y + c.h * .12 }, c.w - 4, 24); await espera(400);
+      }
+      if (como === "Esc") await p.keyboard.press("Escape");
+      else { await p.focus("[data-fechar]"); await p.keyboard.press("Enter"); }
+      await espera(2500);
+      const r = await p.evaluate(() => {
+        const a = document.activeElement, c = a.getBoundingClientRect();
+        return { quem: a.dataset.ponto ? `ponto ${a.dataset.ponto}` : a.dataset.ver ? `lista ${a.dataset.ver}` : a.tagName, id: a.dataset.ponto ?? a.dataset.ver,
+          visto: a !== document.body && a.checkVisibility({ visibilityProperty: true }) && c.width > 0 && c.top >= 0 && c.bottom <= innerHeight, anel: a.matches(":focus-visible") };
+      });
+      const fechou = !(await aberto(p));
+      confere(`${id}, ${graus} graus, fechar por ${como}: foco num controle visível`, fechou && r.id === id && r.visto && r.anel, `fechou ${fechou}, foco em ${r.quem}, na tela ${r.visto}, contorno ${r.anel}`);
+      await p.close();
+    }
+    const p = await nova(w, h, toque);
+    for (let i = 0; i < 12 && !(await p.evaluate(() => document.activeElement.matches("[data-palco]"))); i++) await p.keyboard.press("Tab");
+    await caixa(p); await espera(400);
+    const f = await p.$eval("[data-palco]", (e) => ({ anel: e.matches(":focus-visible"), recuo: getComputedStyle(e).outlineOffset }));
+    confere("contorno de foco do palco por dentro", f.anel && f.recuo === "-3px", `focus-visible ${f.anel}, outline-offset ${f.recuo}`);
+    await p.screenshot({ path: `${pasta}/foco-palco-${w}.png` });
+    await p.close();
+  }
+}
 // NOVAS=1 roda só estas provas: rótulo, volta ao repouso, fechar após arrasto, legenda, largura, perda do WebGL e aba oculta.
 async function novas() {
   for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, true]]) {
@@ -220,6 +316,7 @@ async function novas() {
     await p.close();
   }
   await quedas();
+  await gestos();
   diz(`\nverificações que falharam: ${falhas}; console: ${erros.join(" / ") || "limpo"}`);
   writeFileSync(`${pasta}/saida-novas.txt`, saida.join("\n") + "\n");
 }
@@ -304,7 +401,7 @@ for (const [w, h, toque] of [[1440, 900, false], [820, 1180, true], [390, 844, t
   await p.reload({ waitUntil: "networkidle0" }); await p.waitForSelector("[data-estado=viva]"); await espera(600);
   if (process.env.SO) { await p.close(); continue; }
   diz(`ritmo em 10 s de arrasto: ${await ritmo(p)}; pixelRatio final ${await p.$eval("[data-palco]", (e) => e.sonda.nivel())}`);
-  if (w === 390) { await p.emulateCPUThrottling(4); diz(`ritmo com CPU 4x mais lenta: ${await ritmo(p)}; pixelRatio final ${await p.$eval("[data-palco]", (e) => e.sonda.nivel())}`); }
+  if (w !== 820) { await p.emulateCPUThrottling(4); diz(`ritmo com CPU 4x mais lenta: ${await ritmo(p)}; pixelRatio final ${await p.$eval("[data-palco]", (e) => e.sonda.nivel())}`); }
   await p.close();
 }
 if (process.env.SO) { diz(`falhas: ${falhas}; console: ${erros.join(" / ") || "limpo"}`); await nav.close(); process.exit(); }
@@ -315,6 +412,7 @@ for (const [nome, o] of [["sem WebGL", { semGl: true }], ["sem script", { js: fa
   if (nome === "menos movimento") { const a = await p.screenshot(); await espera(1500); diz(`parada sozinha: ${Buffer.compare(Buffer.from(a), Buffer.from(await p.screenshot())) === 0}`); }
   await p.close();
 }
+await gestos();
 const p = await nav.newPage(), cdp = await p.createCDPSession(), pesos = new Map(), nomes = new Map();
 await cdp.send("Network.enable"); await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
 cdp.on("Network.responseReceived", (e) => nomes.set(e.requestId, new URL(e.response.url).pathname));
