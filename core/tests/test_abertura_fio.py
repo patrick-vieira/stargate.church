@@ -98,7 +98,7 @@ class QuantidadeTests(_Base):
         html = self.pagina()
 
         self.assertNotIn('class="bl-fio', html)
-        self.assertIn("<h1>As séries do Stargate</h1>", html)
+        self.assertIn('<h1 id="series-titulo">As séries do Stargate</h1>', html)
 
 
 class CapaESeloTests(_Base):
