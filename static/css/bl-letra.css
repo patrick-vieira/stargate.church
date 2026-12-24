@@ -37,3 +37,7 @@ figure.bl-letra .bl-pe{display:flex;justify-content:space-between;align-items:ce
 .bl-letra .bl-quadro+.bl-linhas{margin-top:4px}
 figure.bl-letra .bl-passos{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:.9rem}
 .bl-letra .bl-passos button{min-width:44px;min-height:44px;padding:0 16px;border:1.5px solid var(--bl-tinta);border-radius:999px}
+/* parados: reserva a altura do quadro mais alto, para «Anterior» e «Próximo» não saírem do lugar */
+.bl-letra .bl-quadro+.bl-linhas{min-height:89px}
+.bl-letra .bl-quadro~figcaption{min-height:9em}
+@media (min-width:640px){.bl-letra .bl-quadro~figcaption{min-height:4.5em}}

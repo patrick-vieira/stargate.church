@@ -29,11 +29,11 @@
     }
     /* desce por fora da borda direita até passar da base da capa e só então varre para a
        esquerda, por cima das capas, e se enrola para entrar na primeira pela borda esquerda */
-    var y = base + 40, lado = t.x - 28;
+    var y = base + 40;
     d.push('M' + S.x + ',' + S.y + ' C' + (S.x + 40) + ',' + (S.y + 40 * S.m) + ' ' + (S.x + 40) + ',' + ((S.y + base) / 2) + ' ' + (S.x + 38) + ',' + (base + 8) +
       ' C' + (S.x + 36) + ',' + (base + 30) + ' ' + (S.x - 30) + ',' + y + ' ' + (S.x - 110) + ',' + y +
-      ' C' + (S.x - 230) + ',' + y + ' ' + lado + ',' + (t.y - 44) + ' ' + lado + ',' + (t.y + (t.e - t.y) * 0.5) +
-      ' C' + lado + ',' + (t.e - 4) + ' ' + (t.x - 14) + ',' + t.e + ' ' + t.x + ',' + t.e);
+      ' C' + (S.x - 230) + ',' + y + ' ' + (t.x + 110) + ',' + y + ' ' + (t.x + 40) + ',' + (y + 4) +
+      ' C' + (t.x - 50) + ',' + (y + 8) + ' ' + (t.x - 50) + ',' + t.e + ' ' + t.x + ',' + t.e);
     itens.forEach(function (i, k) {
       var u = itens[k - 1];
       var dentro = ' C' + (i.x + i.w * 0.4) + ',' + i.e + ' ' + (i.r - i.w * 0.4) + ',' + i.s + ' ' + i.r + ',' + i.s;
@@ -50,23 +50,34 @@
      e sai pelo vão do texto; nas ímpares, entra pelo vão e sai pela margem. Entre uma notícia
      e a seguinte ele desce ao lado da de cima e só atravessa na faixa livre. */
   function estreito(S, itens, base, fim) {
-    var borda = fim - 20, d = [], u = { r: S.x, s: S.y, fundo: base };
+    var borda = fim - 20, limite = borda - 10, d = [], u = { r: S.x, s: S.y, fundo: base };
     function P(x, y) { return x + ',' + y; }
     itens.forEach(function (i, k) {
       var par = k % 2 === 0;
-      var desce = par ? Math.min(borda - 3, u.r + 24) : u.r + 14; /* margem direita ou vão */
-      var sobe = par ? i.x - 22 : i.x - 14; /* margem esquerda ou vão */
+      var desce = Math.min(limite, u.r + 24); /* margem direita */
+      var sobe = i.x - 22; /* margem esquerda */
       var de = u.fundo + 4, ate = i.topo - 4, faixa = ate - de;
       var c = ' C' + P(desce, u.s + (k ? 0 : (desce - u.r) * S.m)) + ' ' + P(desce, (u.s + de) / 2) + ' ' + P(desce, de) +
         ' C' + P(desce, de + faixa * 0.9) + ' ' + P(sobe, de + faixa * 0.1) + ' ' + P(sobe, ate) +
         ' C' + P(sobe, (ate + i.e) / 2) + ' ' + P(sobe, i.e) + ' ' + P(i.x, i.e);
+      /* da capa à esquerda para a da direita, uma curva só pela faixa livre entre os textos */
+      if (!par) {
+        var meio = (de + ate) / 2 + 2, xm = (u.r + i.x) / 2;
+        c = ' C' + P(u.r + 24, u.s) + ' ' + P(u.r + 8, meio - 36) + ' ' + P(xm, meio) +
+          ' C' + P(2 * xm - u.r - 8, meio + 36) + ' ' + P(i.x - 26, i.e) + ' ' + P(i.x, i.e);
+      }
       d.push('M' + P(u.r, u.s) + c + ' C' + P(i.x + i.w * 0.4, i.e) + ' ' + P(i.r - i.w * 0.4, i.s) + ' ' + P(i.r, i.s));
       u = i;
     });
     var saida;
-    if (!itens.length) saida = ' C' + P(borda - 3, S.y + (borda - 3 - S.x) * S.m) + ' ' + P(borda - 3, base + 44) + ' ' + P(fim, base + 44);
-    else {
-      var x = itens.length % 2 ? u.r + 14 : Math.min(borda - 3, u.r + 24);
+    if (!itens.length) saida = ' C' + P(limite, S.y + (limite - S.x) * S.m) + ' ' + P(limite, base + 44) + ' ' + P(fim, base + 44);
+    else if (itens.length % 2) {
+      /* capa à esquerda: desce pelo vão e abre para a lateral já abaixo do texto */
+      var yf = u.fundo + 20;
+      saida = ' C' + P(u.r + 24, u.s) + ' ' + P(u.r + 10, yf - 24) + ' ' + P(u.r + 36, yf) +
+        ' C' + P(u.r + 70, yf + 24) + ' ' + P((u.r + fim) / 2, yf + 2) + ' ' + P(fim, yf + 14);
+    } else {
+      var x = Math.min(limite, u.r + 24);
       saida = ' C' + P(x, u.s) + ' ' + P(x, (u.s + u.fundo) / 2) + ' ' + P(x, u.fundo + 4) +
         ' C' + P(x, u.fundo + 44) + ' ' + P((x + fim) / 2, u.fundo + 16) + ' ' + P(fim, u.fundo + 34);
     }
