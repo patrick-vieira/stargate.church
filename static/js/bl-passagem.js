@@ -4,7 +4,7 @@
    Com «parar movimento» (html.parado) ou movimento reduzido, a troca é direta. */
 (function () {
   'use strict';
-  var NOME = 'bl-passagem', PARADO = 'bl-parado', ORIGEM = 'bl-passagem-de:';
+  var NOME = 'bl-passagem', PARADO = 'bl-parado', ORIGEM = 'bl-passagem-de:', TAMANHO = 'bl-passagem-tam:';
   var html = document.documentElement;
   var menos = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -31,6 +31,11 @@
     return r.width && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth ? e : null;
   }
   function alto() { return document.querySelector('[data-bl-passagem="alto"]'); }
+  function medir(e) { var r = e.getBoundingClientRect(); return [r.width, r.height]; }
+  /* na volta, há motor que revela a página antes das colunas: o cartão fora da medida fica sem nome */
+  function mesmoTamanho(e, antes) {
+    return !!antes && medir(e).every(function (v, i) { return Math.abs(v - antes[i]) <= antes[i] / 10; });
+  }
   /* a capa, na tela, do link que leva a este caminho */
   function capaDe(caminho) {
     var links = document.querySelectorAll('a[data-bl-passagem]');
@@ -70,7 +75,7 @@
     var capa = volta ? naTela(alto()) : capaDe(destino.pathname);
     if (!capa) return;
     assumir(vt, capa);
-    memoria('sessionStorage', NOME, JSON.stringify({ de: location.pathname, para: destino.pathname, volta: volta }));
+    memoria('sessionStorage', NOME, JSON.stringify({ de: location.pathname, para: destino.pathname, volta: volta, tam: volta ? null : medir(capa) }));
   });
 
   addEventListener('pagereveal', function (evento) {
@@ -82,8 +87,14 @@
     if (!vt) return;
     if (quieto()) return dispensar(vt);
     if (!nota || nota.para !== location.pathname) return;
-    if (!nota.volta) memoria('sessionStorage', ORIGEM + location.pathname, nota.de);
-    assumir(vt, nota.volta ? capaDe(nota.de) : alto());
+    if (!nota.volta) {
+      memoria('sessionStorage', ORIGEM + location.pathname, nota.de);
+      memoria('sessionStorage', TAMANHO + location.pathname, JSON.stringify(nota.tam));
+      return assumir(vt, alto());
+    }
+    var capa = capaDe(nota.de);
+    if (capa && !mesmoTamanho(capa, JSON.parse(memoria('sessionStorage', TAMANHO + nota.de) || 'null'))) return;
+    assumir(vt, capa);
   });
   addEventListener('pageshow', sincronizar);
 }());
