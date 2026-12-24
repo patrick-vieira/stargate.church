@@ -66,13 +66,20 @@ def home(request):
     return render(
         request,
         "core/portal.html",
-        {"series": series, "abertura": montar_abertura()},
+        {
+            "series": series,
+            "primeira_serie": next(
+                (s for s in series if s.hub and s.hub.publicado), None
+            ),
+            "abertura": montar_abertura(),
+        },
     )
 
 
 def series(request):
-    """/series/ não tem página própria: o índice das séries é a secção
-    «Todas as séries» do portal (301, para quem apaga o caminho de um episódio)."""
+    """/series/ não tem página própria: o índice das séries é a seção
+    «As séries do Stargate» do portal (301, para quem apaga o caminho de um
+    episódio)."""
     return redirect(reverse("core:home") + "#series", permanent=True)
 
 

@@ -28,6 +28,17 @@
   margin: 1rem 0 1.2rem;
 }
 
+.pg-cab__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.6rem;
+}
+/* o texto e os botões já apresentam as séries: sem segundo título, sem vão */
+html[data-envelope=base] main .sg-sec.pg-series-sec {
+  padding-top: var(--sg-s5);
+}
+
 .sg-cab .sg-acoes {
   display: inline-flex;
   align-items: center;
