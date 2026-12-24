@@ -381,6 +381,36 @@ html[data-envelope=base][data-estilo="3"] :is(.sg-art--32, .sg-art--hero, .sg-ar
   aspect-ratio: 1;
 }
 
+/* Notícia sem peça: a arte no alto, retangular, onde a passagem «a capa cresce» termina.
+   A largura também cede à altura da tela, para o título aparecer na primeira. */
+html[data-envelope=base][data-estilo="3"] .sg-alto {
+  --sg-alto: min(100%, 808px, max(300px, (100svh - var(--sg-alto-resto, 380px)) * 800 / 534));
+  display: flex;
+  flex-direction: column;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto--selo {
+  --sg-alto-resto: 430px;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > :is(.sg-art-img, .sg-art-hero) {
+  align-self: center;
+  width: var(--sg-alto);
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-img {
+  order: -1;
+  margin-block: var(--sg-s3) var(--sg-s4);
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-hero {
+  padding-top: 0;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto :is(.sg-art-img, .sg-card) .sg-art {
+  aspect-ratio: 800 / 534;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto :is(.sg-art-img, .sg-card) .sg-art::after {
+  display: none;
+}
+
 html[data-envelope=base][data-estilo="3"] .sg-sec {
   padding-block: var(--sg-s7);
 }
