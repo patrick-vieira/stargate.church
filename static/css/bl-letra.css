@@ -1,7 +1,7 @@
 /* bl-letra · fita dupla com pares de letras que se trocam. Trocar a marca = trocar estes valores.
    Os parágrafos levam «figure.bl-letra» para o texto da página em volta não mudar as margens. */
 :where(.bl-letra){--bl-fundo:#4F6650;--bl-tinta:#F7F0DC;--bl-papel:#F4E6BD;--bl-papel-tinta:#14261b;--bl-fio:#EDBE5C;--bl-fio-sombra:#B8892F;--bl-fio-esp:12;--bl-a:#1F5234;--bl-b:#F4E6BD;--bl-troca:#C4361F;--bl-troca-tinta:#FFF6DC;--bl-serif:Georgia,serif;--bl-sans:system-ui,sans-serif;--bl-tempo:350ms}
-.bl-letra{position:relative;isolation:isolate;max-width:600px;margin:36px auto;padding:0 12px 18px;border-radius:4px 7px 5px 6px;background:var(--bl-fundo);color:var(--bl-tinta);font:400 1rem/1.5 var(--bl-sans)}
+.bl-letra{display:flow-root;position:relative;isolation:isolate;max-width:600px;margin:36px auto;padding:0 12px 18px;border-radius:4px 7px 5px 6px;background:var(--bl-fundo);color:var(--bl-tinta);font:400 1rem/1.5 var(--bl-sans)}
 .bl-letra *{box-sizing:border-box;margin:0;padding:0}
 .bl-letra button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bl-letra :focus-visible{outline:3px solid var(--bl-tinta);outline-offset:3px;box-shadow:0 0 0 7px var(--bl-fundo)}
@@ -31,6 +31,7 @@ figure.bl-letra .bl-pe{display:flex;justify-content:space-between;align-items:ce
 .bl-letra figcaption{margin-top:12px;font-size:.95rem}
 .bl-vivo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .bl-linha[hidden]{display:none}
+.bl-linha[hidden]+.bl-linha{border-top:0}
 .bl-letra>.bl-linhas:first-child{margin-top:18px}
 /* quadros parados (menos movimento ou «Parar movimento») */
 .bl-letra .bl-quadro+.bl-linhas{margin-top:4px}
