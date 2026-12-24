@@ -1362,3 +1362,11 @@ html[data-envelope=base] .sg-art.sg-art--peca::after {
 .luz-ceu .pg-cab h2 {
   color: var(--ceu-tx);
 }
+/* Botões no céu: 44 px em qualquer estilo; na madrugada e à noite, letra e borda claras. */
+.luz-ceu .pg-cab__acoes .sg-btn {
+  min-height: 44px;
+}
+:where(.luz-ceu[data-fase=madrugada], .luz-ceu[data-fase=noite]) .pg-cab__acoes .sg-btn {
+  color: var(--ceu-tx);
+  border-color: var(--ceu-ac);
+}
