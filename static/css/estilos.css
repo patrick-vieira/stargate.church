@@ -482,7 +482,7 @@ html[data-envelope=base][data-estilo="3"] .sg-card:hover .sg-art {
   transform: scale(1.04);
   box-shadow: 0 0 70px rgba(143, 168, 255, .4);
 }
-html[data-envelope=base][data-estilo="3"] .sg-card h3 {
+html[data-envelope=base][data-estilo="3"] .sg-card :is(h2, h3) {
   font-weight: 600;
   color: var(--sg-tinta);
 }
@@ -1006,13 +1006,13 @@ html[data-envelope=base][data-estilo="5"] .sg-grade > .sg-card:nth-child(3n+2) {
 html[data-envelope=base][data-estilo="5"] .sg-grade > .sg-card:nth-child(3n) {
   background: #E3E6FF;
 }
-html[data-envelope=base][data-estilo="5"] .sg-card h3 {
+html[data-envelope=base][data-estilo="5"] .sg-card :is(h2, h3) {
   font: 400 1.45rem/1 var(--sg-serif);
   text-transform: uppercase;
   letter-spacing: -.015em;
   color: #000;
 }
-html[data-envelope=base][data-estilo="5"] .sg-card:hover h3 {
+html[data-envelope=base][data-estilo="5"] .sg-card:hover :is(h2, h3) {
   text-decoration: underline;
   text-decoration-thickness: 4px;
   text-decoration-color: #FF4FA3;

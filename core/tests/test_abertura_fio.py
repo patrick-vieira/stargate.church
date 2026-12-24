@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
-from core.models import Serie
+from core.models import Episodio, PostImersivo, Serie
 from noticias.arte import ARTES, ARTES_SERIES, LEGENDA_ARTE_IA
 from noticias.models import Artigo, Autor, Tema
 
@@ -99,6 +99,21 @@ class QuantidadeTests(_Base):
 
         self.assertNotIn('class="bl-fio', html)
         self.assertIn('<h1 id="series-titulo">As séries do Stargate</h1>', html)
+
+
+class TitulosDasSeriesTests(_Base):
+    def test_sem_abertura_a_serie_e_nivel_2_e_com_ela_nivel_3(self):
+        serie = Serie.objects.create(slug="nova", titulo="Série nova", publicado=True)
+        post = PostImersivo.objects.create(slug="um", titulo="Um", publicado=True)
+        Episodio.objects.create(
+            serie=serie, numero=1, slug="um", post=post, publicado=True
+        )
+        titulo = serie.titulo
+
+        self.assertIn(f"<h2>{titulo}</h2>", self.pagina())
+
+        self.noticia("uma", 1)
+        self.assertIn(f"<h3>{titulo}</h3>", self.pagina())
 
 
 class CapaESeloTests(_Base):
