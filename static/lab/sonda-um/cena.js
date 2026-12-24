@@ -246,6 +246,8 @@ async function montar(palco, guardarEncerrar) {
       const dentro = q.visto && q.x > 22 && q.x < w - 22 && q.y > 22 && q.y < h - 22;
       botoes[i].style.transform = `translate(${q.x - 22}px, ${q.y - 22}px)`;
       botoes[i].classList.toggle("atras", !dentro);
+      // o ponto que acabou de receber o foco saiu de vista no caminho de volta: o foco vai para a lista
+      if (!dentro && botoes[i] === devolvido && document.activeElement === devolvido) focarNaLista(ids[i]);
       if (ids[i] !== "antena") botoes[i].classList.toggle("esq", q.x + 40 + botoes[i].lastElementChild.offsetWidth > w - reserva - 8);
       else rotularAntena(botoes[i], q, w, h);
     });
@@ -261,7 +263,13 @@ async function montar(palco, guardarEncerrar) {
     trechos[1].setAttribute("d", d.slice(0, ate).join(""));
   }
 
-  let origemFoco = null;
+  let origemFoco = null, devolvido = null;
+  // sem preventScroll: o botão da lista fica abaixo da cena e o foco precisa aparecer
+  const focarNaLista = (id) => document.querySelector(`[data-ver="${id}"]`).focus();
+  function devolver() {
+    if (origemFoco.checkVisibility({ visibilityProperty: true })) { devolvido = origemFoco; origemFoco.focus({ preventScroll: true }); }
+    else focarNaLista(origemFoco.dataset.ponto ?? origemFoco.dataset.ver);
+  }
   function abrir(id, origem) {
     const artigo = document.getElementById(`ponto-${id}`), i = ids.indexOf(id);
     origemFoco = origem;
@@ -289,10 +297,11 @@ async function montar(palco, guardarEncerrar) {
     est.aberto = null; est.vg = est.vt = 0;
     // volta ao repouso pelo caminho mais curto, e os três pontos reaparecem
     est.alvo = { giro: INICIO.giro + Math.round((est.giro - INICIO.giro) / (2 * Math.PI)) * 2 * Math.PI, tomba: INICIO.tomba };
-    if (devolveFoco) (origemFoco?.isConnected && !origemFoco.classList.contains("atras") ? origemFoco : palco).focus({ preventScroll: true });
+    if (devolveFoco) devolver();
     pedir();
   }
-  botoes.forEach((b) => b.addEventListener("click", () => abrir(b.dataset.ponto, b), ouvir));
+  // o clique de um ponteiro que arrastou não abre; o de Enter e Espaço (detail 0) abre sempre
+  botoes.forEach((b) => b.addEventListener("click", (e) => { if (!(arrastou && e.detail > 0)) abrir(b.dataset.ponto, b); }, ouvir));
   for (const b of document.querySelectorAll("[data-ver]")) {
     b.hidden = false;
     b.addEventListener("click", () => { palco.scrollIntoView({ block: "center", behavior: reduz.matches ? "auto" : "smooth" }); abrir(b.dataset.ver, b); }, ouvir);
@@ -305,24 +314,29 @@ async function montar(palco, guardarEncerrar) {
   // ---------- mouse, dedo e teclado ----------
   let arrasto = null, arrastou = false;
   // um arrasto anterior não pode impedir o toque fora da cena de fechar o cartão
-  document.addEventListener("pointerdown", () => { arrastou = false; }, { capture: true, ...ouvir });
+  document.addEventListener("pointerdown", () => { if (!arrasto) arrastou = false; }, { capture: true, ...ouvir });
   const apontar = (e) => {
     const r = tela.getBoundingClientRect();
     cursor.ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
     cursor.ativo = true; pedir();
   };
+  // um só ponteiro conduz o gesto; enquanto ele durar, os outros são ignorados
+  const alheio = (e) => !!arrasto && arrasto.id !== e.pointerId;
   palco.addEventListener("pointerdown", (e) => {
+    if (arrasto || e.target.closest("[data-cartao]") || e.button > 0) return;
     arrastou = false;
-    if (e.target.closest("button, [data-cartao]") || e.button > 0) return;
     arrasto = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
-    est.vg = est.vt = 0; est.alvo = null; apontar(e);
+    // começando num ponto, a sonda só é tocada se o gesto passar do limiar
+    if (!e.target.closest("button")) { est.vg = est.vt = 0; est.alvo = null; }
+    apontar(e);
   }, ouvir);
   palco.addEventListener("pointermove", (e) => {
+    if (alheio(e)) return;
     apontar(e);
-    if (!arrasto || arrasto.id !== e.pointerId) return;
+    if (!arrasto) return;
     const dx = e.clientX - arrasto.x, dy = e.pointerType === "touch" ? 0 : e.clientY - arrasto.y;
     if (!arrastou && Math.hypot(dx, dy) < 4) return;
-    if (!arrastou) { arrastou = true; palco.setPointerCapture(e.pointerId); palco.classList.add("pegando"); }
+    if (!arrastou) { arrastou = true; est.alvo = null; palco.setPointerCapture(e.pointerId); palco.classList.add("pegando"); }
     const dt = Math.max(8, e.timeStamp - arrasto.t) / 1000;
     const porPx = Math.PI / palco.clientWidth; // a largura toda da cena dá meia-volta
     est.giro += dx * porPx;
@@ -330,15 +344,19 @@ async function montar(palco, guardarEncerrar) {
     est.vg = THREE.MathUtils.clamp(dx * porPx / dt, -6, 6); est.vt = THREE.MathUtils.clamp(dy * TOMBO_PX / dt, -4, 4);
     Object.assign(arrasto, { x: e.clientX, y: e.clientY, t: e.timeStamp });
   }, ouvir);
-  const soltar = (e) => {
-    if (arrasto && (e.timeStamp - arrasto.t > 80 || reduz.matches)) est.vg = est.vt = 0;
+  const soltar = (e, inercia) => {
+    if (!arrasto || alheio(e)) return;
+    if (!inercia || e.timeStamp - arrasto.t > 80 || reduz.matches) est.vg = est.vt = 0;
     arrasto = null; palco.classList.remove("pegando");
     if (e.pointerType === "touch") cursor.ativo = false;
     pedir();
   };
-  palco.addEventListener("pointerup", soltar, ouvir);
-  palco.addEventListener("pointercancel", (e) => { est.vg = est.vt = 0; soltar(e); }, ouvir);
-  palco.addEventListener("pointerleave", () => { cursor.ativo = false; pedir(); }, ouvir);
+  // na janela: soltar fora do palco, antes de haver captura, também encerra
+  addEventListener("pointerup", (e) => soltar(e, true), ouvir);
+  addEventListener("pointercancel", (e) => soltar(e, false), ouvir);
+  // a captura implícita do toque num ponto é trocada pela do palco: só a perda da do palco encerra
+  palco.addEventListener("lostpointercapture", (e) => { if (e.target === palco) soltar(e, false); }, ouvir);
+  palco.addEventListener("pointerleave", (e) => { if (alheio(e)) return; cursor.ativo = false; pedir(); }, ouvir);
   palco.addEventListener("keydown", (e) => {
     const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!seta || e.target.closest("[data-cartao]")) return;

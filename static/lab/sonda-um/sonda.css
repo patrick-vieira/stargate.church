@@ -11,6 +11,8 @@ h1{font-size:clamp(2.4rem,6vw,4rem)}h2{font-size:1.75rem}p{margin:0 0 .7rem}
 .sobrolho{font-size:.8125rem;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:0}
 a{color:var(--ouro);display:inline-block;padding-block:.6rem;min-height:44px}
 :focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+/* a cena vai até as bordas da janela e corta o que passa dela: o contorno fica por dentro */
+.palco:focus-visible{outline-offset:-3px}
 figure{margin:1rem 0 2.5rem}
 figcaption{font-size:.875rem;color:var(--suave);text-align:center;margin-top:.5rem}
 .quadro{position:relative}
