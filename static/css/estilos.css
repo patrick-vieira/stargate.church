@@ -1320,6 +1320,19 @@ html[data-envelope=base][data-estilo="5"] .sg-estilos a[aria-current] {
   background: #FFE53B;
 }
 
+/* STAR-184: a faixa mora no rodapé e herda o fundo dele. */
+html[data-envelope=base] .sg-rodape .sg-estilos {
+  margin-top: var(--sg-s4);
+  padding-bottom: 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--sg-linha);
+  background: transparent;
+}
+html[data-envelope=base][data-estilo="5"] .sg-rodape .sg-estilos {
+  border-top-color: #fff;
+  color: #fff;
+}
+
 /* STAR-124: a peça interativa (e a arte que a substitui) fica 16:9 e sem recorte
    nem filtro em todos os estilos, para não cortar a legenda e os controles. */
 html[data-envelope=base] .sg-art.sg-art--peca {
