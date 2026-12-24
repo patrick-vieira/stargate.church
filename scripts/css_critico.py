@@ -142,9 +142,7 @@ class HeroHTML(HTMLParser):
             ancestor = ancestor["parent"]
         for node in self.nodes:
             classes = node["attrs"].get("class", "").split()
-            if set(classes) & {"fx", "ticker", "sg-topo", "sg-cab", "nr-narrador"} or (
-                not immersive and "sg-estilos" in classes
-            ):
+            if set(classes) & {"fx", "ticker", "sg-topo", "sg-cab", "nr-narrador"}:
                 chosen.extend(descendants(node, include_self=True))
         return list({id(n): n for n in chosen}.values())
 

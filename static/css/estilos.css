@@ -1332,6 +1332,9 @@ html[data-envelope=base][data-estilo="5"] .sg-rodape .sg-estilos {
   border-top-color: #fff;
   color: #fff;
 }
+html[data-envelope=base][data-estilo="5"] .sg-rodape .sg-estilos :focus-visible {
+  outline-color: #FFE53B;
+}
 
 /* STAR-124: a peça interativa (e a arte que a substitui) fica 16:9 e sem recorte
    nem filtro em todos os estilos, para não cortar a legenda e os controles. */

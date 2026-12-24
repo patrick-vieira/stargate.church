@@ -3,11 +3,13 @@
 import re
 from datetime import timedelta
 
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
-from noticias.arte import ARTES
+from noticias.arte import ARTES, ARTES_SERIES, LEGENDA_ARTE_IA
 from noticias.models import Artigo, Autor, Tema
 
 CAPA = "https://example.org/capa.jpg"
@@ -220,6 +222,26 @@ class PaginaInteiraTests(_Base):
         ):
             self.assertGreater(html.index(trecho), inicio, trecho)
         self.assertEqual(html.count("<h1"), 1)
+
+    def test_faixa_de_aparencia_mora_no_rodape(self):
+        html = self.pagina()
+
+        rodape = re.search(r'<footer class="sg-rodape">.*?</footer>', html, re.S)
+        self.assertIn('class="sg-estilos', rodape.group(0))
+        self.assertEqual(html.count('class="sg-estilos '), 1)
+
+    def test_serie_de_ficcao_mostra_arte_alt_e_legenda_de_ia(self):
+        arte = next(a for a in ARTES_SERIES if a.slug == "ia-na-ficcao")
+
+        serie = next(
+            a
+            for a in re.findall(r"<article\b.*?</article>", self.pagina(), re.S)
+            if "A IA na ficção" in a
+        )
+
+        self.assertIn(f'src="{static(arte.caminho)}"', serie)
+        self.assertIn(f'alt="{escape(arte.alt)}"', serie)
+        self.assertIn(LEGENDA_ARTE_IA, serie)
 
     def test_botao_parar_e_links_nao_dependem_de_script(self):
         artigo = self.noticia("uma", 1)
