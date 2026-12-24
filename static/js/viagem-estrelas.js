@@ -26,6 +26,7 @@
     var estrelas = document.createElement('div');
     estrelas.className = 'sg-viagem-estrelas';
     estrelas.setAttribute('aria-hidden', 'true');
+    estrelas.setAttribute('data-bl-passagem-cede', '');
     // Distribuição determinística: as duas páginas fotografam o mesmo céu.
     for (var i = 0; i < 48; i++) {
       var estrela = document.createElement('i');

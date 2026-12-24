@@ -47,7 +47,7 @@ def _titulos(html):
     """(nível, endereço, título) na ordem em que aparecem na abertura."""
     principal = re.findall(r'<(h1)><a href="([^"]+)">([^<]+)</a></h1>', html)
     seguintes = re.findall(
-        r'<li><a href="([^"]+)">(?:(?!</li>).)*?<h2>([^<]+)</h2>', html, re.S
+        r'<li><a [^>]*href="([^"]+)"[^>]*>(?:(?!</li>).)*?<h2>([^<]+)</h2>', html, re.S
     )
     return principal + [("h2", url, titulo) for url, titulo in seguintes]
 
