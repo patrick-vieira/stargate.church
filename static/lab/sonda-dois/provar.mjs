@@ -1,9 +1,12 @@
 // Use o portão de gravação da equipe. Saída: fotos e prova.json no diretório informado.
 // ESTUDIO_NAVEGADOR e ESTUDIO_PUPPETEER configuram o navegador instalado.
+// ARRASTO=mouse mede os quadros arrastando com o mouse em todas as larguras.
+// prova.json é gravado depois de cada item. PARTE=gestos|fps roda só essa parte; SO=nome,nome repete itens.
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as esperar } from "node:timers/promises";
+import { gzipSync } from "node:zlib";
 import { abrir } from "../../../estudio/motor/navegador.mjs";
 
 const pasta = process.argv[2];
@@ -25,11 +28,15 @@ const seletor = id => `[data-ponto="${id}"]`;
 const estado = pagina => pagina.evaluate(() => window.provaSonda());
 const foto = (pagina, nome) => pagina.screenshot({ path: join(pasta, `sonda-dois-${nome}.png`) });
 const relatorio = { aviso: "Chrome de bancada, com toque e CPU simulados. Nenhuma medição em celular real.", provas: {}, erros: [] };
+const so = process.env.SO?.split(",");
+const parte = process.env.PARTE;
+const gravar = () => writeFile(join(pasta, "prova.json"), JSON.stringify(relatorio, null, 2) + "\n");
+let atual = "";
 
 function escutar(pagina) {
-  pagina.on("pageerror", erro => relatorio.erros.push(erro.message));
+  pagina.on("pageerror", erro => relatorio.erros.push(`${atual}: ${erro.message}`));
   pagina.on("console", evento => {
-    if (evento.type() === "error") relatorio.erros.push(evento.text());
+    if (evento.type() === "error") relatorio.erros.push(`${atual}: ${evento.text()} ${evento.location()?.url ?? ""}`);
   });
 }
 
@@ -57,11 +64,16 @@ async function comPagina(navegador, largura, executar) {
 }
 
 async function tarefa(nome, executar) {
+  if (so && !so.includes(nome)) return;
+  if (parte && (parte === "fps") !== nome.startsWith("fps_")) return;
+  atual = nome;
+  relatorio.erros = relatorio.erros.filter(erro => !erro.startsWith(`${nome}: `));
   try {
     relatorio.provas[nome] = { passou: true, resultado: await executar() };
   } catch (erro) {
-    relatorio.provas[nome] = { passou: false, erro: erro.message };
+    relatorio.provas[nome] = { passou: false, erro: erro.message, resultado: erro.resultado };
   }
+  await gravar();
   console.log(nome, JSON.stringify(relatorio.provas[nome]));
 }
 
@@ -257,17 +269,29 @@ async function peso(pagina) {
   const arquivos = await pagina.evaluate(async () => {
     await document.fonts.ready;
     return [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")]
-      .map(r => ({ arquivo: new URL(r.name).pathname, bytes: r.encodedBodySize,
+      .map(r => ({ url: r.name, arquivo: new URL(r.name).pathname, bytes: r.encodedBodySize,
         transferencia: r.transferSize, semCompressao: r.decodedBodySize }));
   });
+  // O servidor de ensaio pode não comprimir: soma também o gzip de cada arquivo de texto.
+  for (const a of arquivos) {
+    const texto = a.arquivo.endsWith("/") || /\.(m?js|css|svg|json)$/.test(a.arquivo);
+    a.comGzip = texto ? gzipSync(Buffer.from(await (await fetch(a.url)).arrayBuffer())).length : a.bytes;
+  }
   const somar = campo => arquivos.reduce((soma, arquivo) => soma + arquivo[campo], 0);
   const bytes = somar("bytes"), transferencia = somar("transferencia");
-  assert(transferencia < 3_000_000);
   const poster = arquivos.find(a => a.arquivo.endsWith("hera.webp"));
-  assert(poster?.bytes > 0 && poster.bytes <= 60_000);
-  const three = arquivos.find(a => a.arquivo.endsWith("module.js"));
-  assert(three.bytes < three.semCompressao, "O servidor de prova deve entregar Three.js comprimido.");
-  return { bytes, transferencia, semCompressao: somar("semCompressao"), poster: poster.bytes, arquivos };
+  const dados = { bytes, transferencia, semCompressao: somar("semCompressao"),
+    comGzip: somar("comGzip"), poster: poster?.bytes, arquivos };
+  try {
+    assert(transferencia < 3_000_000);
+    assert(poster?.bytes > 0 && poster.bytes <= 60_000);
+    const three = arquivos.find(a => a.arquivo.endsWith("module.js"));
+    assert(three.bytes < three.semCompressao, "O servidor de prova deve entregar Three.js comprimido.");
+  } catch (erro) {
+    erro.resultado = dados;
+    throw erro;
+  }
+  return dados;
 }
 
 async function quadrosPorSegundo(pagina, cdp, largura, cpu) {
@@ -276,7 +300,7 @@ async function quadrosPorSegundo(pagina, cdp, largura, cpu) {
   const { x, y, width, height } = await caixa(pagina);
   const centro = x + width * .40, amplitude = width * .18;
   const linha = y + height * .67;
-  const usarToque = largura !== 1440;
+  const usarToque = largura !== 1440 && process.env.ARRASTO !== "mouse";
   if (usarToque) await toque(cdp, "touchStart", [ponto(centro, linha)]);
   else {
     await pagina.mouse.move(centro, linha);
@@ -301,6 +325,13 @@ async function quadrosPorSegundo(pagina, cdp, largura, cpu) {
 }
 
 await mkdir(pasta, { recursive: true });
+try {
+  const anterior = JSON.parse(await readFile(join(pasta, "prova.json"), "utf8"));
+  Object.assign(relatorio.provas, anterior.provas);
+  relatorio.erros.push(...anterior.erros);
+} catch (erro) {
+  if (erro.code !== "ENOENT") throw erro;
+}
 const navegador = await abrir();
 try {
   for (const largura of [1440, 820, 390]) {
@@ -343,6 +374,7 @@ try {
   }));
   await tarefa("proximidade", () => comPagina(navegador, 390, proximidade));
   await tarefa("peso", () => comPagina(navegador, 1440, async pagina => {
+    await pagina.setCacheEnabled(false);
     await cenaPronta(pagina);
     return peso(pagina);
   }));
@@ -355,12 +387,12 @@ try {
     });
   }));
   for (const [largura, cpu] of [[1440, 1], [820, 1], [390, 1], [390, 4]]) {
-    await tarefa(`fps_${largura}_cpu${cpu}x`, () => comPagina(navegador, largura, async pagina =>
+    await tarefa(`fps_${largura}_cpu${cpu}x${process.env.ARRASTO === "mouse" ? "_mouse" : ""}`, () => comPagina(navegador, largura, async pagina =>
       quadrosPorSegundo(pagina, await pagina.createCDPSession(), largura, cpu)));
   }
 } finally {
   await navegador.close();
   relatorio.provas.console = { passou: relatorio.erros.length === 0, resultado: relatorio.erros.length };
-  await writeFile(join(pasta, "prova.json"), JSON.stringify(relatorio, null, 2) + "\n");
+  await gravar();
 }
 process.exitCode = Object.values(relatorio.provas).every(prova => prova.passou) ? 0 : 1;
