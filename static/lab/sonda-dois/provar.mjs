@@ -15,7 +15,7 @@ const base = process.argv[3] ?? "http://localhost:8262";
 const url = new URL("/lab/sonda-dois/?prova", base).href;
 const config = {
   1440: { width: 1440, height: 900, deviceScaleFactor: 1 },
-  820: { width: 820, height: 760, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+  820: { width: 820, height: 1180, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
   390: { width: 390, height: 844, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
 };
 const esperados = [
@@ -26,7 +26,7 @@ const esperados = [
 const fonte = "https://www.esa.int/articles/hera-media-kit";
 const seletor = id => `[data-ponto="${id}"]`;
 const estado = pagina => pagina.evaluate(() => window.provaSonda());
-const foto = (pagina, nome) => pagina.screenshot({ path: join(pasta, `sonda-dois-${nome}.png`) });
+const foto = (pagina, nome) => pagina.screenshot({ path: join(pasta, `sonda-dois-${nome}.png`), fullPage: true });
 const relatorio = { aviso: "Chrome de bancada, com toque e CPU simulados. Nenhuma medição em celular real.", provas: {}, erros: [] };
 const so = process.env.SO?.split(",");
 const parte = process.env.PARTE;
@@ -110,18 +110,27 @@ async function rotacao(pagina) {
   return { inicial: inicio.y, arrasto: arrasto.y, soltou: solta.y, parada: parada.y, seta: seta.y, visiveis };
 }
 
-async function deslizar(cdp, de, ate) {
+async function deslizar(cdp, de, ate, durante) {
   await toque(cdp, "touchStart", [de]);
   for (let i = 1; i <= 14; i++) {
     await toque(cdp, "touchMove", [ponto(de.x + (ate.x - de.x) * i / 14, de.y + (ate.y - de.y) * i / 14)]);
   }
+  const arrasto = await durante?.();
   await toque(cdp, "touchEnd");
+  return arrasto;
 }
 
 async function rolagem(pagina, cdp) {
+  // No tablet alto a página pode caber de uma vez. Dê espaço para medir a rolagem.
+  await pagina.evaluate(() => {
+    if (document.documentElement.scrollHeight - innerHeight < 100) {
+      document.body.style.minHeight = "calc(100vh + 360px)";
+    }
+  });
   const { x, y, width, height } = await caixa(pagina);
   const inicio = await estado(pagina);
-  await deslizar(cdp, ponto(x + width * .22, y + height * .66), ponto(x + width * .6, y + height * .66));
+  const antesDeSoltar = await deslizar(cdp, ponto(x + width * .22, y + height * .66),
+    ponto(x + width * .6, y + height * .66), () => estado(pagina));
   await esperar(900);
   const arrasto = await estado(pagina);
   const scrollHorizontal = await pagina.evaluate(() => scrollY);
@@ -130,13 +139,48 @@ async function rolagem(pagina, cdp) {
   const scrollVertical = await pagina.evaluate(() => scrollY);
   assert(Math.abs(arrasto.y - inicio.y) > .35);
   assert.equal(inicio.x, arrasto.x);
+  const inercia = Math.abs(arrasto.y - antesDeSoltar.y);
+  assert(inercia > .025, "A sonda deve continuar girando ao soltar o toque.");
   assert.equal(scrollHorizontal, 0);
   assert(scrollVertical > 25, "Arrastar na vertical deve rolar a página.");
   assert(Math.abs((await estado(pagina)).y - arrasto.y) < .015);
-  return { giro: arrasto.y - inicio.y, scrollHorizontal, scrollVertical };
+  return { giro: arrasto.y - inicio.y, inercia, scrollHorizontal, scrollVertical };
 }
 
-async function abrirPontos(pagina, modo) {
+function cabe(caixa, largura, altura) {
+  assert(caixa.x >= 0 && caixa.y >= 0 &&
+    caixa.x + caixa.width <= largura && caixa.y + caixa.height <= altura,
+    `A caixa ${JSON.stringify(caixa)} deve caber na cena ${largura} × ${altura}.`);
+}
+
+async function repouso(pagina) {
+  const { sonda, largura, altura } = await estado(pagina);
+  cabe(sonda, largura, altura);
+  assert(sonda.width > largura * .75, "A sonda deve ocupar a maior parte da largura.");
+  assert(await pagina.$$eval(".rotulo", rotulos => rotulos.every(rotulo => {
+    const { left, right, width } = rotulo.getBoundingClientRect();
+    const palco = rotulo.closest("#palco").getBoundingClientRect();
+    return width > 0 && left >= palco.left && right <= palco.right;
+  })), "Os três rótulos devem caber na cena.");
+  return { sonda, largura, altura };
+}
+
+async function semCruzarCartao(pagina, { peca, largura, altura }) {
+  cabe(peca, largura, altura);
+  const cartao = await pagina.evaluate(() => {
+    const palco = document.querySelector("#palco");
+    const cena = palco.getBoundingClientRect();
+    const { x, y, width, height } = document.querySelector("#cartao").getBoundingClientRect();
+    return { x: x - cena.x - palco.clientLeft, y: y - cena.y - palco.clientTop, width, height };
+  });
+  assert(peca.x + peca.width <= cartao.x || cartao.x + cartao.width <= peca.x ||
+    peca.y + peca.height <= cartao.y || cartao.y + cartao.height <= peca.y,
+    "A parte explicada deve ficar fora do cartão.");
+  return { peca, cartao };
+}
+
+async function abrirPontos(pagina, modo, largura) {
+  const caixas = {};
   for (const [id, titulo, texto] of esperados) {
     await cenaPronta(pagina);
     const antes = await estado(pagina);
@@ -158,10 +202,14 @@ async function abrirPontos(pagina, modo) {
       div.querySelector("h2").textContent, div.querySelector("p").textContent, div.querySelector("a").href
     ]);
     assert.deepEqual(conteudo, [titulo, texto, fonte]);
-    await esperar(550);
+    await esperar(750);
     const depois = await estado(pagina);
     assert(Math.hypot(antes.x - depois.x, antes.y - depois.y) > .1);
-    if (id === "antena" && modo === "clique") await foto(pagina, "ponto-aberto");
+    assert(depois.escala < antes.escala * .9, "A câmera deve se aproximar da peça.");
+    caixas[id] = await semCruzarCartao(pagina, depois);
+    if (id === "instrumentos" && largura === 1440 && modo === "clique") await foto(pagina, "ponto-aberto");
+    if (id === "antena" && largura === 390) await foto(pagina, "ponto-aberto-390");
+    if (id === "asas" && largura === 820) await foto(pagina, "asas-820");
     await pagina.keyboard.press("Escape");
     assert(await pagina.$eval("#cartao", div => div.hidden));
     assert.equal(await botao.evaluate(b => b.getAttribute("aria-expanded")), "false");
@@ -174,7 +222,7 @@ async function abrirPontos(pagina, modo) {
       assert(await pagina.$eval("#cartao", div => div.hidden));
     }
   }
-  return esperados.map(p => p[0]);
+  return caixas;
 }
 
 async function repelir(pagina) {
@@ -334,11 +382,22 @@ try {
 }
 const navegador = await abrir();
 try {
+  if (so?.includes("poster")) await tarefa("poster", () => comPagina(navegador, 1440, async pagina => {
+    await cenaPronta(pagina);
+    await pagina.addStyleTag({ content: `
+      main { width: 1100px; }
+      .palco { height: 494px; border: 0; }
+      .fio, .ponto { visibility: hidden; }
+    ` });
+    await esperar(400);
+    await (await pagina.$("#palco")).screenshot({ path: join(pasta, "poster.png") });
+    return "1100 × 494";
+  }));
   for (const largura of [1440, 820, 390]) {
     await tarefa(`foto_${largura}`, () => comPagina(navegador, largura, async pagina => {
       await cenaPronta(pagina);
       await foto(pagina, largura);
-      return largura;
+      return repouso(pagina);
     }));
   }
   await tarefa("mouse_inercia_setas_verso", () => comPagina(navegador, 1440, async pagina => {
@@ -351,8 +410,9 @@ try {
       return rolagem(pagina, await pagina.createCDPSession());
     }));
   }
-  for (const [modo, largura] of [["clique", 1440], ["toque", 390], ["teclado", 1440]]) {
-    await tarefa(`pontos_${modo}`, () => comPagina(navegador, largura, pagina => abrirPontos(pagina, modo)));
+  for (const [modo, largura] of [["clique", 1440], ["toque", 390], ["toque", 820], ["teclado", 1440]]) {
+    const nome = largura === 820 ? "pontos_toque_820" : `pontos_${modo}`;
+    await tarefa(nome, () => comPagina(navegador, largura, pagina => abrirPontos(pagina, modo, largura)));
   }
   await tarefa("detritos", () => comPagina(navegador, 1440, async pagina => {
     await cenaPronta(pagina);
