@@ -8,7 +8,7 @@
   var html = document.documentElement;
   var menos = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function guardado(area, chave, valor) {
+  function memoria(area, chave, valor) {
     try {
       var s = window[area];
       if (valor === undefined) return s.getItem(chave);
@@ -16,7 +16,7 @@
     } catch (e) { /* armazenamento bloqueado: segue sem passagem */ }
     return null;
   }
-  function sincronizar() { if (guardado('localStorage', PARADO)) html.classList.add('parado'); }
+  function sincronizar() { if (memoria('localStorage', PARADO)) html.classList.add('parado'); }
   function quieto() { return menos.matches || html.classList.contains('parado'); }
 
   function limpar() {
@@ -58,7 +58,7 @@
 
   addEventListener('pageswap', function (evento) {
     limpar();
-    guardado('sessionStorage', NOME, null);
+    memoria('sessionStorage', NOME, null);
     var vt = evento.viewTransition, ida = evento.activation;
     if (!vt) return;
     if (quieto()) return dispensar(vt);
@@ -66,23 +66,23 @@
     var destino = new URL(ida.entry.url);
     if (destino.origin !== location.origin || destino.pathname === location.pathname) return;
     var volta = ida.navigationType === 'traverse' && !!ida.from && ida.entry.index < ida.from.index &&
-      guardado('sessionStorage', ORIGEM + location.pathname) === destino.pathname;
+      memoria('sessionStorage', ORIGEM + location.pathname) === destino.pathname;
     var capa = volta ? naTela(alto()) : capaDe(destino.pathname);
     if (!capa) return;
     assumir(vt, capa);
-    guardado('sessionStorage', NOME, JSON.stringify({ de: location.pathname, para: destino.pathname, volta: volta }));
+    memoria('sessionStorage', NOME, JSON.stringify({ de: location.pathname, para: destino.pathname, volta: volta }));
   });
 
   addEventListener('pagereveal', function (evento) {
     limpar();
     sincronizar();
-    var nota = JSON.parse(guardado('sessionStorage', NOME) || 'null');
-    guardado('sessionStorage', NOME, null);
+    var nota = JSON.parse(memoria('sessionStorage', NOME) || 'null');
+    memoria('sessionStorage', NOME, null);
     var vt = evento.viewTransition;
     if (!vt) return;
     if (quieto()) return dispensar(vt);
     if (!nota || nota.para !== location.pathname) return;
-    if (!nota.volta) guardado('sessionStorage', ORIGEM + location.pathname, nota.de);
+    if (!nota.volta) memoria('sessionStorage', ORIGEM + location.pathname, nota.de);
     assumir(vt, nota.volta ? capaDe(nota.de) : alto());
   });
   addEventListener('pageshow', sincronizar);
