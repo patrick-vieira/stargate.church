@@ -1,0 +1,82 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>A sonda Hera, de perto · Stargate</title>
+  <link rel="icon" href="{% static 'favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/fontes.css' %}">
+  <link rel="stylesheet" href="{% static 'lab/sonda-dois/lab.css' %}">
+</head>
+<body>
+  <header class="barra">
+    <a href="{% url 'core:home' %}" class="marca"><span aria-hidden="true">✧</span> Stargate</a>
+    <span class="secao">Laboratório</span>
+  </header>
+  <main>
+    <header class="abertura">
+      <h1>A sonda Hera, <em>de perto</em></h1>
+      <p>Gire a maquete e escolha um ponto dourado para ver a sonda de perto.</p>
+    </header>
+    <figure class="exposicao">
+      <div class="palco" id="palco" aria-label="Maquete interativa da sonda Hera" aria-describedby="gestos">
+        <img class="reserva" src="{% static 'lab/sonda-dois/hera.webp' %}"
+             alt="Maquete de papel da sonda Hera, com asas azuis e pedras ao redor." width="1100" height="494">
+        <div class="interacao" hidden>
+          <div class="visor"></div>
+          <svg class="fio" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path/></svg>
+          <button class="ponto" type="button" data-ponto="antena" aria-controls="cartao" aria-expanded="false" hidden>
+            <span aria-hidden="true">1</span><span class="rotulo">Antena grande</span>
+          </button>
+          <button class="ponto" type="button" data-ponto="instrumentos" aria-controls="cartao" aria-expanded="false" hidden>
+            <span aria-hidden="true">2</span><span class="rotulo">Câmeras e laser</span>
+          </button>
+          <button class="ponto" type="button" data-ponto="asas" aria-controls="cartao" aria-expanded="false" hidden>
+            <span aria-hidden="true">3</span><span class="rotulo">Asas solares</span>
+          </button>
+        </div>
+      </div>
+      <section id="cartao" class="cartao" aria-label="Detalhe da maquete" hidden>
+        <button class="fechar" type="button" aria-label="Fechar detalhe">×</button>
+        <div class="conteudo-cartao"></div>
+      </section>
+      <figcaption>
+        <span>Maquete ilustrativa. As pedras em volta são desenho, não registro.</span>
+        <span id="gestos" hidden>Arraste ou use as setas para girar.</span>
+      </figcaption>
+    </figure>
+    <section class="detalhes" aria-label="Detalhes da sonda">
+      <article id="antena">
+        <h2>Antena grande</h2>
+        <p>É a principal ligação com a Terra. O prato mede 1,13 metro. O sinal dela também ajuda a calcular a massa do asteroide.</p>
+        <a href="https://www.esa.int/articles/hera-media-kit">ESA, Hera Media Kit, novembro de 2026</a>
+      </article>
+      <article id="instrumentos">
+        <h2>Câmeras e laser</h2>
+        <p>Os instrumentos ficam aqui em cima. Há câmeras, uma câmera de calor do Japão e um laser que mede a distância até o asteroide.</p>
+        <a href="https://www.esa.int/articles/hera-media-kit">ESA, Hera Media Kit, novembro de 2026</a>
+      </article>
+      <article id="asas">
+        <h2>Asas solares</h2>
+        <p>São elas que alimentam a Hera. Cada asa tem 5 metros e três painéis. Juntas, somam mais de 1.600 células solares.</p>
+        <a href="https://www.esa.int/articles/hera-media-kit">ESA, Hera Media Kit, novembro de 2026</a>
+      </article>
+    </section>
+  </main>
+  <script type="importmap">
+    {"imports":{"three":"{% static 'lab/vendor/three-0.160.0.module.js' %}"}}
+  </script>
+  <script type="module">
+    const palco = document.querySelector("#palco");
+    const perto = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      perto.disconnect();
+      import("{% static 'lab/sonda-dois/cena.mjs' %}").then(({ iniciar }) => iniciar(palco));
+    }, { rootMargin: "160px 0px" });
+    perto.observe(palco);
+  </script>
+</body>
+</html>
