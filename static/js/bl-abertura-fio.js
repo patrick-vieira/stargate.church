@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var PADRAO = { entra: [0, 370, 25, 370], sai: [800, 370, 775, 370] };
+  var COMPRIMENTO_EMENDA = 80;
   var ALTURA_PENDURADA = 100; /* perto do alto: a capa fica pendurada */
   var ARCO = 30; /* quanto o fio sobe entre uma capa e a seguinte */
   var ALTURA_MINIATURA = 267; /* meio da capa, em 534 */
@@ -76,12 +77,13 @@
     return d;
   }
 
-  /* na emenda o fio engrossa até a espessura da linha desenhada na capa */
+  /* na emenda o fio passa, aos poucos, da espessura e da cor da linha desenhada na capa
+     às do fio da página. Devolve o contorno e o eixo do degradê (da capa para fora). */
   function emenda(d, naArte, fino, grosso) {
     var n = d.match(/-?[\d.]+/g).slice(0, 8).map(Number);
     var q = naArte ? [n[6], n[7], n[4], n[5], n[2], n[3], n[0], n[1]] : n;
     function B(t, i) { return Math.pow(1 - t, 3) * q[i] + 3 * Math.pow(1 - t, 2) * t * q[2 + i] + 3 * (1 - t) * t * t * q[4 + i] + t * t * t * q[6 + i]; }
-    var L = 44, a = [], b = [], x = q[0], y = q[1], l = 0;
+    var L = COMPRIMENTO_EMENDA, a = [], b = [], x = q[0], y = q[1], l = 0;
     for (var k = 0; k <= 200 && l <= L; k++) {
       var t = k / 200, nx = B(t, 0), ny = B(t, 1), tx = B(t + 0.001, 0) - nx, ty = B(t + 0.001, 1) - ny, m = Math.hypot(tx, ty) || 1;
       l += Math.hypot(nx - x, ny - y); x = nx; y = ny;
@@ -89,7 +91,7 @@
       a.push((x - ux * av - uy * w) + ',' + (y - uy * av + ux * w));
       b.unshift((x - ux * av + uy * w) + ',' + (y - uy * av - ux * w));
     }
-    return 'M' + a.join(' L') + ' L' + b.join(' L') + 'Z';
+    return { d: 'M' + a.join(' L') + ' L' + b.join(' L') + 'Z', eixo: { x1: q[0], y1: q[1], x2: x, y2: y } };
   }
 
   function montar(raiz) {
@@ -134,14 +136,20 @@
       if (t1 + t2 === feito) return;
       feito = t1 + t2;
       svg.textContent = '';
-      var grosso = Number(capaP.getAttribute('data-espessura')) * s;
-      if (grosso) {
-        var fino = parseFloat(getComputedStyle(raiz).getPropertyValue('--bl-espessura')) || 2.6;
-        el('path', { 'class': 'bl-fio-emenda', d: emenda(t1, true, fino, grosso) });
-        el('path', { 'class': 'bl-fio-emenda', d: emenda(trechos[0], false, fino, grosso) });
-      }
       el('path', { 'class': 'bl-fio-linha bl-fio-t1', pathLength: 1, d: t1 });
       el('path', { 'class': 'bl-fio-linha bl-fio-t2', pathLength: 1, d: t2 });
+      var grosso = Number(capaP.getAttribute('data-espessura')) * s;
+      if (grosso) {
+        /* por cima das linhas, para o degradê não ter a cor cheia do fio por baixo */
+        var fino = parseFloat(getComputedStyle(raiz).getPropertyValue('--bl-espessura')) || 2.6;
+        [emenda(t1, true, fino, grosso), emenda(trechos[0], false, fino, grosso)].forEach(function (e, n) {
+          var id = 'bl-fio-grad-' + n;
+          var g = el('linearGradient', Object.assign({ id: id, gradientUnits: 'userSpaceOnUse' }, e.eixo));
+          el('stop', { 'class': 'bl-fio-cor-arte', offset: 0.12 }, g);
+          el('stop', { 'class': 'bl-fio-cor-fio', offset: 1 }, g);
+          el('path', { 'class': 'bl-fio-emenda', d: e.d, fill: 'url(#' + id + ')' });
+        });
+      }
       var urls = [principal.getAttribute('href')].concat(itens.map(function (i) { return i.url; }));
       [t1].concat(trechos.slice(0, itens.length)).forEach(function (d, k) {
         var a = el('a', { href: urls[k], tabindex: -1 });

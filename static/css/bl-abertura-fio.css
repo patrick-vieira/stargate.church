@@ -1,5 +1,5 @@
 /* bl: abertura com um fio. Cores, fontes, espessura e tempo nas variáveis. */
-.bl-fio{--bl-fundo:#090E22;--bl-tinta:#F7F0DC;--bl-tinta-2:#DAD5C6;--bl-tinta-3:#B3B9D6;--bl-fio:#EDBE5C;--bl-espessura:2.6px;--bl-tempo:.6s;--bl-serifa:'Cormorant Garamond',Georgia,serif;--bl-sem:'Jost',system-ui,sans-serif;--bl-peso:600;--bl-titulo:clamp(2.5rem,4.2vw,3.7rem);
+.bl-fio{--bl-fundo:#090E22;--bl-tinta:#F7F0DC;--bl-tinta-2:#DAD5C6;--bl-tinta-3:#B3B9D6;--bl-fio:#EDBE5C;--bl-fio-arte:#EEC362;--bl-espessura:2.6px;--bl-tempo:.6s;--bl-serifa:'Cormorant Garamond',Georgia,serif;--bl-sem:'Jost',system-ui,sans-serif;--bl-peso:600;--bl-titulo:clamp(2.5rem,4.2vw,3.7rem);
  container-type:inline-size;position:relative;overflow:hidden;background:var(--bl-fundo);color:var(--bl-tinta);font:400 1.0625rem/1.6 var(--bl-sem)}
 .bl-fio *{box-sizing:border-box}
 .bl-fio :is(h1,h2,p,ul,li){margin:0;padding:0}
@@ -30,7 +30,8 @@
 .bl-fio .bl-fio-pend h2{font-size:1.55rem;line-height:1.1;letter-spacing:0;margin-top:6px}
 .bl-fio-traco{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
 .bl-fio-linha{fill:none;stroke:var(--bl-fio);stroke-width:var(--bl-espessura);stroke-linecap:round;stroke-linejoin:round}
-.bl-fio-emenda{fill:var(--bl-fio)}
+.bl-fio-cor-arte{stop-color:var(--bl-fio-arte)}
+.bl-fio-cor-fio{stop-color:var(--bl-fio)}
 .bl-fio-toque{fill:none;stroke:transparent;stroke-width:44px;pointer-events:stroke;cursor:pointer}
 @container (max-width:760px){
  .bl-fio-topo{display:block}

@@ -73,7 +73,7 @@ ARTES = (
             entra="0 361 25 343",
             sai="800 368.3 794 365.3",
             entrada=398,
-            espessura=8,
+            espessura=9,
         ),
     ),
     ArtePropria(
