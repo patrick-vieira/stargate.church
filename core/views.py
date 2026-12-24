@@ -120,6 +120,11 @@ def lab_spike(request):
     return render(request, "core/lab_spike.html")
 
 
+def lab_sonda_um(request):
+    """Prova do STAR-187: a sonda Hera para mexer (laboratório)."""
+    return render(request, "core/lab_sonda_um.html")
+
+
 def _midia(post, serie, episodio):
     """Mídia embutida da página: vídeo/áudio do episódio, ou trailer no hub."""
     if episodio is not None and episodio.tem_midia:

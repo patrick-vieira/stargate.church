@@ -1,0 +1,61 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A sonda Hera, de perto — Stargate</title>
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/fontes.css' %}">
+<link rel="stylesheet" href="{% static 'lab/sonda-um/sonda.css' %}">
+</head>
+<body>
+<main>
+  <header>
+    <p class="sobrolho">Laboratório · Sonda Hera · ESA</p>
+    <h1>A sonda Hera, de perto</h1>
+    <p>Gire a sonda, siga o fio dourado e abra os três pontos.</p>
+  </header>
+
+  <figure>
+    <div class="palco" data-palco data-cena="{% static 'lab/sonda-um/cena.js' %}" tabindex="0" role="group" aria-label="Maquete da sonda Hera. Use as setas do teclado para girar.">
+      <img src="{% static 'lab/sonda-um/sonda.webp' %}" alt="Maquete de papel da sonda Hera: um corpo em caixa, a antena redonda e duas asas solares.">
+      <canvas aria-hidden="true"></canvas>
+      <svg data-fio aria-hidden="true"><path class="fio"/><path class="fio fio--andado"/></svg>
+      <button type="button" class="ponto atras" data-ponto="antena" aria-expanded="false" aria-label="Antena grande"><span>1</span></button>
+      <button type="button" class="ponto atras" data-ponto="instrumentos" aria-expanded="false" aria-label="Câmeras e laser"><span>2</span></button>
+      <button type="button" class="ponto atras" data-ponto="asas" aria-expanded="false" aria-label="Asas solares"><span>3</span></button>
+      <div class="cartao" data-cartao role="dialog" aria-labelledby="cartao-titulo" hidden>
+        <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+        <div data-cartao-corpo></div>
+        <button type="button" class="seguir" data-proximo>Seguir o fio: <span></span> →</button>
+      </div>
+    </div>
+    <figcaption>Maquete ilustrativa. As pedras em volta são desenho, não registro.</figcaption>
+  </figure>
+
+  <ol>
+    <li id="ponto-antena">
+      <h2>Antena grande</h2>
+      <p>É a principal ligação com a Terra. O prato mede 1,13 metro. O sinal dela também ajuda a calcular a massa do asteroide.</p>
+      <p class="fonte">Fonte: <a href="https://www.esa.int/articles/hera-media-kit" rel="noopener">ESA, Hera Media Kit, novembro de 2026</a></p>
+      <button type="button" data-ver="antena" hidden>Ver na sonda</button>
+    </li>
+    <li id="ponto-instrumentos">
+      <h2>Câmeras e laser</h2>
+      <p>Os instrumentos ficam aqui em cima. Há câmeras, uma câmera de calor do Japão e um laser que mede a distância até o asteroide.</p>
+      <p class="fonte">Fonte: <a href="https://www.esa.int/articles/hera-media-kit" rel="noopener">ESA, Hera Media Kit, novembro de 2026</a></p>
+      <button type="button" data-ver="instrumentos" hidden>Ver na sonda</button>
+    </li>
+    <li id="ponto-asas">
+      <h2>Asas solares</h2>
+      <p>São elas que alimentam a Hera. Cada asa tem 5 metros e três painéis. Juntas, somam mais de 1.600 células solares.</p>
+      <p class="fonte">Fonte: <a href="https://www.esa.int/articles/hera-media-kit" rel="noopener">ESA, Hera Media Kit, novembro de 2026</a></p>
+      <button type="button" data-ver="asas" hidden>Ver na sonda</button>
+    </li>
+  </ol>
+</main>
+<script type="importmap">{"imports": {"three": "{% static 'lab/vendor/three-0.160.0.module.js' %}"}}</script>
+<script src="{% static 'lab/sonda-um/arranque.js' %}" defer></script>
+</body>
+</html>
