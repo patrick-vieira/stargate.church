@@ -389,7 +389,7 @@ html[data-envelope=base][data-estilo="3"] .sg-alto {
   flex-direction: column;
 }
 html[data-envelope=base][data-estilo="3"] .sg-alto--selo {
-  --sg-alto-resto: 430px;
+  --sg-alto-resto: 455px;
 }
 html[data-envelope=base][data-estilo="3"] .sg-alto > :is(.sg-art-img, .sg-art-hero) {
   align-self: center;
@@ -397,10 +397,13 @@ html[data-envelope=base][data-estilo="3"] .sg-alto > :is(.sg-art-img, .sg-art-he
 }
 html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-img {
   order: -1;
-  margin-block: var(--sg-s3) var(--sg-s4);
+  margin-block: var(--sg-s5) var(--sg-s2);
 }
 html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-hero {
   padding-top: 0;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-hero > :is(.sg-ficcao-aviso, .sg-demo-aviso) {
+  margin-block: var(--sg-s1) var(--sg-s3);
 }
 html[data-envelope=base][data-estilo="3"] .sg-alto :is(.sg-art-img, .sg-card) .sg-art {
   aspect-ratio: 800 / 534;
