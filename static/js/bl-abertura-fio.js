@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var PADRAO = { entra: [0, 370, 25, 370], sai: [800, 370, 775, 370] };
+  var ALTURA_PENDURADA = 100; /* perto do alto: a capa fica pendurada */
+  var ARCO = 30; /* quanto o fio sobe entre uma capa e a seguinte */
   var ALTURA_MINIATURA = 267; /* meio da capa, em 534 */
   var NS = 'http://www.w3.org/2000/svg';
   var menos = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,18 +26,20 @@
     if (!t) {
       return ['M' + S.x + ',' + S.y + ' C' + (S.x + 56) + ',' + (S.y + 56 * S.m) + ' ' + (S.x + 50) + ',' + (base + 40) + ' ' + fim + ',' + (base + 52)];
     }
-    d.push('M' + S.x + ',' + S.y + ' C' + (S.x + 56) + ',' + (S.y + 56 * S.m) + ' ' + (S.x + 50) + ',' + (base + 36) + ' ' + (S.x - 130) + ',' + (base + 52) +
-      ' C' + (S.x - 300) + ',' + (base + 68) + ' ' + (t.x + 220) + ',' + (base + 44) + ' ' + (t.x + 60) + ',' + (base + 52) +
-      ' C' + (t.x - 44) + ',' + (base + 60) + ' ' + (t.x - 44) + ',' + t.e + ' ' + t.x + ',' + t.e);
+    /* varre por cima das capas e se enrola para entrar na primeira pela borda esquerda */
+    var y = base + 40, lado = t.x - 28;
+    d.push('M' + S.x + ',' + S.y + ' C' + (S.x + 64) + ',' + (S.y + 64 * S.m) + ' ' + (S.x + 46) + ',' + (y - 24) + ' ' + (S.x - 110) + ',' + y +
+      ' C' + (S.x - 270) + ',' + (y + 25) + ' ' + lado + ',' + (t.y - 44) + ' ' + lado + ',' + (t.y + (t.e - t.y) * 0.5) +
+      ' C' + lado + ',' + (t.e - 4) + ' ' + (t.x - 14) + ',' + t.e + ' ' + t.x + ',' + t.e);
     itens.forEach(function (i, k) {
       var u = itens[k - 1];
       var dentro = ' C' + (i.x + i.w * 0.4) + ',' + i.e + ' ' + (i.r - i.w * 0.4) + ',' + i.s + ' ' + i.r + ',' + i.s;
       if (!u) { d[0] += dentro; return; }
       var g = (i.x - u.r) * 0.6;
-      d.push('M' + u.r + ',' + u.s + ' C' + (u.r + g) + ',' + u.s + ' ' + (i.x - g) + ',' + i.e + ' ' + i.x + ',' + i.e + dentro);
+      d.push('M' + u.r + ',' + u.s + ' C' + (u.r + g) + ',' + (u.s - ARCO) + ' ' + (i.x - g) + ',' + (i.e - ARCO) + ' ' + i.x + ',' + i.e + dentro);
     });
     var z = itens[itens.length - 1];
-    d.push('M' + z.r + ',' + z.s + ' C' + (z.r + 40) + ',' + z.s + ' ' + (fim - 20) + ',' + (z.s - 30) + ' ' + fim + ',' + (z.s - 16));
+    d.push('M' + z.r + ',' + z.s + ' C' + (z.r + 34) + ',' + (z.s - ARCO) + ' ' + (fim - 30) + ',' + (z.s + 6) + ' ' + fim + ',' + (z.s - 22));
     return d;
   }
 
@@ -111,7 +115,7 @@
       var c = rel(capaP), s = c.w / 800, entra = pontos(capaP, 'entra'), sai = pontos(capaP, 'sai');
       function inc(p) { return (p[3] - p[1]) / (p[2] - p[0]); }
       var S = { x: c.x + sai[0] * s, y: c.y + sai[1] * s, m: inc(sai) };
-      var larga = corpo.offsetWidth > 760, altura = larga ? 370 : ALTURA_MINIATURA;
+      var larga = corpo.offsetWidth > 760, altura = larga ? ALTURA_PENDURADA : ALTURA_MINIATURA;
       var itens = capas.map(function (capa) {
         var r = rel(capa), k = r.w / 800;
         r.e = r.y + pontos(capa, 'entra', altura)[1] * k;
