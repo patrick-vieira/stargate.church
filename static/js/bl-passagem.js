@@ -16,7 +16,18 @@
     } catch (e) { /* armazenamento bloqueado: segue sem passagem */ }
     return null;
   }
-  function sincronizar() { if (memoria('localStorage', PARADO)) html.classList.add('parado'); }
+  /* valor estranho no armazenamento vale como «sem passagem» */
+  function lerJson(chave) {
+    try { return JSON.parse(memoria('sessionStorage', chave) || 'null'); } catch (e) { return null; }
+  }
+  /* a página restaurada acompanha a escolha feita nas outras; com o armazenamento bloqueado, fica como está */
+  function sincronizar() {
+    var marca;
+    try { marca = !!localStorage.getItem(PARADO); } catch (e) { return; }
+    if (marca === html.classList.contains('parado')) return;
+    html.classList.toggle('parado', marca);
+    document.dispatchEvent(new CustomEvent('bl:movimento'));
+  }
   function quieto() { return menos.matches || html.classList.contains('parado'); }
 
   function limpar() {
@@ -81,7 +92,7 @@
   addEventListener('pagereveal', function (evento) {
     limpar();
     sincronizar();
-    var nota = JSON.parse(memoria('sessionStorage', NOME) || 'null');
+    var nota = lerJson(NOME);
     memoria('sessionStorage', NOME, null);
     var vt = evento.viewTransition;
     if (!vt) return;
@@ -93,7 +104,7 @@
       return assumir(vt, alto());
     }
     var capa = capaDe(nota.de);
-    if (capa && !mesmoTamanho(capa, JSON.parse(memoria('sessionStorage', TAMANHO + nota.de) || 'null'))) return;
+    if (capa && !mesmoTamanho(capa, lerJson(TAMANHO + nota.de))) return;
     assumir(vt, capa);
   });
   addEventListener('pageshow', sincronizar);

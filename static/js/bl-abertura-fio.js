@@ -12,6 +12,8 @@
   var menos = matchMedia('(prefers-reduced-motion: reduce)');
   var CHAVE = 'bl-parado';
 
+  var copias = 0;
+
   function parado(raiz) { return menos.matches || !!raiz.closest('.parado'); }
 
   /* «altura» troca a altura padrão nas capas sem linha desenhada */
@@ -107,7 +109,7 @@
     var principal = corpo.querySelector('.bl-fio-principal'), topo = corpo.querySelector('.bl-fio-topo');
     var capaP = principal.querySelector('.bl-fio-capa');
     var capas = Array.prototype.slice.call(corpo.querySelectorAll('.bl-fio-pend .bl-fio-capa'));
-    var feito = '', largura = 0;
+    var feito = '', largura = 0, copia = ++copias;
 
     function el(nome, atributos, pai) {
       var e = document.createElementNS(NS, nome);
@@ -153,7 +155,7 @@
         /* por cima das linhas, para o degradê não ter a cor cheia do fio por baixo */
         var fino = parseFloat(getComputedStyle(raiz).getPropertyValue('--bl-espessura')) || 2.6;
         [emenda(t1, true, fino, grosso), emenda(trechos[0], false, fino, grosso)].forEach(function (e, n) {
-          var id = 'bl-fio-grad-' + n;
+          var id = 'bl-fio-grad-' + copia + '-' + n;
           var g = el('linearGradient', Object.assign({ id: id, gradientUnits: 'userSpaceOnUse' }, e.eixo));
           el('stop', { 'class': 'bl-fio-cor-arte', offset: 0.12 }, g);
           el('stop', { 'class': 'bl-fio-cor-fio', offset: 1 }, g);
@@ -171,7 +173,6 @@
     function rotulo() {
       var p = document.documentElement.classList.contains('parado');
       botao.textContent = botao.getAttribute(p ? 'data-retomar' : 'data-parar');
-      botao.setAttribute('aria-pressed', p);
     }
     botao.addEventListener('click', function () {
       var p = document.documentElement.classList.toggle('parado');

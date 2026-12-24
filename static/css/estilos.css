@@ -182,7 +182,8 @@ html[data-envelope=base][data-estilo="3"] .fx i:nth-child(3) {
 }
 
 /* «Parar movimento» vale para a página toda (STAR-184). */
-html.parado[data-envelope=base][data-estilo="3"] .fx i {
+html.parado[data-envelope=base][data-estilo="3"] .fx i,
+html.parado[data-envelope=base][data-estilo="5"] .ticker span {
   animation: none;
 }
 
