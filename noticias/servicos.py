@@ -5,7 +5,7 @@ from html import unescape
 from html.parser import HTMLParser
 
 from django.core.paginator import Paginator
-from django.db.models import Exists, F, OuterRef
+from django.db.models import Case, Exists, F, OuterRef, Q, When
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
@@ -13,7 +13,7 @@ from django.utils.text import slugify
 
 from core import seo
 
-from .arte import arte_do_artigo
+from .arte import ARTES, arte_do_artigo
 from .artes_internas import inserir_artes
 from .models import Artigo, NumeroDestaque, Tema
 from .templatetags.realce import sem_realce
@@ -108,17 +108,26 @@ def futuro_hoje(manchete_atual, limite=TOTAL_FUTURO_HOJE):
 def abertura_do_dia():
     """A manchete e as três seguintes, para a abertura da página inicial.
 
-    Mesma regra de `manchete()` e `futuro_hoje()`; a manchete sai numa consulta
-    só (destaque primeiro, depois a data), sem a segunda quando não há destaque.
+    A manchete é notícia real (nem demonstração nem ficção). Ganha a que tem arte
+    própria, destaque primeiro e depois a data; sem nenhuma com arte, a mais
+    recente. As seguintes são as mais recentes, sem demonstração.
     """
+    com_arte = ~Q(imagem_url="") | Q(slug__in=[arte.slug for arte in ARTES])
     atual = (
-        artigos_publicados()
-        .order_by("-destaque", F("publicado_em").desc(nulls_last=True), "-pk")
+        artigos_indexaveis()
+        .filter(ficcao=False)
+        .order_by(
+            Case(When(com_arte, then=0), default=1),
+            Case(When(com_arte, then="destaque"), default=False).desc(),
+            F("publicado_em").desc(nulls_last=True),
+            "-pk",
+        )
         .first()
     )
     if atual is None:
         return []
-    return [atual, *futuro_hoje(atual, TOTAL_SEGUINTES_ABERTURA)]
+    seguintes = artigos_indexaveis().exclude(pk=atual.pk)
+    return [atual, *seguintes[:TOTAL_SEGUINTES_ABERTURA]]
 
 
 def ultimas(excluidos, pagina, por_pagina=POR_PAGINA_ULTIMAS):

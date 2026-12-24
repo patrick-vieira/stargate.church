@@ -10,6 +10,8 @@ from django.utils import timezone
 from noticias.arte import ARTES
 from noticias.models import Artigo, Autor, Tema
 
+CAPA = "https://example.org/capa.jpg"
+
 
 class _Base(TestCase):
     def setUp(self):
@@ -54,7 +56,7 @@ def _titulos(html):
 
 class QuantidadeTests(_Base):
     def test_manchete_primeiro_e_tres_seguintes_na_ordem_do_site(self):
-        manchete = self.noticia("manchete", 10, destaque=True)
+        manchete = self.noticia("manchete", 10, destaque=True, imagem_url=CAPA)
         antiga = self.noticia("terceira", 3)
         nova = self.noticia("primeira", 1)
         meio = self.noticia("segunda", 2)
@@ -106,16 +108,67 @@ class CapaESeloTests(_Base):
         self.assertNotIn("<img", html)
         self.assertEqual(html.count('aria-label="Ilustração abstrata do tema ia"'), 2)
 
-    def test_selo_de_ficcao_e_de_demonstracao(self):
-        self.noticia("conto", 1, ficcao=True)
-        self.noticia("exemplo", 2, demonstracao=True)
-        self.noticia("real", 3)
+    def test_ficcao_entra_entre_as_tres_com_selo_e_demonstracao_nao(self):
+        conto = self.noticia("conto", 1, ficcao=True, destaque=True, imagem_url=CAPA)
+        exemplo = self.noticia("exemplo", 2, demonstracao=True)
+        real = self.noticia("real", 3)
 
         html = self.abertura()
 
         self.assertEqual(
-            re.findall(r'<span class="bl-fio-selo">([^<]+)</span>', html),
-            ["FICÇÃO", "DEMONSTRAÇÃO"],
+            [url for _, url, _ in _titulos(html)],
+            [real.get_absolute_url(), conto.get_absolute_url()],
+        )
+        self.assertNotIn(exemplo.get_absolute_url(), html)
+        self.assertEqual(
+            re.findall(r'<span class="bl-fio-selo">([^<]+)</span>', html), ["FICÇÃO"]
+        )
+
+
+class ManchetesTests(_Base):
+    def manchete(self):
+        return _titulos(self.abertura())[0][1]
+
+    def test_demonstracao_em_destaque_nao_abre_a_pagina(self):
+        self.noticia("exemplo", 1, demonstracao=True, destaque=True, imagem_url=CAPA)
+        real = self.noticia("real", 5, imagem_url=CAPA)
+
+        self.assertEqual(self.manchete(), real.get_absolute_url())
+
+    def test_real_com_arte_vence_a_mais_recente_e_o_destaque_sem_arte(self):
+        self.noticia("sem-arte", 1, destaque=True)
+        com_arte = self.noticia(ARTES[0].slug, 30)
+
+        self.assertEqual(self.manchete(), com_arte.get_absolute_url())
+
+    def test_entre_as_com_arte_vem_o_destaque_e_depois_a_data(self):
+        self.noticia("nova", 1, imagem_url=CAPA)
+        destaque = self.noticia("destacada", 9, destaque=True, imagem_url=CAPA)
+
+        self.assertEqual(self.manchete(), destaque.get_absolute_url())
+
+        destaque.destaque = False
+        destaque.save()
+        self.assertTrue(self.manchete().endswith("/nova/"))
+
+    def test_sem_arte_vale_a_real_mais_recente_mesmo_sem_destaque(self):
+        self.noticia("antiga", 9, destaque=True)
+        nova = self.noticia("nova", 1)
+
+        self.assertEqual(self.manchete(), nova.get_absolute_url())
+
+    def test_so_demonstracao_nao_mostra_abertura(self):
+        self.noticia("exemplo", 1, demonstracao=True, imagem_url=CAPA)
+
+        self.assertNotIn('class="bl-fio', self.pagina())
+
+
+class TituloDaAbaTests(_Base):
+    def test_aba_leva_o_nome_do_stargate(self):
+        self.assertIn(
+            "<title>Stargate — Notícias de tecnologia, ciência e futuro, "
+            "com otimismo e fontes</title>",
+            self.pagina(),
         )
 
     def test_capa_sem_fio_abre_e_fica_na_borda_lateral_padrao(self):
