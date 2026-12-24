@@ -67,7 +67,7 @@ class NewsletterSemPromessaTests(TestCase):
     def test_formulario_diz_antes_de_enviar_que_ainda_nao_ha_envio(self):
         r = self.client.get(reverse("noticias:home"))
         texto = _visivel(r.content.decode())
-        self.assertIn("A newsletter ainda não começou.", texto)
+        self.assertIn("A primeira edição está a caminho.", texto)
         self.assertIn("Quer saber quando sair a primeira edição?", texto)
         self.assertIn("Ainda não enviamos e-mails", texto)
 
