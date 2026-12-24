@@ -22,10 +22,21 @@
 .pg-cab {
   padding-block: var(--sg-s7) var(--sg-s5);
 }
-.pg-cab h1 {
+.pg-cab :is(h1, h2) {
   font: 600 var(--sg-fs-h1)/var(--sg-lh-titulo) var(--sg-serif);
   letter-spacing: -.025em;
   margin: 1rem 0 1.2rem;
+}
+
+.pg-cab__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.6rem;
+}
+/* o texto e os botões já apresentam as séries: sem segundo título, sem vão */
+html[data-envelope=base] main .sg-sec.pg-series-sec {
+  padding-top: var(--sg-s5);
 }
 
 .sg-cab .sg-acoes {
@@ -181,6 +192,12 @@ html[data-envelope=base][data-estilo="3"] .fx i:nth-child(3) {
   }
 }
 
+/* «Parar movimento» vale para a página toda (STAR-184). */
+html.parado[data-envelope=base][data-estilo="3"] .fx i,
+html.parado[data-envelope=base][data-estilo="5"] .ticker span {
+  animation: none;
+}
+
 html[data-envelope=base][data-estilo="3"] .sg-topo {
   border-bottom: 1px solid var(--sg-linha);
   color: var(--sg-tinta-3);
@@ -332,7 +349,7 @@ html[data-envelope=base][data-estilo="3"] .sg-manchete > a::after {
   transform: rotate(-12deg) scaleY(.82);
 }
 
-html[data-envelope=base][data-estilo="3"] :is(.sg-manchete h1, .pg-cab h1) {
+html[data-envelope=base][data-estilo="3"] :is(.sg-manchete h1, .pg-cab h1, .pg-cab h2) {
   font-weight: 500;
   letter-spacing: -.01em;
   font-variation-settings: normal;
@@ -374,6 +391,39 @@ html[data-envelope=base][data-estilo="3"] .sg-art::after {
 }
 html[data-envelope=base][data-estilo="3"] :is(.sg-art--32, .sg-art--hero, .sg-art--wide) {
   aspect-ratio: 1;
+}
+
+/* Notícia sem peça: a arte no alto, retangular, onde a passagem «a capa cresce» termina.
+   A largura também cede à altura da tela, para o título aparecer na primeira. */
+html[data-envelope=base][data-estilo="3"] .sg-alto {
+  --sg-alto: min(100%, 808px, max(300px, (100svh - var(--sg-alto-resto, 380px)) * 800 / 534));
+  display: flex;
+  flex-direction: column;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto--selo {
+  --sg-alto-resto: 455px;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > :is(.sg-art-img, .sg-art-hero) {
+  align-self: center;
+  width: var(--sg-alto);
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-img {
+  order: -1;
+  margin-block: var(--sg-s5) var(--sg-s2);
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-hero {
+  padding-top: 0;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto > .sg-art-hero > :is(.sg-ficcao-aviso, .sg-demo-aviso) {
+  margin-block: var(--sg-s1) var(--sg-s3);
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto :is(.sg-art-img, .sg-card) .sg-art {
+  aspect-ratio: 800 / 534;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-envelope=base][data-estilo="3"] .sg-alto :is(.sg-art-img, .sg-card) .sg-art::after {
+  display: none;
 }
 
 html[data-envelope=base][data-estilo="3"] .sg-sec {
@@ -432,7 +482,7 @@ html[data-envelope=base][data-estilo="3"] .sg-card:hover .sg-art {
   transform: scale(1.04);
   box-shadow: 0 0 70px rgba(143, 168, 255, .4);
 }
-html[data-envelope=base][data-estilo="3"] .sg-card h3 {
+html[data-envelope=base][data-estilo="3"] .sg-card :is(h2, h3) {
   font-weight: 600;
   color: var(--sg-tinta);
 }
@@ -852,7 +902,7 @@ html[data-envelope=base][data-estilo="5"] .sg-manchete > div:first-child {
   padding: var(--sg-s6) var(--sg-s6) var(--sg-s6) 0;
   border-right: 3px solid #000;
 }
-html[data-envelope=base][data-estilo="5"] :is(.sg-manchete h1, .pg-cab h1) {
+html[data-envelope=base][data-estilo="5"] :is(.sg-manchete h1, .pg-cab h1, .pg-cab h2) {
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: -.035em;
@@ -956,13 +1006,13 @@ html[data-envelope=base][data-estilo="5"] .sg-grade > .sg-card:nth-child(3n+2) {
 html[data-envelope=base][data-estilo="5"] .sg-grade > .sg-card:nth-child(3n) {
   background: #E3E6FF;
 }
-html[data-envelope=base][data-estilo="5"] .sg-card h3 {
+html[data-envelope=base][data-estilo="5"] .sg-card :is(h2, h3) {
   font: 400 1.45rem/1 var(--sg-serif);
   text-transform: uppercase;
   letter-spacing: -.015em;
   color: #000;
 }
-html[data-envelope=base][data-estilo="5"] .sg-card:hover h3 {
+html[data-envelope=base][data-estilo="5"] .sg-card:hover :is(h2, h3) {
   text-decoration: underline;
   text-decoration-thickness: 4px;
   text-decoration-color: #FF4FA3;
@@ -1281,6 +1331,22 @@ html[data-envelope=base][data-estilo="5"] .sg-estilos a[aria-current] {
   background: #FFE53B;
 }
 
+/* STAR-184: a faixa mora no rodapé e herda o fundo dele. */
+html[data-envelope=base] .sg-rodape .sg-estilos {
+  margin-top: var(--sg-s4);
+  padding-bottom: 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--sg-linha);
+  background: transparent;
+}
+html[data-envelope=base][data-estilo="5"] .sg-rodape .sg-estilos {
+  border-top-color: #fff;
+  color: #fff;
+}
+html[data-envelope=base][data-estilo="5"] .sg-rodape .sg-estilos :focus-visible {
+  outline-color: #FFE53B;
+}
+
 /* STAR-124: a peça interativa (e a arte que a substitui) fica 16:9 e sem recorte
    nem filtro em todos os estilos, para não cortar a legenda e os controles. */
 html[data-envelope=base] .sg-art.sg-art--peca {
@@ -1290,4 +1356,17 @@ html[data-envelope=base] .sg-art.sg-art--peca {
 }
 html[data-envelope=base] .sg-art.sg-art--peca::after {
   content: none;
+}
+
+/* Com a abertura na página, o título das séries é h2: mesma cor do céu que o h1. */
+.luz-ceu .pg-cab h2 {
+  color: var(--ceu-tx);
+}
+/* Botões no céu: 44 px em qualquer estilo; na madrugada e à noite, letra e borda claras. */
+.luz-ceu .pg-cab__acoes .sg-btn {
+  min-height: 44px;
+}
+:where(.luz-ceu[data-fase=madrugada], .luz-ceu[data-fase=noite]) .pg-cab__acoes .sg-btn {
+  color: var(--ceu-tx);
+  border-color: var(--ceu-ac);
 }

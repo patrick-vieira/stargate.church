@@ -7,6 +7,7 @@ from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 
+from core.models import Serie
 from noticias import arte
 from noticias.arte import ArtePropria
 
@@ -34,7 +35,7 @@ def largura_webp(caminho):
 class CatalogoTests(TestCase):
     def test_toda_capa_tem_as_duas_versoes_com_a_largura_certa(self):
         pasta = settings.BASE_DIR / "static"
-        for item in arte.ARTES:
+        for item in arte.ARTES + arte.ARTES_SERIES:
             with self.subTest(slug=item.slug):
                 self.assertEqual(largura_webp(pasta / item.caminho), arte.LARGURA_ARTE)
                 self.assertEqual(
@@ -43,7 +44,7 @@ class CatalogoTests(TestCase):
                 )
 
     def test_todo_item_tem_arquivo_alt_e_origem(self):
-        for item in arte.ARTES:
+        for item in arte.ARTES + arte.ARTES_SERIES:
             with self.subTest(slug=item.slug):
                 self.assertTrue((settings.BASE_DIR / "static" / item.caminho).is_file())
                 self.assertTrue(item.alt.strip())
@@ -170,3 +171,16 @@ class SizesCartaoTests(TestCase):
 
         for sizes in (SIZES_CARTAO, SIZES_CARTAO_LARGO):
             self.assertTrue(sizes.startswith("(max-width: 640px) 260px"))
+
+
+class ArteDaSerieTests(TestCase):
+    def test_arte_do_slug_vale_so_sem_capa_no_banco(self):
+        serie = Serie(slug=arte.ARTES_SERIES[0].slug, capa="")
+        self.assertIn(f"/series/{serie.slug}", arte.arte_da_serie(serie)["url"])
+        self.assertTrue(arte.arte_da_serie(serie)["alt"])
+        serie.capa = "img/outra.webp"
+        self.assertEqual(arte.arte_da_serie(serie)["url"], "")
+
+    def test_serie_sem_arte_no_catalogo_fica_como_estava(self):
+        serie = Serie(slug="sem-arte", capa="")
+        self.assertEqual(arte.arte_da_serie(serie)["url"], "")

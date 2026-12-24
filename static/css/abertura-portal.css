@@ -1,0 +1,7 @@
+/* Liga as variáveis do bloco bl-fio ao estilo escolhido no portal. */
+html[data-envelope=base] .bl-fio{--bl-fundo:var(--sg-creme);--bl-tinta:var(--sg-tinta);--bl-tinta-2:var(--sg-tinta-2);--bl-tinta-3:var(--sg-tinta-3);--bl-fio:#9A6B12;--bl-serifa:var(--sg-serif);--bl-sem:var(--sg-sans)}
+html[data-envelope=base][data-estilo="3"] .bl-fio{--bl-fio:#EDBE5C}
+html[data-envelope=base][data-estilo="5"] .bl-fio{--bl-peso:400;--bl-titulo:clamp(2rem,3.2vw,2.9rem)}
+html[data-envelope=base] .bl-fio .bl-fio-capa .sg-art{border:0;border-radius:0;box-shadow:none;aspect-ratio:auto}
+/* em tela larga, a manchete não cola na linha do cabeçalho */
+@media (min-width:761px){html[data-envelope=base] .bl-fio .bl-fio-corpo{padding-top:28px}}

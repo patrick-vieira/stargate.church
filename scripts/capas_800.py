@@ -23,20 +23,22 @@ LARGURA_PEQUENA = 800
 QUALIDADE_PADRAO = 85
 
 
-def _caminhos(slug):
-    pasta = RAIZ / "static" / "img" / "noticias"
+def _caminhos(capa):
+    subpasta, slug = capa
+    pasta = RAIZ / "static" / "img" / subpasta
     return pasta / f"{slug}.webp", pasta / f"{slug}-{LARGURA_PEQUENA}.webp"
 
 
 def _slugs():
     """Slugs do catálogo, lidos de noticias/arte.py sem importar o Django."""
     arvore = ast.parse((RAIZ / "noticias" / "arte.py").read_text(encoding="utf-8"))
+    pastas = {"ArtePropria": "noticias", "ArteSerie": "series"}
     slugs = []
     for no in ast.walk(arvore):
-        if isinstance(no, ast.Call) and getattr(no.func, "id", "") == "ArtePropria":
+        if isinstance(no, ast.Call) and getattr(no.func, "id", "") in pastas:
             for palavra in no.keywords:
                 if palavra.arg == "slug":
-                    slugs.append(ast.literal_eval(palavra.value))
+                    slugs.append((pastas[no.func.id], ast.literal_eval(palavra.value)))
     return slugs
 
 
@@ -49,8 +51,9 @@ def _largura(caminho):
 
 def verificar(slugs):
     problemas = []
-    for slug in slugs:
-        grande, pequena = _caminhos(slug)
+    for capa in slugs:
+        slug = capa[1]
+        grande, pequena = _caminhos(capa)
         if not grande.is_file():
             problemas.append(f"{slug}: falta a de {LARGURA_GRANDE} px")
         elif _largura(grande) != LARGURA_GRANDE:
@@ -64,10 +67,11 @@ def verificar(slugs):
     return problemas
 
 
-def gerar(slug, qualidade, forcar):
+def gerar(capa, qualidade, forcar):
     from PIL import Image
 
-    grande, pequena = _caminhos(slug)
+    slug = capa[1]
+    grande, pequena = _caminhos(capa)
     if (
         pequena.is_file()
         and not forcar

@@ -2,7 +2,7 @@
 
 1. O cabeçalho não tem vão branco: sem a nav (≤ 1024 px), a marca preta
    estica até ao ☰, que encosta à direita sem margem.
-2. «NOTÍCIAS →» fica numa linha: o rótulo e a seta estão no mesmo <a> e o
+2. «TODAS AS NOTÍCIAS →» fica numa linha: o rótulo e a seta estão no mesmo <a> e o
    CSS do estilo 5 proíbe a quebra dentro dele (o cabeçalho da secção
    embrulha e o rótulo desce inteiro quando não cabe ao lado do título).
 
@@ -35,9 +35,9 @@ class BlocoA390Tests(TestCase):
         self.regras = _regras(ESTILOS_CSS.read_text())
 
     def test_rotulo_e_seta_no_mesmo_link(self):
-        html = self.client.get("/", {"estilo": "5"}).content.decode()
+        html = self.client.get("/noticias/", {"estilo": "5"}).content.decode()
         self.assertRegex(
-            html, r'class="sg-sec__cab"><h2>[^<]*</h2><a [^>]*>Notícias →</a>'
+            html, r'class="sg-sec__cab"><h2>[^<]*</h2><a [^>]*>Todas as notícias →</a>'
         )
 
     def test_css_nao_quebra_o_rotulo_da_secao_no_estilo_5(self):

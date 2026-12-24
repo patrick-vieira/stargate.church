@@ -13,6 +13,8 @@ Como acrescentar uma arte:
   `static/img/internas/` e inclua uma linha em ARTES_INTERNAS;
 - gerada: ponha `<slug>-<n>.webp` (3:2) na mesma pasta e inclua uma linha com
   `gerada=Medida(largura, altura)`; a legenda ganha «Ilustração gerada por IA»;
+- cena que responde ao toque: uma classe própria com o mesmo contrato
+  (`CenaLetra`, em `cena_letra.py`);
 - tirar do ar: apague a linha.
 
 `ancoras` aceita várias frases: vale a primeira que aparecer uma única vez.
@@ -27,6 +29,7 @@ from django.templatetags.static import static
 from django.utils.html import format_html
 
 from .arte import LEGENDA_ARTE_IA
+from .cena_letra import CenaLetra
 
 PASTA_INTERNAS = "img/internas"
 # A versão larga entra a partir desta largura de tela, em px.
@@ -98,6 +101,12 @@ class ArteInterna:
 
 
 ARTES_INTERNAS = (
+    # STAR-184: a cena «a letra trocada», que não é imagem (ver cena_letra.py).
+    CenaLetra(
+        slug="alphagenome-2-le-o-dna-celula-a-celula",
+        n=3,
+        ancoras=("a acessibilidade da cromatina e a metilação do DNA.",),
+    ),
     ArteInterna(
         slug="europa-clipper-passa-rente-a-terra-a-caminho-de-jupiter",
         n=1,

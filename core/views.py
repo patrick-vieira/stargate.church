@@ -14,6 +14,7 @@ from leitores.tecto import exige_tecto
 from . import placar, seo
 from .imersivo import destinos_hub, libs_opcionais
 from .models import Ato, Episodio, PostImersivo, Serie, VotoPlacar
+from .servicos.abertura import montar_abertura
 from .servicos.percurso import episodios_disponiveis, percurso
 
 # Efeito de página inteira → template próprio (STAR-41, STAR-42).
@@ -45,7 +46,7 @@ ERA_NARRADOR = {
 
 
 def home(request):
-    """Portal das séries (STAR-58); as notícias vivem em /noticias/."""
+    """Abertura do dia (STAR-184) sobre o portal das séries (STAR-58)."""
     episodios = Episodio.objects.filter(
         publicado=True, post__publicado=True
     ).select_related("post", "serie")
@@ -62,12 +63,23 @@ def home(request):
         serie.percurso_publico = episodios_disponiveis(
             serie, serie.episodios_publicados
         )
-    return render(request, "core/portal.html", {"series": series})
+    return render(
+        request,
+        "core/portal.html",
+        {
+            "series": series,
+            "primeira_serie": next(
+                (s for s in series if s.hub and s.hub.publicado), None
+            ),
+            "abertura": montar_abertura(),
+        },
+    )
 
 
 def series(request):
-    """/series/ não tem página própria: o índice das séries é a secção
-    «Todas as séries» do portal (301, para quem apaga o caminho de um episódio)."""
+    """/series/ não tem página própria: o índice das séries é a seção
+    «As séries do Stargate» do portal (301, para quem apaga o caminho de um
+    episódio)."""
     return redirect(reverse("core:home") + "#series", permanent=True)
 
 

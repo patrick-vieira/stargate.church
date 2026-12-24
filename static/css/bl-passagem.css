@@ -1,0 +1,18 @@
+/* bl: a passagem «a capa cresce», entre duas páginas (View Transitions entre documentos).
+   Só a capa que viaja recebe o nome, pelo bl-passagem.js. Tempo e curva nas variáveis. */
+:root{--bl-passagem-tempo:.52s;--bl-passagem-curva:cubic-bezier(.4,0,.2,1)}
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+/* o que cede a vez à capa não viaja sozinho */
+html.bl-passagem-indo [data-bl-passagem-cede]{view-transition-name:none!important}
+::view-transition-group(bl-passagem){animation-duration:var(--bl-passagem-tempo);animation-timing-function:var(--bl-passagem-curva)}
+/* a arte enche a moldura com corte, sem esticar; a de saída fica por baixo até o fim, para nada sumir no meio */
+::view-transition-old(bl-passagem),::view-transition-new(bl-passagem){width:100%;height:100%;object-fit:cover;overflow:hidden;mix-blend-mode:normal}
+::view-transition-old(bl-passagem){animation:none}
+::view-transition-new(bl-passagem){animation:bl-passagem-surge var(--bl-passagem-tempo) both}
+::view-transition-old(bl-passagem):only-child{animation:bl-passagem-some var(--bl-passagem-tempo) both}
+/* o resto da página: a antiga fica esmaecida atrás da arte até depois do meio; então entra a nova */
+:root:active-view-transition-type(bl-passagem)::view-transition-old(root){animation:bl-passagem-some calc(var(--bl-passagem-tempo) * .8) ease-out both}
+:root:active-view-transition-type(bl-passagem)::view-transition-new(root){animation:bl-passagem-surge calc(var(--bl-passagem-tempo) / 2) calc(var(--bl-passagem-tempo) / 2) ease-out both}
+@keyframes bl-passagem-surge{from{opacity:0}to{opacity:1}}
+@keyframes bl-passagem-some{from{opacity:1}to{opacity:0}}

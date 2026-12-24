@@ -1,0 +1,43 @@
+/* bl-letra · fita dupla com pares de letras que se trocam. Trocar a marca = trocar estes valores.
+   Os parágrafos levam «figure.bl-letra» para o texto da página em volta não mudar as margens. */
+:where(.bl-letra){--bl-fundo:#4F6650;--bl-tinta:#F7F0DC;--bl-papel:#F4E6BD;--bl-papel-tinta:#14261b;--bl-fio:#EDBE5C;--bl-fio-sombra:#B8892F;--bl-fio-esp:12;--bl-a:#1F5234;--bl-b:#F4E6BD;--bl-troca:#C4361F;--bl-troca-tinta:#FFF6DC;--bl-serif:Georgia,serif;--bl-sans:system-ui,sans-serif;--bl-tempo:350ms}
+.bl-letra{display:flow-root;position:relative;isolation:isolate;max-width:600px;margin:36px auto;padding:0 12px 18px;border-radius:4px 7px 5px 6px;background:var(--bl-fundo);color:var(--bl-tinta);font:400 1rem/1.5 var(--bl-sans)}
+.bl-letra *{box-sizing:border-box;margin:0;padding:0}
+.bl-letra button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.bl-letra :focus-visible{outline:3px solid var(--bl-tinta);outline-offset:3px;box-shadow:0 0 0 7px var(--bl-fundo)}
+/* grão do papel */
+.bl-letra::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E")}
+.bl-letra .bl-quadro{position:relative;margin:0 -12px}
+.bl-letra svg{display:block;width:100%;height:auto;overflow:hidden}
+.bl-degrau{stroke:var(--bl-papel);stroke-width:5;fill:none}
+.bl-barra.bl-b{fill:var(--bl-b)}.bl-barra.bl-a{fill:var(--bl-a)}.bl-barra.bl-trocada{fill:var(--bl-troca)}
+.bl-meio{stroke:var(--bl-fundo);stroke-width:3}
+.bl-fita{fill:none;stroke:var(--bl-fio);stroke-width:var(--bl-fio-esp);stroke-linecap:round;stroke-linejoin:round}
+.bl-fita.bl-sombra{stroke:var(--bl-fio-sombra)}
+.bl-sinal{font:600 34px var(--bl-serif);text-anchor:middle;fill:var(--bl-tinta);transform-box:fill-box}
+.bl-sinal.bl-a{fill:var(--bl-b)}.bl-sinal.bl-b{fill:var(--bl-a)}.bl-sinal.bl-trocada{fill:var(--bl-troca-tinta)}
+.bl-letra .bl-toque{position:absolute;min-width:44px;min-height:44px;border-radius:8px}
+figure.bl-letra .bl-convite{text-align:center;font:italic 600 1.45rem/1.2 var(--bl-serif);margin:2px 0 12px}
+.bl-linhas{background:var(--bl-papel);color:var(--bl-papel-tinta);padding:6px 8px;border-radius:3px 6px 4px 5px}
+.bl-linha{display:grid;grid-template-columns:minmax(72px,1.4fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center;text-align:center;min-height:38px}
+.bl-linha+.bl-linha{border-top:1px solid color-mix(in srgb,var(--bl-papel-tinta) 30%,transparent)}
+.bl-linha b{text-align:left;font-weight:500;font-size:.9rem}
+.bl-letra .bl-linha span{font:600 1.25rem/1.5 var(--bl-serif);border-radius:4px;border:2px solid transparent;margin:2px}
+.bl-letra .bl-linha span.bl-mudou{border-color:var(--bl-troca)}
+.bl-letra .bl-linha[data-bl-k="1"] span.bl-mudou{background:var(--bl-troca);color:var(--bl-troca-tinta)}
+figure.bl-letra .bl-pe{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.82rem}
+.bl-letra .bl-voltar{min-height:44px;padding:0 16px;border:1.5px solid var(--bl-tinta);border-radius:999px;font-size:.9rem}
+.bl-letra .bl-voltar[aria-disabled=true]{border-style:dashed;opacity:.7;cursor:default}
+.bl-letra figcaption{margin-top:12px;font-size:.95rem}
+.bl-vivo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bl-linha[hidden]{display:none}
+.bl-linha[hidden]+.bl-linha{border-top:0}
+.bl-letra>.bl-linhas:first-child{margin-top:18px}
+/* quadros parados (menos movimento ou «Parar movimento») */
+.bl-letra .bl-quadro+.bl-linhas{margin-top:4px}
+figure.bl-letra .bl-passos{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:.9rem}
+.bl-letra .bl-passos button{min-width:44px;min-height:44px;padding:0 16px;border:1.5px solid var(--bl-tinta);border-radius:999px}
+/* parados: reserva a altura do quadro mais alto, para «Anterior» e «Próximo» não saírem do lugar */
+.bl-letra .bl-quadro+.bl-linhas{min-height:89px}
+.bl-letra .bl-quadro~figcaption{min-height:9em}
+@media (min-width:640px){.bl-letra .bl-quadro~figcaption{min-height:4.5em}}

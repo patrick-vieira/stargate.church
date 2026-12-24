@@ -59,8 +59,8 @@ img,svg{display:block;max-width:100%}
 .sg-card{display:flex;flex-direction:column;gap:.75rem}
 .sg-card .sg-art{transition:transform .25s}
 .sg-card:hover .sg-art{transform:translateY(-3px)}
-.sg-card h3{font:600 var(--sg-fs-h3)/1.2 var(--sg-serif);letter-spacing:-.01em;margin:0}
-.sg-card:hover h3{text-decoration:underline;text-decoration-color:var(--sg-coral);text-underline-offset:4px;text-decoration-thickness:2px}
+.sg-card :is(h2,h3){font:600 var(--sg-fs-h3)/1.2 var(--sg-serif);letter-spacing:-.01em;margin:0}
+.sg-card:hover :is(h2,h3){text-decoration:underline;text-decoration-color:var(--sg-coral);text-underline-offset:4px;text-decoration-thickness:2px}
 .sg-card p{margin:0;color:var(--sg-tinta-2);font-size:1.0625rem;line-height:1.5}
 .sg-card--lat{flex-direction:row;gap:1.1rem;align-items:flex-start}
 .sg-card--lat .sg-art{width:42%;flex:none}

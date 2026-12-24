@@ -1,6 +1,6 @@
 from django import template
 
-from noticias.arte import LEGENDA_ARTE_IA, arte_do_artigo
+from noticias.arte import LEGENDA_ARTE_IA, arte_da_serie, arte_do_artigo
 
 register = template.Library()
 
@@ -9,6 +9,12 @@ register = template.Library()
 def arte_artigo(artigo):
     """A imagem que vale para o artigo (ver noticias.arte)."""
     return arte_do_artigo(artigo)
+
+
+@register.simple_tag
+def arte_serie(serie):
+    """A arte própria da série (ver noticias.arte)."""
+    return arte_da_serie(serie)
 
 
 @register.simple_tag
