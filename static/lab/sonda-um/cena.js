@@ -69,14 +69,15 @@ function criarDetritos(quantos) {
 }
 
 // A montagem vai em passos, com uma pausa entre eles, para não prender a página.
-const PERDIDA = Symbol("contexto perdido");
+const ENCERRADA = Symbol("cena encerrada");
 const pausa = () => globalThis.scheduler?.yield?.() ?? new Promise((r) => setTimeout(r, 0));
 
 export async function iniciar(palco) {
-  try { await montar(palco); } catch (erro) { if (erro !== PERDIDA) throw erro; }
+  let encerrar = () => {};
+  try { await montar(palco, (f) => { encerrar = f; }); } catch (erro) { encerrar(); if (erro !== ENCERRADA) throw erro; }
 }
 
-async function montar(palco) {
+async function montar(palco, guardarEncerrar) {
   const reduz = matchMedia("(prefers-reduced-motion: reduce)"), tela = palco.querySelector("canvas"), fio = palco.querySelector("[data-fio]");
   const quadroCena = palco.parentElement, cartao = quadroCena.querySelector("[data-cartao]"), corpoCartao = cartao.querySelector("[data-cartao-corpo]"), proximo = cartao.querySelector("[data-proximo]");
   const botoes = [...palco.querySelectorAll("[data-ponto]")], ids = botoes.map((b) => b.dataset.ponto);
@@ -86,27 +87,58 @@ async function montar(palco) {
     nome.textContent = document.querySelector(`#ponto-${b.dataset.ponto} h2`).textContent; b.append(nome);
   }
 
-  let quadro = 0, antes = 0, perdida = false, naTela = true, acordar = null;
-  tela.addEventListener("webglcontextlost", () => { perdida = true; parar(); palco.dataset.estado = "parada"; acordar?.(); });
-  // Se o palco sair de perto da tela no meio, a montagem espera ele voltar.
-  const vigia = new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela) acordar?.(); }, { rootMargin: "300px" });
-  vigia.observe(palco);
+  let quadro = 0, antes = 0, visivel = false, naTela = true, acordar = null, render, cena;
+  // Um sinal só para soltar os ouvintes; abortado, a cena acabou.
+  const fim = new AbortController(), ouvir = { signal: fim.signal }, observadores = [], texturas = [], compilacoes = [];
+  const observar = (o) => { observadores.push(o); o.observe(palco); return o; };
+  // Erro na montagem e perda do WebGL passam por aqui: ficam a imagem parada e os textos.
+  function encerrar() {
+    if (fim.signal.aborted) return;
+    fim.abort(); parar(); acordar?.();
+    for (const o of observadores) o.disconnect();
+    cartao.hidden = true; quadroCena.classList.remove("aberto"); palco.classList.remove("pegando");
+    for (const b of botoes) b.setAttribute("aria-expanded", "false");
+    for (const b of document.querySelectorAll("[data-ver]")) b.hidden = true;
+    palco.dataset.estado = "parada"; delete palco.sonda;
+    if (!render) return;
+    // compileAsync consulta os programas por temporizador: ele precisa terminar antes de soltar tudo.
+    for (const p of render.info.programs) p.isReady = () => true;
+    Promise.all(compilacoes).then(liberar);
+  }
+  function liberar() {
+    cena?.traverse((m) => {
+      if (!m.isMesh) return;
+      m.geometry.dispose();
+      for (const x of new Set([m.material, m.userData.cor, m.userData.prof])) x?.dispose();
+      if (m.isInstancedMesh) m.dispose();
+    });
+    for (const t of texturas) t.dispose();
+    render.dispose();
+    // o que não tem referência aqui (mapas de sombra) vai junto com o contexto
+    if (!render.getContext().isContextLost()) render.forceContextLoss();
+  }
+  guardarEncerrar(encerrar);
+  tela.addEventListener("webglcontextlost", encerrar, ouvir);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) parar(); else { acordar?.(); pedir(); } }, ouvir);
+  // Com o palco longe da tela ou a aba oculta, a montagem espera.
+  const vigia = observar(new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela) acordar?.(); }, { rootMargin: "300px" }));
   async function segue() {
     await pausa();
-    while (!naTela && !perdida) await new Promise((r) => { acordar = r; });
-    if (perdida) throw PERDIDA;
+    while ((!naTela || document.hidden) && !fim.signal.aborted) await new Promise((r) => { acordar = r; });
+    if (fim.signal.aborted) throw ENCERRADA;
   }
 
-  const render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: "high-performance" });
+  render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: "high-performance" });
   const niveis = [Math.min(devicePixelRatio, 2), 1.5, 1.15, .85].filter((v, i, a) => i === 0 || v < a[0]);
   let nivel = 0;
   await segue();
-  const cena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, .1, 120);
+  cena = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(28, 1, .1, 120);
   cena.add(new THREE.HemisphereLight("#8d9bd0", "#1a1420", 1.4));
   const chave = new THREE.DirectionalLight("#ffe6bd", 2.2); chave.position.set(-5, 7, 6); cena.add(chave);
 
   const uniformes = { uT: { value: 0 }, uLente: { value: new THREE.Vector3(0, 10, 1000) }, uBrilho: { value: 1 } };
   const tex = await texturaPapel(7, 512, segue);
+  texturas.push(tex);
   await segue();
   render.initTexture(tex);
   await segue();
@@ -122,7 +154,7 @@ async function montar(palco) {
   const est = { ...INICIO, vg: 0, vt: 0, alvo: null, aberto: null };
   const olhar = new THREE.Vector3(0, 0, 20), olharAlvo = new THREE.Vector3(); // onde a câmera está e para onde vai
   const cursor = { ativo: false, ndc: new THREE.Vector2() }, raio = new THREE.Raycaster();
-  let dist = 20, reserva = 0, sombraEm = [9, 9], visivel = false, soma = 0, conta = 0, sujo = true, tempo = 0;
+  let dist = 20, reserva = 0, sombraEm = [9, 9], soma = 0, conta = 0, sujo = true, tempo = 0;
 
   function medidas() {
     const w = palco.clientWidth, h = palco.clientHeight;
@@ -146,12 +178,14 @@ async function montar(palco) {
   await segue();
   // Compila antes de desenhar: os materiais da cena e os de profundidade, que só valem com um alvo ativo.
   const normais = render.compileAsync(cena, camera);
+  compilacoes.push(normais);
   await segue();
   const malhas = [], alvo = new THREE.WebGLRenderTarget(1, 1);
   nave.traverse((m) => { if (m.isMesh) malhas.push(m); });
   for (const m of malhas) m.material = m.userData.prof;
   render.setRenderTarget(alvo);
   const fundos = render.compileAsync(nave, camera, cena);
+  compilacoes.push(fundos);
   render.setRenderTarget(null);
   for (const m of malhas) m.material = m.userData.cor;
   await Promise.all([normais, fundos]);
@@ -258,20 +292,20 @@ async function montar(palco) {
     if (devolveFoco) (origemFoco?.isConnected && !origemFoco.classList.contains("atras") ? origemFoco : palco).focus({ preventScroll: true });
     pedir();
   }
-  botoes.forEach((b) => b.addEventListener("click", () => abrir(b.dataset.ponto, b)));
+  botoes.forEach((b) => b.addEventListener("click", () => abrir(b.dataset.ponto, b), ouvir));
   for (const b of document.querySelectorAll("[data-ver]")) {
     b.hidden = false;
-    b.addEventListener("click", () => { palco.scrollIntoView({ block: "center", behavior: reduz.matches ? "auto" : "smooth" }); abrir(b.dataset.ver, b); });
+    b.addEventListener("click", () => { palco.scrollIntoView({ block: "center", behavior: reduz.matches ? "auto" : "smooth" }); abrir(b.dataset.ver, b); }, ouvir);
   }
-  cartao.querySelector("[data-fechar]").addEventListener("click", () => fechar(true));
-  proximo.addEventListener("click", () => abrir(proximo.dataset.proximo, origemFoco));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(true); });
-  document.addEventListener("click", (e) => { if (!cartao.contains(e.target) && !e.target.closest("[data-ponto], [data-ver]") && !arrastou) fechar(false); });
+  cartao.querySelector("[data-fechar]").addEventListener("click", () => fechar(true), ouvir);
+  proximo.addEventListener("click", () => abrir(proximo.dataset.proximo, origemFoco), ouvir);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(true); }, ouvir);
+  document.addEventListener("click", (e) => { if (!cartao.contains(e.target) && !e.target.closest("[data-ponto], [data-ver]") && !arrastou) fechar(false); }, ouvir);
 
   // ---------- mouse, dedo e teclado ----------
   let arrasto = null, arrastou = false;
   // um arrasto anterior não pode impedir o toque fora da cena de fechar o cartão
-  document.addEventListener("pointerdown", () => { arrastou = false; }, true);
+  document.addEventListener("pointerdown", () => { arrastou = false; }, { capture: true, ...ouvir });
   const apontar = (e) => {
     const r = tela.getBoundingClientRect();
     cursor.ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
@@ -282,7 +316,7 @@ async function montar(palco) {
     if (e.target.closest("button, [data-cartao]") || e.button > 0) return;
     arrasto = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
     est.vg = est.vt = 0; est.alvo = null; apontar(e);
-  });
+  }, ouvir);
   palco.addEventListener("pointermove", (e) => {
     apontar(e);
     if (!arrasto || arrasto.id !== e.pointerId) return;
@@ -295,16 +329,16 @@ async function montar(palco) {
     est.tomba = THREE.MathUtils.clamp(est.tomba + dy * TOMBO_PX, -TOMBA_MAX, TOMBA_MAX);
     est.vg = THREE.MathUtils.clamp(dx * porPx / dt, -6, 6); est.vt = THREE.MathUtils.clamp(dy * TOMBO_PX / dt, -4, 4);
     Object.assign(arrasto, { x: e.clientX, y: e.clientY, t: e.timeStamp });
-  });
+  }, ouvir);
   const soltar = (e) => {
     if (arrasto && (e.timeStamp - arrasto.t > 80 || reduz.matches)) est.vg = est.vt = 0;
     arrasto = null; palco.classList.remove("pegando");
     if (e.pointerType === "touch") cursor.ativo = false;
     pedir();
   };
-  palco.addEventListener("pointerup", soltar);
-  palco.addEventListener("pointercancel", (e) => { est.vg = est.vt = 0; soltar(e); });
-  palco.addEventListener("pointerleave", () => { cursor.ativo = false; pedir(); });
+  palco.addEventListener("pointerup", soltar, ouvir);
+  palco.addEventListener("pointercancel", (e) => { est.vg = est.vt = 0; soltar(e); }, ouvir);
+  palco.addEventListener("pointerleave", () => { cursor.ativo = false; pedir(); }, ouvir);
   palco.addEventListener("keydown", (e) => {
     const seta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!seta || e.target.closest("[data-cartao]")) return;
@@ -313,7 +347,7 @@ async function montar(palco) {
     else { est.vg += seta[0] * PASSO * FREIO; est.vt += seta[1] * PASSO * FREIO; }
     est.tomba = THREE.MathUtils.clamp(est.tomba, -TOMBA_MAX, TOMBA_MAX);
     pedir();
-  });
+  }, ouvir);
 
   // ---------- quadro a quadro ----------
   const molde = new THREE.Object3D(), perto = new THREE.Vector3(), alvoDesvio = new THREE.Vector3();
@@ -368,6 +402,7 @@ async function montar(palco) {
     }
     render.render(cena, camera);
     desenhar();
+    palco.dataset.estado = "viva";
 
     if (ms < 250) { soma += ms; conta++; }
     if (conta === 90) {
@@ -377,16 +412,14 @@ async function montar(palco) {
     const assentando = andando || arrasto || est.vg || est.vt || olhar.distanceTo(olharAlvo) > .01 || (est.alvo && Math.abs(est.alvo.giro - est.giro) + Math.abs(est.alvo.tomba - est.tomba) > .002);
     if (!calmo || assentando || sujo) { sujo = false; pedir(); } else antes = 0;
   }
-  function pedir() { if (visivel && !document.hidden && !quadro) quadro = requestAnimationFrame(passo); }
+  function pedir() { if (visivel && !document.hidden && !quadro && !fim.signal.aborted) quadro = requestAnimationFrame(passo); }
   function parar() { cancelAnimationFrame(quadro); quadro = 0; antes = 0; }
 
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) pedir(); else parar(); }).observe(palco);
-  document.addEventListener("visibilitychange", () => (document.hidden ? parar() : pedir()));
-  reduz.addEventListener("change", () => { est.vg = est.vt = 0; sujo = true; pedir(); });
-  new ResizeObserver(() => { sujo = true; medidas(); }).observe(palco);
+  reduz.addEventListener("change", () => { est.vg = est.vt = 0; sujo = true; pedir(); }, ouvir);
+  observar(new ResizeObserver(() => { sujo = true; medidas(); }));
   vigia.disconnect();
-  visivel = true; passo(performance.now());
-  palco.dataset.estado = "viva";
+  // O primeiro quadro sai como os outros: só com o palco na tela e a aba visível.
+  observar(new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) pedir(); else parar(); }));
 
   // Só para o roteiro de prova (provar.mjs): lê o estado, sem mudar nada.
   palco.sonda = {
